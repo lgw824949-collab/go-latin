@@ -1,9 +1,14 @@
-import { HOURS_FRESH_DAYS } from "./hoursFreshness.js";
+import { hoursAreCurrent } from "./hoursFreshness.js";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DANCE_NAMES = { bachata: "Bachata", kizomba: "Kizomba", salsa: "Salsa" };
+
+export function cityCalendarDate(timeZone, date = new Date()) {
+  const clock = cityClock(timeZone, date);
+  return new Date(clock.year, clock.month - 1, clock.day);
+}
 
 export function cityClock(timeZone, date = new Date()) {
   const parts = Object.fromEntries(
@@ -234,10 +239,6 @@ function formatMinutes(minutes) {
 }
 
 function hoursCurrent(iso, clock) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ""));
-  if (!match || !clock?.year) return false;
-  const checked = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const today = Date.UTC(clock.year, clock.month - 1, clock.day);
-  const days = Math.round((today - checked) / 86400000);
-  return days >= 0 && days <= HOURS_FRESH_DAYS;
+  if (!clock?.year) return false;
+  return hoursAreCurrent(iso, new Date(clock.year, clock.month - 1, clock.day));
 }

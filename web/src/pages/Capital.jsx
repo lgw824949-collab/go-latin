@@ -1,15 +1,16 @@
 import { ArrowLeft, MapPin } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useCapitals } from "../lib/directory.js";
+import { useCapital } from "../lib/directory.js";
 import { hoursAreCurrent } from "../lib/hoursFreshness.js";
+import { cityCalendarDate } from "../lib/tonight.js";
+import { httpUrl, sourceCheckedLabel, sourceLabel, staleHoursNote } from "../lib/sources.js";
 import { CONTINENTS, DANCES } from "../lib/filterCapitals.js";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export default function Capital() {
   const { id } = useParams();
-  const { status, capitals, error } = useCapitals();
-  const capital = capitals.find((item) => item.id === id);
+  const { status, capital, error } = useCapital(id);
 
   if (status === "loading") {
     return (
@@ -64,7 +65,7 @@ export default function Capital() {
       <div className="wrap">
         {venues.length > 0
           ? venues.map((venue, index) => (
-              <Venue key={venue.id ?? `${venue.name}-${index}`} venue={venue} />
+              <Venue key={venue.id ?? `${venue.name}-${index}`} venue={venue} timeZone={capital.timezone} />
             ))
           : <ComingSoon />}
       </div>
@@ -89,32 +90,37 @@ function ComingSoon() {
 
 const HOUR_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-function Venue({ venue }) {
+function Venue({ venue, timeZone }) {
   const dances = venue.dances.map(danceName).join(" · ");
   const hours = venue.hours ?? [];
   const byDay = new Map(hours.map((row) => [row.weekday, row.text]));
-  const hoursCurrent = hoursAreCurrent(venue.sourceChecked);
+  const website = httpUrl(venue.website);
+  const instagram = httpUrl(venue.instagram);
+  const mapsUrl = httpUrl(venue.mapsUrl);
+  const hoursCurrent = timeZone
+    ? hoursAreCurrent(venue.sourceChecked, cityCalendarDate(timeZone))
+    : hoursAreCurrent(venue.sourceChecked);
 
   return (
     <section className="venue">
       <p className="kicker">{statusText(venue.status)}</p>
       <h2>{venue.name}</h2>
-      <p className="venue-dances">{dances}</p>
+      {dances ? <p className="venue-dances">{dances}</p> : null}
       {danceMention(venue) ? <p className="venue-note">{danceMention(venue)}</p> : null}
       {venue.address ? <p className="venue-address">{venue.address}</p> : null}
       {venue.phone ? <p className="venue-address">{venue.phone}</p> : null}
-      {venue.website ? (
+      {website ? (
         <p>
-          <a href={venue.website}>{venue.website.replace(/^https:\/\//, "")}</a>
+          <a href={website}>{website.replace(/^https:\/\//, "")}</a>
         </p>
       ) : null}
-      {venue.instagram ? (
+      {instagram ? (
         <p>
-          <a href={venue.instagram}>{venue.instagram.replace(/^https:\/\//, "")}</a>
+          <a href={instagram}>{instagram.replace(/^https:\/\//, "")}</a>
         </p>
       ) : null}
-      {venue.mapsUrl ? (
-        <a className="map-link" href={venue.mapsUrl} target="_blank" rel="noreferrer">
+      {mapsUrl ? (
+        <a className="map-link" href={mapsUrl} target="_blank" rel="noreferrer">
           <MapPin size={16} aria-hidden="true" />
           Open in Google Maps
         </a>
@@ -132,7 +138,7 @@ function Venue({ venue }) {
               ))}
             </ul>
             <p className="venue-note">
-              {sourceLabel(venue)}. Last checked: {checkedLabel(venue.sourceChecked)}.{venue.status === "operating" ? " The place is operating." : ""} “Closed that day” means the door stays shut that weekday. It does not mean the business
+              {sourceLabel(venue)}. Last checked: {sourceCheckedLabel(venue.sourceChecked)}.{venue.status === "operating" ? " The place is operating." : ""} “Closed that day” means the door stays shut that weekday. It does not mean the business
               has shut down.
               {hoursCaveat(venue.sourceNote)}
             </p>
@@ -144,7 +150,9 @@ function Venue({ venue }) {
             <p className="venue-note">{staleHoursNote(venue)}</p>
           </>
         )
-      ) : null}
+      ) : (
+        <p className="venue-note">Opening hours not confirmed</p>
+      )}
     </section>
   );
 }
@@ -171,15 +179,6 @@ function DanceSchedule({ nightDances }) {
   );
 }
 
-function staleHoursNote(venue) {
-  const recorded = sourceLabel(venue);
-  if (recorded === "Source: not recorded") {
-    return "No source is recorded, so these door hours are not listed as tonight’s schedule.";
-  }
-  const name = recorded.replace(/^Source: /, "");
-  return `${name}, checked ${checkedLabel(venue.sourceChecked)}. That check is old, so these door hours are not listed as tonight’s schedule.`;
-}
-
 function danceMention(venue) {
   const recorded =
     (venue.sources ?? []).some((source) => source.kind === "google_maps") ||
@@ -197,29 +196,12 @@ function danceMention(venue) {
   return `${list} are mentioned in Google reviews, but a day-by-day dance schedule could not be confirmed.`;
 }
 
-function sourceLabel(venue) {
-  const kinds = (venue.sources ?? []).map((source) => source.kind);
-  const labels = [
-    kinds.includes("google_maps") || venue.source === "google_maps" ? "Google Maps" : null,
-    kinds.includes("website") || venue.website ? "Website" : null,
-    kinds.includes("instagram") || venue.instagram ? "Instagram" : null,
-  ].filter(Boolean);
-  return labels.length > 0 ? `Source: ${labels.join(" · ")}` : "Source: not recorded";
-}
-
 function hoursCaveat(note) {
   if (!note) return "";
   const match = note.match(
     /((?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)[^.]*Google says (?:those )?hours might differ)\./,
   );
   return match ? ` ${match[1]}.` : "";
-}
-
-function checkedLabel(iso) {
-  if (!iso) return "the listed date";
-  const [year, month, day] = iso.split("-");
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${Number(day)} ${months[Number(month) - 1]} ${year}`;
 }
 
 function hourLabel(text) {

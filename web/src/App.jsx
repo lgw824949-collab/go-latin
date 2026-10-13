@@ -1,13 +1,57 @@
-import { Link, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import Admin from "./pages/Admin.jsx";
 import Capital from "./pages/Capital.jsx";
 import Home from "./pages/Home.jsx";
 import Manage from "./pages/Manage.jsx";
 import Tonight from "./pages/Tonight.jsx";
+import { headAction } from "./lib/routeHead.js";
+
+const SITE_ORIGIN = "https://go-latin.vercel.app";
+const PAGE_META = {
+  "/": {
+    title: "Latin bars in capital cities | Go Latin",
+    description: "Bachata, Kizomba, and Salsa bars in capital cities.",
+    canonical: `${SITE_ORIGIN}/`,
+  },
+  "/tonight": {
+    title: "Latin bars you can reach tonight | Go Latin",
+    description: "Latin bars you can reach tonight.",
+    canonical: `${SITE_ORIGIN}/tonight`,
+  },
+};
+
+function RouteHead() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href ?? "";
+    if (headAction(pathname, canonical) === "keep") return;
+    document.title = "Go Latin";
+    document.querySelector('meta[name="description"]')?.remove();
+    document.querySelectorAll('link[rel="canonical"]').forEach((node) => node.remove());
+    document.querySelectorAll('meta[property^="og:"]').forEach((node) => node.remove());
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((node) => node.remove());
+    const page = PAGE_META[pathname];
+    if (!page) return;
+    document.title = page.title;
+    const description = document.createElement("meta");
+    description.setAttribute("name", "description");
+    description.setAttribute("content", page.description);
+    document.head.appendChild(description);
+    const link = document.createElement("link");
+    link.setAttribute("rel", "canonical");
+    link.setAttribute("href", page.canonical);
+    document.head.appendChild(link);
+  }, [pathname]);
+
+  return null;
+}
 
 export default function App() {
   return (
     <>
+      <RouteHead />
       <header className="top">
         <Link to="/">Go Latin</Link>
         <span>

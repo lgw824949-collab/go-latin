@@ -102,6 +102,8 @@ export default function Admin() {
         setMessage("");
         return;
       }
+      setDuplicate("");
+      setConfirmDuplicate(false);
       setMessage(error.message);
     }
   }

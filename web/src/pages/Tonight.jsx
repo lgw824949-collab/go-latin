@@ -9,8 +9,9 @@ export default function Tonight() {
   const cityId = params.get("city") || "hanoi";
   const dance = DANCES.some((item) => item.id === params.get("dance")) ? params.get("dance") : null;
   const [cities, setCities] = useState({ status: "loading", rows: [], error: "" });
-  const [city, setCity] = useState({ status: "loading", row: null, error: "" });
+  const [city, setCity] = useState({ id: cityId, status: "loading", row: null, error: "" });
   const [now, setNow] = useState(() => new Date());
+  const shown = city.id === cityId ? city : { id: cityId, status: "loading", row: null, error: "" };
 
   useEffect(() => {
     let live = true;
@@ -28,13 +29,13 @@ export default function Tonight() {
 
   useEffect(() => {
     let live = true;
-    setCity({ status: "loading", row: null, error: "" });
+    setCity({ id: cityId, status: "loading", row: null, error: "" });
     loadTonightCity(cityId)
       .then((row) => {
-        if (live) setCity({ status: "ready", row, error: "" });
+        if (live) setCity({ id: cityId, status: "ready", row, error: "" });
       })
       .catch((error) => {
-        if (live) setCity({ status: "error", row: null, error: error.message });
+        if (live) setCity({ id: cityId, status: "error", row: null, error: error.message });
       });
     return () => {
       live = false;
@@ -67,10 +68,10 @@ export default function Tonight() {
     setParams(next);
   }
 
-  const selected = cities.rows.find((item) => item.id === cityId) ?? city.row;
+  const selected = cities.rows.find((item) => item.id === cityId) ?? shown.row;
   const clock = selected?.timezone ? cityClock(selected.timezone, now) : null;
   const cards = clock
-    ? (city.row?.venues ?? []).map((venue) => ({
+    ? (shown.row?.venues ?? []).map((venue) => ({
         ...venue,
         ...assessVenue(venue, clock),
       }))
@@ -84,7 +85,8 @@ export default function Tonight() {
       <p className="lede">Latin bars you can reach tonight.</p>
       <label className="tonight-city">
         City
-        <select value={cityId} onChange={(event) => setCityId(event.target.value)}>
+        <select value={selected ? cityId : ""} onChange={(event) => setCityId(event.target.value)}>
+          {selected ? null : <option value="" disabled hidden />}
           {cities.rows.map((item) => (
             <option key={item.id} value={item.id}>
               {item.city}
@@ -104,17 +106,17 @@ export default function Tonight() {
         ))}
       </div>
       {cities.status === "error" ? <p className="empty">{cities.error}</p> : null}
-      {city.status === "error" ? (
-        <p className="empty">{city.error}</p>
-      ) : city.status !== "ready" ? (
+      {shown.status === "error" ? (
+        <p className="empty">{shown.error}</p>
+      ) : shown.status !== "ready" ? (
         <p className="count">Loading tonight.</p>
-      ) : !city.row ? (
+      ) : !shown.row ? (
         <p className="empty">This capital is not in the directory.</p>
       ) : !clock ? (
         <p className="count">Loading tonight.</p>
       ) : visible.length === 0 ? (
         <p className="empty">
-          {city.row?.venues.length
+          {shown.row.venues.length
             ? `No ${DANCES.find((item) => item.id === dance)?.name} schedule is confirmed in ${selected.city} tonight.`
             : `No bar is listed in ${selected.city} yet.`}
         </p>
