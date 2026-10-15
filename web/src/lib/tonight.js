@@ -48,7 +48,15 @@ export function assessVenue(venue, clock) {
     return { openNow: false, badge: null, hoursLabel: null, statusText, danceText: null, danceConfirmed: false, dances: [] };
   }
   if (!hoursCurrent(venue?.sourceChecked, clock)) {
-    return { openNow: false, badge: null, hoursLabel: null, statusText: "Opening hours not confirmed", ...danceInfo(venue, clock.weekday, true) };
+    return {
+      openNow: false,
+      badge: null,
+      hoursLabel: null,
+      statusText: "Opening hours not confirmed",
+      danceText: "Dance schedule not confirmed",
+      danceConfirmed: false,
+      dances: [],
+    };
   }
 
   const door = assessDoor(venue?.hours, clock.weekday, clock.minutes);
@@ -66,6 +74,17 @@ export function assessVenue(venue, clock) {
   }
   if (door.kind === "unknown") {
     return { openNow: false, badge: null, hoursLabel: null, statusText: "Opening hours not confirmed", ...danceInfo(venue, door.sessionWeekday, true) };
+  }
+  if (door.kind === "shut") {
+    return {
+      openNow: false,
+      badge: null,
+      hoursLabel: null,
+      statusText: "Closed",
+      danceText: null,
+      danceConfirmed: false,
+      dances: [],
+    };
   }
   const keepDance = door.kind === "ended";
   return {
@@ -111,7 +130,7 @@ function statusLabel(status) {
   if (status === "operating") return null;
   if (status === "temporarily_closed") return "Temporarily closed";
   if (status === "planned") return "Opening soon";
-  if (status === "permanently_closed") return "Closed";
+  if (status === "permanently_closed") return "Permanently closed";
   return "Venue status not confirmed";
 }
 
@@ -236,6 +255,23 @@ function formatMinutes(minutes) {
   const hour = Math.floor(minutes / 60);
   const minute = minutes % 60;
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+const PUBLIC_DANCES = ["bachata", "kizomba", "salsa"];
+
+export function publicBarCard(venue) {
+  if (venue?.status === "permanently_closed") return null;
+  return {
+    dances: PUBLIC_DANCES.filter((dance) => (venue?.dances ?? []).includes(dance)),
+    statusText: publicStatusText(venue?.status),
+  };
+}
+
+function publicStatusText(status) {
+  if (status === "planned") return "Opening soon";
+  if (status === "temporarily_closed") return "Temporarily closed";
+  if (status === "unknown") return "Venue status not confirmed";
+  return "";
 }
 
 function hoursCurrent(iso, clock) {

@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/admin", "destination": "/index" },
+    { "source": "/admin/:id", "destination": "/index" }
+  ]
+}

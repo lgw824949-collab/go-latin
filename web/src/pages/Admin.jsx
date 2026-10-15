@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import {
   ADMIN_DANCES,
   ADMIN_DAYS,
+  countryForCapital,
   loadAdminBar,
   loadAdminCities,
   saveAdminBar,
@@ -130,11 +131,10 @@ export default function Admin() {
             value={capitalId}
             onChange={(event) => {
               const next = event.target.value;
+              const nextCountry = countryForCapital(cities, next);
               setCapitalId(next);
-              if (!isNew) return;
-              const city = cities.find((item) => item.id === next);
-              setCountry(city?.country ?? "");
-              setOriginalCountry(city?.country ?? "");
+              setCountry(nextCountry);
+              setOriginalCountry(nextCountry);
             }}
           >
             <option value="">Select a city</option>
@@ -148,7 +148,7 @@ export default function Admin() {
         {form ? (
           <>
             <Text label="BAR name" value={form.name} onChange={(name) => setForm({ ...form, name })} />
-            <Text label="Country" value={country} onChange={setCountry} />
+            <Text label="Country" value={country} readOnly />
             <Text label="Address" value={form.address} onChange={(address) => setForm({ ...form, address })} />
             <Text label="Phone" value={form.phone} onChange={(phone) => setForm({ ...form, phone })} />
             <Text label="Website" value={form.website} onChange={(website) => setForm({ ...form, website })} />
@@ -310,11 +310,16 @@ function SignIn({ access }) {
   );
 }
 
-function Text({ label, value, onChange, type = "text" }) {
+function Text({ label, value, onChange, type = "text", readOnly = false }) {
   return (
     <label>
       {label}
-      <input type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+      <input
+        type={type}
+        value={value}
+        readOnly={readOnly}
+        onChange={readOnly ? undefined : (event) => onChange(event.target.value)}
+      />
     </label>
   );
 }

@@ -1,15 +1,19 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CapitalGrid from "../components/CapitalGrid.jsx";
 import Filters from "../components/Filters.jsx";
 import Hero from "../components/Hero.jsx";
 import { useCapitals } from "../lib/directory.js";
-import { CONTINENTS, DANCES, filterCapitals, readFilters, writeFilters } from "../lib/filterCapitals.js";
+import { CONTINENTS, DANCES, homeResultLabel, readFilters, visibleCapitals, writeFilters } from "../lib/filterCapitals.js";
 
 export default function Home() {
   const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState("");
   const { status, capitals, error } = useCapitals();
   const filters = readFilters(params);
-  const visible = filterCapitals(capitals, filters);
+  const visible = visibleCapitals(capitals, filters, query);
+  const continentCount = new Set(visible.map((capital) => capital.continent)).size;
+  const searching = query.trim() !== "";
   const danceName = DANCES.find((item) => item.id === filters.dance)?.name;
   const continentName = CONTINENTS.find((item) => item.id === filters.continent)?.name;
 
@@ -35,34 +39,41 @@ export default function Home() {
   return (
     <main className="wrap">
       <Hero />
+      <label className="city-search">
+        Search
+        <input
+          type="search"
+          value={query}
+          placeholder="City or country"
+          autoComplete="off"
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
       <Filters
         dance={filters.dance}
         continent={filters.continent}
         onDance={setDance}
         onContinent={setContinent}
       />
-      <p className="count">{resultLabel(visible.length, danceName, continentName)}</p>
+      <p className="count">
+        {homeResultLabel({
+          count: visible.length,
+          danceName,
+          continentName,
+          query,
+          continentCount,
+        })}
+      </p>
       {visible.length === 0 ? (
         <p className="empty">
-          No {danceName} floor listed{continentName ? ` in ${continentName}` : ""}. A capital
-          shows up here after the bar is confirmed.
+          {searching
+            ? `No match for "${query.trim()}".`
+            : `No ${danceName} floor listed${continentName ? ` in ${continentName}` : ""}. A capital shows up here after the bar is confirmed.`}
         </p>
       ) : (
-        <CapitalGrid capitals={visible} />
+        <CapitalGrid capitals={visible} dance={filters.dance} />
       )}
     </main>
   );
 }
 
-function resultLabel(count, danceName, continentName) {
-  const noun = danceName
-    ? count === 1
-      ? "floor"
-      : "floors"
-    : count === 1
-      ? "capital"
-      : "capitals";
-  const what = danceName ? `${danceName} ${noun}` : noun;
-  const where = continentName ? `in ${continentName}` : "across six continents";
-  return `${count} ${what} ${where}`;
-}

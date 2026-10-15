@@ -2,20 +2,15 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cityJsonLd, confirmedDanceNames, pageDescription, pageTitle, socialTags } from "../src/lib/routeHead.js";
+
+export { pageDescription, pageTitle };
 
 const webRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const distRoot = join(webRoot, "dist");
 const SLUG = /^[a-z0-9_]+$/;
 
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
-
-export function pageTitle(city) {
-  return `${city} Latin bars | Go Latin`;
-}
-
-export function pageDescription(city, country, venues) {
-  return `Latin bars in ${city}, ${country}: ${venues.map((venue) => venue.name).join(", ")}.`;
-}
 
 export function listedVenues(value) {
   return venueList(value)
@@ -25,6 +20,9 @@ export function listedVenues(value) {
       name: text(venue.name),
       address: text(venue.address),
       phone: text(venue.phone),
+      website: text(venue.website),
+      instagram: text(venue.instagram_url),
+      dances: confirmedDanceNames(venueList(venue.venue_dances).map((row) => row?.dance)),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko") || String(a.id).localeCompare(String(b.id)));
 }
@@ -50,16 +48,17 @@ export function qualifyCapital(row) {
 
 export function selectPages(rows) {
   const pages = [];
+  const unlisted = [];
   const problems = [];
-  let empty = 0;
   for (const row of rows ?? []) {
     const result = qualifyCapital(row);
     if (result.page) pages.push(result.page);
-    else if (result.reason === "no listed venues") empty += 1;
+    else if (result.reason === "no listed venues") unlisted.push(text(row?.id));
     else problems.push({ id: text(row?.id) || "(missing id)", reason: result.reason });
   }
   pages.sort((a, b) => a.id.localeCompare(b.id));
-  return { pages, problems, empty };
+  unlisted.sort((a, b) => a.localeCompare(b));
+  return { pages, problems, empty: unlisted.length, unlisted };
 }
 
 export function capitalsFromResponse(status, body) {
@@ -106,8 +105,15 @@ export function siteOrigin(value) {
   return url.origin;
 }
 
+export const TONIGHT_TITLE = "Explore Latin Bars | GO LATIN";
+export const TONIGHT_DESCRIPTION = "Explore Latin bars by city. Official website and Instagram links are included when they are stored.";
+
 export function renderSitemap(origin, pages) {
-  const locs = [`${origin}/`, ...[...pages].sort((a, b) => a.id.localeCompare(b.id)).map((page) => `${origin}/c/${page.id}`)];
+  const locs = [
+    `${origin}/`,
+    `${origin}/tonight`,
+    ...[...pages].sort((a, b) => a.id.localeCompare(b.id)).map((page) => `${origin}/c/${page.id}`),
+  ];
   const urls = locs.map((loc) => `  <url><loc>${escapeHtml(loc)}</loc></url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -117,12 +123,14 @@ ${urls}
 }
 
 export function renderPage({ assets, capital, pageUrl, title, description }) {
-  const image = capital.image
-    ? `\n    <meta property="og:image" content="${escapeHtml(capital.image)}" />`
-    : "";
+  const social = socialTags({ title, description, url: pageUrl, image: capital.image })
+    .map(([kind, name, content]) => `<meta ${kind}="${name}" content="${escapeHtml(content)}" />`)
+    .join("\n    ");
   const sections = capital.venues.map((venue) => {
     const address = venue.address ? `\n      <p>${escapeHtml(venue.address)}</p>` : "";
-    return `    <section>\n      <h2>${escapeHtml(venue.name)}</h2>${address}\n    </section>`;
+    const dances = venue.dances?.length ? `\n      <p>${escapeHtml(venue.dances.join(" · "))}</p>` : "";
+    const links = sourceLinks(venue, pageUrl);
+    return `    <section>\n      <h2>${escapeHtml(venue.name)}</h2>${address}${dances}${links}\n    </section>`;
   }).join("\n");
 
   return `<!doctype html>
@@ -130,14 +138,11 @@ export function renderPage({ assets, capital, pageUrl, title, description }) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    ${assets.links.join("\n    ")}
+    ${contentLinks(assets.links).join("\n    ")}
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(pageUrl)}" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
-    <meta property="og:type" content="website" />${image}
+    ${social}
     <script type="application/ld+json">${jsonLd(capital, pageUrl, title)}</script>
   </head>
   <body>
@@ -148,6 +153,43 @@ export function renderPage({ assets, capital, pageUrl, title, description }) {
 ${sections}
     </main>
     </div>
+    ${assets.scripts.join("\n    ")}
+  </body>
+</html>
+`;
+}
+
+export function renderTonightPage({ assets, pageUrl }) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    ${contentLinks(assets.links).join("\n    ")}
+    <title>${escapeHtml(TONIGHT_TITLE)}</title>
+    <meta name="description" content="${escapeHtml(TONIGHT_DESCRIPTION)}" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+  </head>
+  <body>
+    <div id="root"></div>
+    ${assets.scripts.join("\n    ")}
+  </body>
+</html>
+`;
+}
+
+export function renderNoindexPage({ assets }) {
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    ${contentLinks(assets.links).join("\n    ")}
+    <title>Go Latin</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <div id="root"></div>
     ${assets.scripts.join("\n    ")}
   </body>
 </html>
@@ -170,17 +212,22 @@ async function main() {
   const shell = await readFile(join(distRoot, "index.html"), "utf8");
   const assets = assetTags(shell);
   const loaded = await loadCapitals(supabaseUrl, anonKey);
-  const { pages, problems, empty } = selectPages(loaded);
+  const { pages, problems, empty, unlisted } = selectPages(loaded);
 
   for (const problem of problems) console.error(`skip ${problem.id}: ${problem.reason}`);
+  const tonightHtml = renderTonightPage({ assets, pageUrl: `${origin}/tonight` });
+  await writeFile(join(distRoot, "tonight.html"), tonightHtml, "utf8");
+  await mkdir(join(distRoot, "c"), { recursive: true });
   for (const page of pages) {
     const pageUrl = `${origin}/c/${page.id}`;
     const title = pageTitle(page.city);
     const description = pageDescription(page.city, page.country, page.venues);
     const html = renderPage({ assets, capital: page, pageUrl, title, description });
-    await mkdir(join(distRoot, "c", page.id), { recursive: true });
     await writeFile(join(distRoot, "c", `${page.id}.html`), html, "utf8");
-    await writeFile(join(distRoot, "c", page.id, "index.html"), html, "utf8");
+  }
+  const noindexHtml = renderNoindexPage({ assets });
+  for (const id of unlisted) {
+    await writeFile(join(distRoot, "c", `${id}.html`), noindexHtml, "utf8");
   }
   await writeFile(join(distRoot, "robots.txt"), renderRobots(origin), "utf8");
   await writeFile(join(distRoot, "sitemap.xml"), renderSitemap(origin, pages), "utf8");
@@ -191,7 +238,7 @@ async function main() {
 
 async function loadCapitals(supabaseUrl, anonKey) {
   const endpoint = new URL("/rest/v1/capitals", supabaseUrl);
-  endpoint.searchParams.set("select", "id,city,country,image,venues(id,name,address,phone,status)");
+  endpoint.searchParams.set("select", "id,city,country,image,venues(id,name,address,phone,status,website,instagram_url,venue_dances(dance))");
 
   let response;
   try {
@@ -253,8 +300,12 @@ function parseEnv(text) {
   return values;
 }
 
+function contentLinks(links) {
+  return (links ?? []).filter((tag) => !/\brel\s*=\s*(["'])canonical\1/i.test(tag));
+}
+
 function assetTags(html) {
-  const links = html.match(/<link\b[^>]*>/gi) ?? [];
+  const links = contentLinks(html.match(/<link\b[^>]*>/gi) ?? []);
   const scripts = html.match(/<script\b[^>]*\bsrc=(["'])[^"']+\1[^>]*>\s*<\/script>/gi) ?? [];
   if (scripts.length === 0) {
     throw new Error("dist/index.html has no built script tag.");
@@ -294,23 +345,7 @@ function absoluteHttpUrl(value) {
 }
 
 function jsonLd(capital, pageUrl, title) {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: title,
-    numberOfItems: capital.venues.length,
-    itemListElement: capital.venues.map((venue, index) => {
-      const item = {
-        "@type": "BarOrPub",
-        name: venue.name,
-        url: pageUrl,
-      };
-      if (venue.address) item.address = venue.address;
-      if (venue.phone) item.telephone = venue.phone;
-      return { "@type": "ListItem", position: index + 1, item };
-    }),
-  };
-  return JSON.stringify(data).replaceAll("<", "\\u003c");
+  return JSON.stringify(cityJsonLd(capital, pageUrl, title)).replaceAll("<", "\\u003c");
 }
 
 function renderRobots(origin) {
@@ -329,6 +364,57 @@ function relaunchWithSystemCa() {
     { stdio: "inherit", env: process.env },
   );
   process.exit(child.status === null ? 1 : child.status);
+}
+
+function sourceLinks(venue, pageUrl) {
+  const website = websiteHref(venue.website, pageUrl);
+  const instagram = instagramHref(venue.instagram);
+  return [website, instagram].filter(Boolean).map((href) => `\n      <p><a href="${escapeHtml(href)}">${escapeHtml(href)}</a></p>`).join("");
+}
+
+function websiteHref(value, pageUrl) {
+  const href = httpHref(value);
+  if (!href || instagramHref(href) || isCityPage(href, pageUrl)) return "";
+  return href;
+}
+
+function instagramHref(value) {
+  const href = httpHref(value);
+  if (!href) return "";
+  try {
+    const host = new URL(href).hostname.replace(/^www\./, "");
+    return host === "instagram.com" ? href : "";
+  } catch {
+    return "";
+  }
+}
+
+function httpHref(value) {
+  const raw = text(value);
+  if (!raw) return "";
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    return raw;
+  } catch {
+    return "";
+  }
+}
+
+function isCityPage(href, pageUrl) {
+  try {
+    const site = new URL(pageUrl);
+    const candidate = new URL(href);
+    const city = citySlug(site.pathname);
+    if (!city || candidate.origin !== site.origin) return false;
+    return citySlug(candidate.pathname) === city;
+  } catch {
+    return false;
+  }
+}
+
+function citySlug(pathname) {
+  return /^\/c\/([a-z0-9_]+)\/?$/.exec(pathname)?.[1] ?? "";
 }
 
 function escapeHtml(value) {

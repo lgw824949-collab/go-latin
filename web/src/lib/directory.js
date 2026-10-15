@@ -21,7 +21,7 @@ export const CITY_CAPITAL_SELECT = `
     id, capital_id, name, address, phone, website, instagram_url, maps_url,
     source, source_checked, source_note, status,
     venue_dances (dance),
-    venue_hours (weekday, hours_text),
+    venue_hours (weekday, hours_text, opens, closes, is_closed),
     venue_night_dances (weekday, dance),
     venue_sources (kind)
   )
@@ -100,7 +100,7 @@ export function shapeCapitalList(rows) {
 }
 
 export function shapeHomeCapital(row) {
-  const venues = cityVenueList(row.id, row.venues).map(shapeHomeVenue);
+  const venues = publicVenueRows(row.id, row.venues).map(shapeHomeVenue);
   return {
     id: row.id,
     city: row.city,
@@ -113,7 +113,7 @@ export function shapeHomeCapital(row) {
 }
 
 export function shapeCityCapital(row) {
-  const venues = cityVenueList(row.id, row.venues).map(shapeCityVenue);
+  const venues = publicVenueRows(row.id, row.venues).map(shapeCityVenue);
   return {
     id: row.id,
     city: row.city,
@@ -151,6 +151,10 @@ function client() {
   return supabase;
 }
 
+function publicVenueRows(capitalId, venues) {
+  return cityVenueList(capitalId, venues).filter((venue) => venue?.status !== "permanently_closed");
+}
+
 function shapeHomeVenue(venue) {
   return {
     id: venue.id,
@@ -161,7 +165,13 @@ function shapeHomeVenue(venue) {
 
 function shapeCityVenue(venue) {
   const hours = (venue.venue_hours ?? [])
-    .map((row) => ({ weekday: row.weekday, text: row.hours_text }))
+    .map((row) => ({
+      weekday: row.weekday,
+      text: row.hours_text,
+      opens: row.opens ?? null,
+      closes: row.closes ?? null,
+      closed: row.is_closed === true,
+    }))
     .sort((a, b) => a.weekday - b.weekday);
   const nightDances = (venue.venue_night_dances ?? [])
     .map((row) => ({ weekday: row.weekday, dance: row.dance }))

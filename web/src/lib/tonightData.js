@@ -1,8 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { cityVenueList } from "./venueList.js";
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const env = import.meta.env ?? {};
+const url = env.VITE_SUPABASE_URL;
+const anonKey = env.VITE_SUPABASE_ANON_KEY;
 let supabase;
 
 function client() {
@@ -11,6 +12,12 @@ function client() {
   }
   if (!supabase) supabase = createClient(url, anonKey);
   return supabase;
+}
+
+export function tonightCityParam(value) {
+  if (typeof value !== "string") return null;
+  const id = value.trim();
+  return id === "" ? null : id;
 }
 
 export async function loadTonightCities() {

@@ -58,6 +58,11 @@ async function requireAdmin(supabase) {
   if (adminAccess(data.session) !== "admin") throw new Error("Admin sign-in is required.");
 }
 
+export function countryForCapital(cities, capitalId) {
+  const city = (cities ?? []).find((item) => item.id === capitalId);
+  return city?.country ?? "";
+}
+
 export async function loadAdminCities() {
   const supabase = adminClient();
   const { data, error } = await supabase
@@ -174,6 +179,7 @@ export async function saveAdminBarWith(supabase, form) {
     instagram: sources.instagram_url,
     checked: sources.source_checked,
   });
+  const capitalCountry = form.country.trim();
   const payload = {
     venue_id: venue.id,
     is_new: venue.isNew,
@@ -189,8 +195,8 @@ export async function saveAdminBarWith(supabase, form) {
     source_note: blankToNull(form.notes),
     status: form.status,
     confidence: form.confidence || null,
-    country: form.country.trim(),
-    original_country: form.originalCountry,
+    country: capitalCountry,
+    original_country: capitalCountry,
     dances: form.dances,
     hours: form.hours.map((day) => buildHourRow(day)),
     schedule: form.schedule.flatMap((day) => day.dances.map((dance) => ({ weekday: day.weekday, dance }))),

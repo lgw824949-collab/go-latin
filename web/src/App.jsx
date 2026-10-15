@@ -15,8 +15,8 @@ const PAGE_META = {
     canonical: `${SITE_ORIGIN}/`,
   },
   "/tonight": {
-    title: "Latin bars you can reach tonight | Go Latin",
-    description: "Latin bars you can reach tonight.",
+    title: "Explore Latin Bars | GO LATIN",
+    description: "Explore Latin bars by city. Official website and Instagram links are included when they are stored.",
     canonical: `${SITE_ORIGIN}/tonight`,
   },
 };
@@ -31,9 +31,11 @@ function RouteHead() {
     document.querySelector('meta[name="description"]')?.remove();
     document.querySelectorAll('link[rel="canonical"]').forEach((node) => node.remove());
     document.querySelectorAll('meta[property^="og:"]').forEach((node) => node.remove());
+    document.querySelectorAll('meta[name^="twitter:"]').forEach((node) => node.remove());
     document.querySelectorAll('script[type="application/ld+json"]').forEach((node) => node.remove());
     const page = PAGE_META[pathname];
     if (!page) return;
+    document.querySelector('meta[name="robots"]')?.remove();
     document.title = page.title;
     const description = document.createElement("meta");
     description.setAttribute("name", "description");
@@ -46,6 +48,15 @@ function RouteHead() {
   }, [pathname]);
 
   return null;
+}
+
+function NotFound() {
+  return (
+    <main className="wrap detail">
+      <h1>Not found</h1>
+      <p className="lede">This page is not listed.</p>
+    </main>
+  );
 }
 
 export default function App() {
@@ -63,7 +74,12 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/tonight" element={<Tonight />} />
         <Route path="/c/:id" element={<Capital />} />
+        <Route path="/parties" element={<NotFound />} />
+        <Route path="/parties/:id" element={<NotFound />} />
+        <Route path="/p/:id" element={<NotFound />} />
         <Route path="/admin" element={<Manage />} />
+        <Route path="/admin/party" element={<NotFound />} />
+        <Route path="/admin/ads" element={<NotFound />} />
         <Route path="/admin/:id" element={<Admin />} />
       </Routes>
     </>

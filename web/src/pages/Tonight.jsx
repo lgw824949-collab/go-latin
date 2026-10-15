@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { loadCapital } from "../lib/directory.js";
 import { DANCES } from "../lib/filterCapitals.js";
-import { assessVenue, cityClock, filterTonight } from "../lib/tonight.js";
-import { loadTonightCities, loadTonightCity } from "../lib/tonightData.js";
+import { tonightBarPath } from "../lib/barAnchor.js";
+import { loadTonightCities, tonightCityParam } from "../lib/tonightData.js";
+import { publicBarCard } from "../lib/tonight.js";
+import { httpUrl } from "../lib/sources.js";
 
 export default function Tonight() {
   const [params, setParams] = useSearchParams();
-  const cityId = params.get("city") || "hanoi";
+  const cityId = tonightCityParam(params.get("city"));
   const dance = DANCES.some((item) => item.id === params.get("dance")) ? params.get("dance") : null;
   const [cities, setCities] = useState({ status: "loading", rows: [], error: "" });
-  const [city, setCity] = useState({ id: cityId, status: "loading", row: null, error: "" });
-  const [now, setNow] = useState(() => new Date());
+  const [city, setCity] = useState({ id: cityId, status: cityId ? "loading" : "ready", row: null, error: "" });
   const shown = city.id === cityId ? city : { id: cityId, status: "loading", row: null, error: "" };
 
   useEffect(() => {
@@ -28,9 +30,13 @@ export default function Tonight() {
   }, []);
 
   useEffect(() => {
+    if (!cityId) {
+      setCity({ id: null, status: "ready", row: null, error: "" });
+      return undefined;
+    }
     let live = true;
     setCity({ id: cityId, status: "loading", row: null, error: "" });
-    loadTonightCity(cityId)
+    loadCapital(cityId)
       .then((row) => {
         if (live) setCity({ id: cityId, status: "ready", row, error: "" });
       })
@@ -41,19 +47,6 @@ export default function Tonight() {
       live = false;
     };
   }, [cityId]);
-
-  useEffect(() => {
-    let timer;
-    const schedule = () => {
-      const delay = 60000 - (Date.now() % 60000) || 60000;
-      timer = setTimeout(() => {
-        setNow(new Date());
-        schedule();
-      }, delay);
-    };
-    schedule();
-    return () => clearTimeout(timer);
-  }, []);
 
   function setCityId(value) {
     const next = new URLSearchParams(params);
@@ -69,23 +62,27 @@ export default function Tonight() {
   }
 
   const selected = cities.rows.find((item) => item.id === cityId) ?? shown.row;
-  const clock = selected?.timezone ? cityClock(selected.timezone, now) : null;
-  const cards = clock
-    ? (shown.row?.venues ?? []).map((venue) => ({
-        ...venue,
-        ...assessVenue(venue, clock),
-      }))
-    : [];
-  const visible = filterTonight(cards, dance);
+  const cards = (shown.row?.venues ?? []).flatMap((venue) => {
+    const card = publicBarCard(venue);
+    if (!card) return [];
+    return [{
+      ...venue,
+      dances: card.dances,
+      website: httpUrl(venue.website),
+      instagram: httpUrl(venue.instagram),
+      statusText: card.statusText,
+    }];
+  });
+  const visible = dance ? cards.filter((card) => card.dances.includes(dance)) : cards;
 
   return (
     <main className="wrap tonight">
       <p className="kicker">Tonight</p>
-      <h1>Tonight</h1>
-      <p className="lede">Latin bars you can reach tonight.</p>
+      <h1>Explore Latin Bars</h1>
+      <p className="lede">Hours are not listed. Check the official page.</p>
       <label className="tonight-city">
         City
-        <select value={selected ? cityId : ""} onChange={(event) => setCityId(event.target.value)}>
+        <select value={cityId && selected ? cityId : ""} onChange={(event) => setCityId(event.target.value)}>
           {selected ? null : <option value="" disabled hidden />}
           {cities.rows.map((item) => (
             <option key={item.id} value={item.id}>
@@ -94,8 +91,7 @@ export default function Tonight() {
           ))}
         </select>
       </label>
-      {clock ? <p className="count">{selected.city} · {clock.label}</p> : null}
-      <div className="pills" role="group" aria-label="Dance">
+      <div className="pills dance-pills" role="group" aria-label="Dance">
         <button type="button" aria-pressed={dance === null} onClick={() => setDance(null)}>
           All
         </button>
@@ -110,14 +106,14 @@ export default function Tonight() {
         <p className="empty">{shown.error}</p>
       ) : shown.status !== "ready" ? (
         <p className="count">Loading tonight.</p>
+      ) : !cityId ? (
+        <p className="empty">Choose a city.</p>
       ) : !shown.row ? (
         <p className="empty">This capital is not in the directory.</p>
-      ) : !clock ? (
-        <p className="count">Loading tonight.</p>
       ) : visible.length === 0 ? (
         <p className="empty">
-          {shown.row.venues.length
-            ? `No ${DANCES.find((item) => item.id === dance)?.name} schedule is confirmed in ${selected.city} tonight.`
+          {cards.length
+            ? `No ${DANCES.find((item) => item.id === dance)?.name} floor is listed in ${selected.city}.`
             : `No bar is listed in ${selected.city} yet.`}
         </p>
       ) : (
@@ -126,16 +122,19 @@ export default function Tonight() {
             <li key={card.id}>
               <h2>{card.name}</h2>
               <p>{selected.country}</p>
-              {card.badge ? <p className={card.badge === "OPEN NOW" ? "tonight-now" : "tonight-later"}>{card.badge}</p> : null}
-              {card.hoursLabel ? <p>{card.hoursLabel}</p> : null}
               {card.statusText ? <p>{card.statusText}</p> : null}
-              {card.danceText ? <p>{card.danceText}</p> : null}
-              {card.danceConfirmed ? <p className="kicker">Confirmed</p> : null}
-              <Link to={`/c/${selected.id}`}>View bar</Link>
+              {card.dances.length > 0 ? <p>{card.dances.map(danceName).join(" · ")}</p> : null}
+              {card.website ? <p><a href={card.website} target="_blank" rel="noreferrer">Website</a></p> : null}
+              {card.instagram ? <p><a href={card.instagram} target="_blank" rel="noreferrer">Instagram</a></p> : null}
+              <Link to={tonightBarPath(selected.id, card.id)}>View bar</Link>
             </li>
           ))}
         </ul>
       )}
     </main>
   );
+}
+
+function danceName(id) {
+  return DANCES.find((dance) => dance.id === id)?.name ?? id;
 }
