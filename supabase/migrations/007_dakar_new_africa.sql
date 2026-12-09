@@ -25,7 +25,7 @@ where not exists (
 insert into public.venue_dances (venue_id, dance)
 select v.id, d.dance
 from public.venues v
-cross join (values ('kizomba'), ('salsa')) as d(dance)
+cross join (values ('kizomba'::public.dance), ('salsa'::public.dance)) as d(dance)
 where v.capital_id = 'dakar'
   and not exists (
     select 1 from public.venue_dances existing
