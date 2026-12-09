@@ -104,9 +104,9 @@ function PublicSkin() {
     return () => document.body.classList.remove("agenda-skin");
   }, [agenda]);
   useEffect(() => {
-    document.body.classList.toggle("latin-home-page", pathname === "/");
-    return () => document.body.classList.remove("latin-home-page");
-  }, [pathname]);
+    document.body.classList.toggle("latin-public-page", pathname === "/" || pathname === "/parties" || /^\/parties\/[0-9a-f-]{36}$/.test(pathname) || (pathname === "/tonight" && new URLSearchParams(search).get("view") !== "bars"));
+    return () => document.body.classList.remove("latin-public-page");
+  }, [pathname, search]);
   return null;
 }
 
@@ -116,7 +116,7 @@ export default function App() {
     <>
       <RouteHead />
       <PublicSkin />
-      {pathname === "/" ? <header translate="no" className="top latin-home-header"><div className="wrap">
+      {(pathname === "/" || pathname === "/parties" || /^\/parties\/[0-9a-f-]{36}$/.test(pathname) || (pathname === "/tonight" && new URLSearchParams(search).get("view") !== "bars")) ? <header translate="no" className="top latin-home-header"><div className="wrap">
         <Link className="brand" to="/" aria-label="GO LATIN home"><span className="beat" aria-hidden="true"><i /><i /><i /><i /></span>GO LATIN</Link>
         <nav aria-label="Main"><Link to="/parties">Explore</Link><Link to="/parties/tip">Send a tip</Link><Link className="tip" to="/parties/add">Add a Party</Link></nav>
       </div></header> : <header className="top">

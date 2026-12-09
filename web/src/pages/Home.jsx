@@ -3,21 +3,11 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { usePartyResults } from "../lib/usePartyResults.js";
 import { danceLabel } from "../lib/partyPublic.js";
 import { useLocalNow } from "../lib/useLocalNow.js";
+import { isRepresentativeEvent, approvedPoster } from "../lib/agendaPresentation.js";
 import "./LatinHome.css";
 
 const CITIES = [{ id: "seoul", name: "Seoul" }, { id: "bangkok", name: "Bangkok" }, { id: "hanoi", name: "Hanoi" }];
 const pathFor = party => `/parties/${party.id}?date=${party.originalDate}`;
-function isRepresentativeEvent(party) {
-  return !/^(?:QA|TEST)(?:\b|[_-])/i.test(party.name?.trim() ?? "")
-    && !/^(?:QA|TEST)(?:\b|[_-])/i.test(party.venueName?.trim() ?? "");
-}
-function approvedPoster(party) {
-  if (party.capitalId === "seoul" && /Gangnam Latin Festival/i.test(party.name)
-    && /^https:\/\/(?:www\.)?g-l-f\.com\//.test(party.officialUrl)) return "/approved-agenda/seoul.jpg";
-  if (party.capitalId === "hanoi" && /Wednesday Social Dance/i.test(party.name)
-    && /^https:\/\/(?:www\.)?lahabanerahanoi\.com\//.test(party.officialUrl)) return "/approved-agenda/hanoi.jpg";
-  return party.posterUrl || "";
-}
 function Poster({ party }) {
   const [unusable, setUnusable] = useState(false);
   if (!approvedPoster(party) || unusable) return null;

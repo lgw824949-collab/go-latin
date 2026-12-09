@@ -5,6 +5,7 @@ import { useCapital } from "../lib/directory.js";
 import { httpUrl, sourceCheckedLabel } from "../lib/sources.js";
 import { partyFold } from "../lib/partyAdmin.js";
 import { danceLabel, loadPartyOccurrence, partySchedule } from "../lib/partyPublic.js";
+import { approvedPoster } from "../lib/agendaPresentation.js";
 
 export default function PartyDetail() {
   const { id } = useParams();
@@ -31,7 +32,7 @@ export default function PartyDetail() {
     ? state.from : current.party?.capitalId ? "/parties?city=" + encodeURIComponent(current.party.capitalId) : "/parties";
 
   return (
-    <main className="wrap event-detail">
+    <main translate="no" className="wrap main agenda-event-detail">
       <p><Link className="back" to={from}>← Browse events</Link></p>
       {current.status === "loading" ? <p role="status">Loading event…</p> : null}
       {current.status === "error" ? <p role="status">This event could not be loaded.</p> : null}
@@ -46,33 +47,36 @@ function PartyDetails({ party }) {
   const dialog = useRef(null);
   const when = partySchedule(party);
   const checked = sourceCheckedLabel(party.sourceChecked);
+  const poster = approvedPoster(party);
+  const [eventTitle, ...session] = party.name.split(" · ");
+  const fmt = (value, options) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: party.timezone }).format(new Date(value));
+  const shortDate = value => fmt(value, { weekday: "short" }) + ", " + fmt(value, { day: "numeric", month: "short" });
+  const endDate = party.endsAt && shortDate(party.endsAt);
+  const startDate = shortDate(party.startsAt);
   return (
-    <article className="event-detail-card">
-      <div className="event-detail-copy">
-        <p className="kicker">{party.kind === "social" ? "Latin social" : "Latin party"} · {party.city}</p>
-        <h1>{party.name}</h1>
-        <p className="event-detail-date"><time dateTime={party.startsAt}>{when.date} · {when.time}</time> <span>local time</span></p>
-        {danceLabel(party.dances) ? <p className="event-card-style">{danceLabel(party.dances)}</p> : null}
+    <article className="detail">
+      {poster && !posterFailed ? <figure>
+        <img className="poster" src={poster} alt={party.name + " poster"} referrerPolicy="no-referrer"
+          onError={() => setPosterFailed(true)} onLoad={event => { if (event.currentTarget.naturalWidth <= 1 || event.currentTarget.naturalHeight <= 1) setPosterFailed(true); }} />
+        <button className="zoom" type="button" onClick={() => dialog.current?.showModal()}>View full poster ↗</button>
+        <dialog ref={dialog} className="poster-dialog" aria-label="Official poster">
+          <header><strong>Official poster</strong><form method="dialog"><button className="close-poster" type="submit">Close</button></form></header>
+          <img src={poster} alt={party.name + " official poster"} referrerPolicy="no-referrer" />
+        </dialog>
+      </figure> : null}
+      <div className="copy">
+        <span className="badge">{[danceLabel(party.dances), party.city].filter(Boolean).join(" · ")}</span>
+        <h1>{eventTitle}</h1>
+        <p className="detail-time"><time dateTime={party.startsAt}>{session.length ? session.join(" · ") + " · " : ""}{startDate} · {when.time}</time></p>
+        <p className="meta">{party.city} local time{endDate && endDate !== startDate ? ` · Ends ${endDate}` : ""}</p>
         {party.capitalId ? <PartyVenue party={party} /> : <VenueBlock party={party} />}
         {party.officialUrl ? (
-          <a className="event-source" href={party.officialUrl} rel="noreferrer">{officialSourceLabel(party.officialUrl)} ↗</a>
+          <div className="actions"><a className="action" href={party.officialUrl} rel="noreferrer">{officialSourceLabel(party.officialUrl)} ↗</a></div>
         ) : null}
-        {checked ? <p className="agenda-source-date">Official source checked {checked}</p> : null}
-        {party.capitalId ? <Link to={"/parties/tip?" + new URLSearchParams({ event: party.id, city: party.capitalId, date: party.originalDate })}>Report a change</Link> : null}
+        {checked ? <p className="source-note">Official source checked {checked}</p> : null}
+        {party.capitalId ? <Link className="tiplink" to={"/parties/tip?" + new URLSearchParams({ event: party.id, city: party.capitalId, date: party.originalDate })}>Report a change</Link> : null}
       </div>
-      {party.posterUrl && !posterFailed ? (
-        <figure className="agenda-poster-figure">
-          <img className="event-poster" src={party.posterUrl} alt={party.name + " poster"} referrerPolicy="no-referrer"
-            onError={() => setPosterFailed(true)} />
-          <button className="agenda-poster-button" type="button" onClick={() => dialog.current?.showModal()}>
-            View full poster ↗
-          </button>
-          <dialog ref={dialog} className="agenda-poster-dialog" aria-label="Official poster">
-            <form method="dialog"><strong>Official poster</strong><button type="submit">Close</button></form>
-            <img src={party.posterUrl} alt={party.name + " official poster"} referrerPolicy="no-referrer" />
-          </dialog>
-        </figure>
-      ) : null}
+
     </article>
   );
 }
@@ -87,12 +91,12 @@ function VenueBlock({ party, venue }) {
   const location = [venue?.address || party.venueName, party.city, party.country].filter(Boolean).join(", ");
   const directions = httpUrl(venue?.mapsUrl) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location);
   return (
-    <section className="agenda-venue" aria-label="Venue">
+    <section className="place" aria-label="Venue">
       <p className="kicker">Venue</p>
       <h2>{party.venueName}</h2>
       <address>{[venue?.address, party.city, party.country].filter(Boolean).join(", ")}</address>
-      <div className="agenda-venue-actions">
-        <a className="agenda-directions" href={directions} rel="noreferrer">Get directions ↗</a>
+      <div className="actions">
+        <a className="action primary" href={directions} rel="noreferrer">Get directions ↗</a>
         {venue ? <Link to={tonightBarPath(party.capitalId, venue.id)}>Venue details</Link> : null}
       </div>
     </section>
