@@ -12,6 +12,9 @@ import {
 } from "./directory.js";
 
 test("the home query keeps card and dance fields", () => {
+  assert.match(HOME_CAPITAL_SELECT, /iso2/);
+  assert.equal(HOME_CAPITAL_SELECT.includes("lat"), false);
+  assert.equal(HOME_CAPITAL_SELECT.includes("lng"), false);
   assert.match(HOME_CAPITAL_SELECT, /venue_dances \(dance\)/);
   assert.equal(HOME_CAPITAL_SELECT.includes("venue_hours"), false);
   assert.equal(HOME_CAPITAL_SELECT.includes("venue_night_dances"), false);
@@ -22,9 +25,9 @@ test("the home query keeps card and dance fields", () => {
 
 test("the city query keeps one city's bars, dances, hours, and sources", () => {
   assert.match(CITY_CAPITAL_SELECT, /venue_dances \(dance\)/);
-  assert.match(CITY_CAPITAL_SELECT, /venue_hours \(weekday, hours_text\)/);
+  assert.match(CITY_CAPITAL_SELECT, /venue_hours \(weekday, hours_text, opens, closes, is_closed\)/);
   assert.match(CITY_CAPITAL_SELECT, /venue_night_dances \(weekday, dance\)/);
-  assert.match(CITY_CAPITAL_SELECT, /venue_sources \(kind\)/);
+  assert.match(CITY_CAPITAL_SELECT, /venue_sources \(kind, url, checked_at\)/);
 });
 
 test("a city read asks for that id and returns null when it is missing", async () => {
@@ -43,7 +46,7 @@ test("a city read asks for that id and returns null when it is missing", async (
   assert.deepEqual(calls, [["id", "missing"], ["one"]]);
 });
 
-test("home cities stay in continent order and a closed bar still matches its dance", () => {
+test("home cities stay in continent order and a permanently closed bar is left out", () => {
   const capitals = shapeCapitalList([
     { id: "paris", city: "Paris", country: "France", continent: "europe", image: "https://example.com/paris.jpg", venues: [] },
     {
@@ -62,8 +65,9 @@ test("home cities stay in continent order and a closed bar still matches its dan
     { id: "hanoi", city: "Hanoi", country: "Vietnam", continent: "asia", image: "https://example.com/hanoi.jpg", venues: [] },
   ]);
   assert.deepEqual(capitals.map((capital) => capital.id), ["hanoi", "seoul", "paris"]);
-  assert.deepEqual(capitals[1].venues[0].dances, ["bachata", "salsa"]);
-  assert.deepEqual(filterCapitals(capitals, { dance: "salsa" }).map((capital) => capital.id), ["seoul"]);
+  assert.deepEqual(capitals[1].venues, []);
+  assert.equal(capitals[1].venue, null);
+  assert.deepEqual(filterCapitals(capitals, { dance: "salsa" }), []);
   assert.equal(capitals[0].venues.length, 0);
   assert.equal(capitals[0].venue, null);
 });
@@ -80,7 +84,8 @@ test("a home city drops another city's bar", () => {
       { id: "here", capital_id: "seoul", status: "planned", venue_dances: [{ dance: "bachata" }] },
     ],
   });
-  assert.deepEqual(capital.venues, [{ id: "here", status: "planned", dances: ["bachata"] }]);
+  assert.equal(capital.iso2, "");
+  assert.deepEqual(capital.venues, [{ id: "here", name: "", status: "planned", dances: ["bachata"] }]);
 });
 
 test("a city page keeps hours, schedule, and source kind in venue name order", () => {
@@ -130,7 +135,7 @@ test("a city page keeps hours, schedule, and source kind in venue name order", (
   });
   assert.deepEqual(capital.venues.map((venue) => venue.id), ["c", "b"]);
   assert.equal(capital.timezone, "Asia/Seoul");
-  assert.deepEqual(capital.venues[0].hours, [{ weekday: 1, text: "Closed" }]);
+  assert.deepEqual(capital.venues[0].hours, [{ weekday: 1, text: "Closed", opens: null, closes: null, closed: false }]);
   assert.deepEqual(capital.venues[0].sources, [{ kind: "google_maps" }]);
   assert.equal(capital.venues[1].website, "https://bravo.example");
   assert.equal(capital.venues[1].mapsUrl, "https://maps.example/bravo");

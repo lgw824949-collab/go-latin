@@ -119,7 +119,7 @@ test("a fresh closed day and a fresh blank day stay distinct on Tonight", () => 
     status: "operating",
     sourceChecked: "2026-10-11",
     hours: [{ weekday: 3, closed: true, text: "Closed" }],
-    nightDances: [],
+    nightDances: [{ weekday: 3, dance: "salsa" }],
   }, clock);
   const blank = assessVenue({
     status: "operating",
@@ -128,5 +128,51 @@ test("a fresh closed day and a fresh blank day stay distinct on Tonight", () => 
     nightDances: [],
   }, clock);
   assert.equal(closed.statusText, "Closed");
+  assert.equal(closed.danceText, null);
+  assert.equal(closed.danceConfirmed, false);
+  assert.deepEqual(closed.dances, []);
   assert.equal(blank.statusText, "Opening hours not confirmed");
+});
+
+const mondayClock = { weekday: 1, minutes: 20 * 60, year: 2026, month: 10, day: 12 };
+const mondayNight = {
+  status: "operating",
+  hours: [{ weekday: 1, closed: false, opens: "19:00", closes: "02:00", text: "7 PM–2 AM" }],
+  nightDances: [{ weekday: 1, dance: "salsa" }],
+};
+
+test("a check within seven days can confirm that night's dance", () => {
+  const card = assessVenue({ ...mondayNight, sourceChecked: "2026-10-05" }, mondayClock);
+  assert.equal(card.danceConfirmed, true);
+  assert.equal(card.danceText, "Salsa Tonight");
+  assert.deepEqual(card.dances, ["salsa"]);
+});
+
+test("a check older than seven days does not confirm the stored night dance", () => {
+  const card = assessVenue({ ...mondayNight, sourceChecked: "2026-10-04" }, mondayClock);
+  assert.equal(card.statusText, "Opening hours not confirmed");
+  assert.equal(card.danceConfirmed, false);
+  assert.equal(card.danceText, "Dance schedule not confirmed");
+  assert.deepEqual(card.dances, []);
+});
+
+test("a missing check date does not confirm the stored night dance", () => {
+  const card = assessVenue({ ...mondayNight, sourceChecked: null }, mondayClock);
+  assert.equal(card.statusText, "Opening hours not confirmed");
+  assert.equal(card.danceConfirmed, false);
+  assert.equal(card.danceText, "Dance schedule not confirmed");
+  assert.deepEqual(card.dances, []);
+});
+
+test("overnight hours after midnight keep the previous night's dance when the check is current", () => {
+  const card = assessVenue({
+    status: "operating",
+    sourceChecked: "2026-10-12",
+    hours: [{ weekday: 1, closed: false, opens: "19:00", closes: "02:00", text: "7 PM–2 AM" }],
+    nightDances: [{ weekday: 1, dance: "salsa" }],
+  }, { weekday: 2, minutes: 60, year: 2026, month: 10, day: 13 });
+  assert.equal(card.openNow, true);
+  assert.equal(card.danceConfirmed, true);
+  assert.equal(card.danceText, "Salsa Tonight");
+  assert.deepEqual(card.dances, ["salsa"]);
 });

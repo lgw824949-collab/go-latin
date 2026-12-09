@@ -4,10 +4,12 @@ import { loadCapital } from "../lib/directory.js";
 import { DANCES } from "../lib/filterCapitals.js";
 import { tonightBarPath } from "../lib/barAnchor.js";
 import { loadTonightCities, tonightCityParam } from "../lib/tonightData.js";
-import { publicBarCard } from "../lib/tonight.js";
+import { publicBarCard, sevenDaySchedule, tonightHoursStatus, tonightLocalTime } from "../lib/tonight.js";
 import { httpUrl } from "../lib/sources.js";
+import { useLocalNow } from "../lib/useLocalNow.js";
 
 export default function Tonight() {
+  const now = useLocalNow();
   const [params, setParams] = useSearchParams();
   const cityId = tonightCityParam(params.get("city"));
   const dance = DANCES.some((item) => item.id === params.get("dance")) ? params.get("dance") : null;
@@ -62,6 +64,7 @@ export default function Tonight() {
   }
 
   const selected = cities.rows.find((item) => item.id === cityId) ?? shown.row;
+  const clock = tonightLocalTime(shown.row, now);
   const cards = (shown.row?.venues ?? []).flatMap((venue) => {
     const card = publicBarCard(venue);
     if (!card) return [];
@@ -71,6 +74,8 @@ export default function Tonight() {
       website: httpUrl(venue.website),
       instagram: httpUrl(venue.instagram),
       statusText: card.statusText,
+      tonight: tonightHoursStatus(venue, clock),
+      schedule: sevenDaySchedule(venue, clock),
     }];
   });
   const visible = dance ? cards.filter((card) => card.dances.includes(dance)) : cards;
@@ -79,7 +84,12 @@ export default function Tonight() {
     <main className="wrap tonight">
       <p className="kicker">Tonight</p>
       <h1>Explore Latin Bars</h1>
-      <p className="lede">Hours are not listed. Check the official page.</p>
+      <p className="lede">Local opening hours and the next 7 days. Check the official page for changes.</p>
+      {shown.status === "ready" && shown.row ? (
+        <p className="count">
+          Local time: {clock ? `${clock.label} · ${clock.time} (${clock.timeZone})` : "Not confirmed"}
+        </p>
+      ) : null}
       <label className="tonight-city">
         City
         <select value={cityId && selected ? cityId : ""} onChange={(event) => setCityId(event.target.value)}>
@@ -123,10 +133,31 @@ export default function Tonight() {
               <h2>{card.name}</h2>
               <p>{selected.country}</p>
               {card.statusText ? <p>{card.statusText}</p> : null}
+              {card.tonight.badge ? (
+                <p className={card.tonight.openNow ? "tonight-now" : "tonight-later"}>
+                  {card.tonight.badge}{card.tonight.hoursLabel ? ` · ${card.tonight.hoursLabel}` : ""}
+                </p>
+              ) : card.tonight.statusText !== card.statusText ? (
+                <p>Tonight: {card.tonight.statusText}</p>
+              ) : null}
               {card.dances.length > 0 ? <p>{card.dances.map(danceName).join(" · ")}</p> : null}
+              {card.schedule.length > 0 ? (
+                <details>
+                  <summary>7-day opening schedule</summary>
+                  <dl>
+                    {card.schedule.map((day) => (
+                      <div key={day.date}>
+                        <dt><time dateTime={day.date}>{day.label}</time></dt>
+                        <dd>{day.hoursLabel}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p>Hours are local; (+1 day) means closing after midnight. Recurring hours, not confirmed event dates.</p>
+                </details>
+              ) : null}
               {card.website ? <p><a href={card.website} target="_blank" rel="noreferrer">Website</a></p> : null}
               {card.instagram ? <p><a href={card.instagram} target="_blank" rel="noreferrer">Instagram</a></p> : null}
-              <Link to={tonightBarPath(selected.id, card.id)}>View bar</Link>
+              <Link to={tonightBarPath(selected.id, card.id, dance)} state={{ from: `/tonight?${params}` }}>View bar</Link>
             </li>
           ))}
         </ul>

@@ -46,13 +46,13 @@ export async function signOutAdmin() {
   if (error) throw new Error(error.message);
 }
 
-function adminAccess(session) {
+export function adminAccess(session) {
   if (!session?.user) return "signedOut";
   if (session.user.app_metadata?.role === "admin") return "admin";
   return "forbidden";
 }
 
-async function requireAdmin(supabase) {
+export async function requireAdmin(supabase) {
   const { data, error } = await supabase.auth.getSession();
   if (error) throw new Error(error.message);
   if (adminAccess(data.session) !== "admin") throw new Error("Admin sign-in is required.");

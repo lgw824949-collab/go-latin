@@ -18,13 +18,16 @@ export default function Hero() {
   }
 
   return (
-    <section className="hero">
-      <p className="kicker">Bachata · Kizomba · Salsa</p>
-      <h1>
-        Find the{" "}
-        <button type="button" className="floor-entry" onClick={onFloorClick}>floor</button>.
-      </h1>
-      <p className="lede">Five oceans. Six continents. One night.</p>
+    <section className="agenda-hero" aria-label="Latin dance events">
+      <div>
+        <p className="kicker">Latin parties &amp; socials</p>
+        <h1>Find Your Next Latin Party</h1>
+        <p className="lede">
+          Find salsa, bachata and kizomba parties by city and local date. Find your dance{" "}
+          <button type="button" className="floor-entry" onClick={onFloorClick}>floor</button>
+          .
+        </p>
+      </div>
     </section>
   );
 }

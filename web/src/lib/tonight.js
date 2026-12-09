@@ -42,6 +42,67 @@ export function cityClock(timeZone, date = new Date()) {
   };
 }
 
+const TONIGHT_TIMEZONES = {
+  seoul: "Asia/Seoul",
+  bangkok: "Asia/Bangkok",
+  hanoi: "Asia/Ho_Chi_Minh",
+};
+
+export function tonightLocalTime(city, date = new Date()) {
+  const timeZone = TONIGHT_TIMEZONES[city?.id] ?? city?.timezone;
+  if (!timeZone) return null;
+  try {
+    const clock = cityClock(timeZone, date);
+    return { ...clock, timeZone, time: formatMinutes(clock.minutes) };
+  } catch {
+    return null;
+  }
+}
+
+// Calendar arithmetic uses UTC only as a date container, never as the city's clock.
+export function sevenDaySchedule(venue, clock) {
+  if (!clock) return [];
+  const current = hoursCurrent(venue?.sourceChecked, clock);
+  return Array.from({ length: 7 }, (_, offset) => {
+    const date = new Date(Date.UTC(clock.year, clock.month - 1, clock.day + offset));
+    const weekday = date.getUTCDay();
+    const day = dayHours(venue?.hours, weekday);
+    let hoursLabel = "Not confirmed";
+    if (venue?.status === "temporarily_closed" || venue?.status === "permanently_closed") {
+      hoursLabel = "Closed";
+    } else if (venue?.status === "operating" && current) {
+      if (day.closed) hoursLabel = "Closed";
+      else if (day.allDay) hoursLabel = "00:00–24:00";
+      else if (day.windows.length) {
+        hoursLabel = day.windows.map((window) =>
+          `${formatWindow(window.opens, window.closes)}${window.overnight ? " (+1 day)" : ""}`,
+        ).join(", ");
+      }
+    }
+    return {
+      date: date.toISOString().slice(0, 10),
+      label: `${WEEKDAYS[weekday]} · ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`,
+      hoursLabel,
+    };
+  });
+}
+
+export function tonightHoursStatus(venue, clock) {
+  if (!clock) return { badge: null, openNow: false, hoursLabel: null, statusText: "Not confirmed" };
+  const assessment = assessVenue(venue, clock);
+  if (assessment.statusText?.toLowerCase().includes("not confirmed")) {
+    return { ...assessment, statusText: "Not confirmed" };
+  }
+  if (venue?.status === "temporarily_closed") return { ...assessment, statusText: "Closed" };
+  if (assessment.badge && assessment.hoursLabel) {
+    const door = assessDoor(venue?.hours, clock.weekday, clock.minutes);
+    if (door.closes < door.opens) {
+      return { ...assessment, hoursLabel: `${assessment.hoursLabel} (+1 day)` };
+    }
+  }
+  return assessment;
+}
+
 export function assessVenue(venue, clock) {
   const statusText = statusLabel(venue?.status);
   if (statusText) {
@@ -158,10 +219,20 @@ function danceLine(venue, weekday) {
 function dayHours(hours, weekday) {
   const row = (hours ?? []).find((item) => item.weekday === weekday);
   if (!row) return { row: null, closed: false, allDay: false, windows: [] };
+  if (String(row.text ?? "").trim().toLowerCase() === "not confirmed") {
+    return { row, closed: false, allDay: false, windows: [] };
+  }
   if (row.closed) return { row, closed: true, allDay: false, windows: [] };
   const structured = clockWindow(row.opens, row.closes);
-  if (structured) return { row, closed: false, allDay: false, windows: [structured] };
   const parsed = parseHoursText(row.text);
+  if (structured) {
+    // Conflicting recorded hours need confirmation; neither source wins by order.
+    if (parsed && (parsed.closed || parsed.allDay || parsed.windows.length !== 1
+      || parsed.windows[0].opens !== structured.opens || parsed.windows[0].closes !== structured.closes)) {
+      return { row, closed: false, allDay: false, windows: [] };
+    }
+    return { row, closed: false, allDay: false, windows: [structured] };
+  }
   if (!parsed) return { row, closed: false, allDay: false, windows: [] };
   if (parsed.closed) return { row, closed: true, allDay: false, windows: [] };
   if (parsed.allDay) return { row, closed: false, allDay: true, windows: [] };

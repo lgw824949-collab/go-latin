@@ -1,11 +1,14 @@
 import { useEffect, useMemo } from "react";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { barAnchor, matchingBarAnchor } from "../lib/barAnchor.js";
+import { barAnchor, barReturnPath, matchingBarAnchor } from "../lib/barAnchor.js";
+import { imageCredit } from "../lib/capitalImageCredits.js";
 import { applyCityHead } from "../lib/routeHead.js";
 import { useCapital } from "../lib/directory.js";
 import { CONTINENTS, DANCES, readFilters, venuesForDance } from "../lib/filterCapitals.js";
 import { httpUrl } from "../lib/sources.js";
+import EventExplorer from "../components/EventExplorer.jsx";
+import BarDetails from "../components/BarDetails.jsx";
 
 export default function Capital() {
   const { id } = useParams();
@@ -16,6 +19,7 @@ export default function Capital() {
   const allVenues = useMemo(() => listedVenues(capital), [capital]);
   const venues = useMemo(() => venuesForDance(allVenues, dance), [allVenues, dance]);
   const venueKey = venues.map((venue) => venue.id ?? "").join("\n");
+  const currentAnchor = matchingBarAnchor(hash, venues.map((venue) => venue.id));
 
   useEffect(() => {
     if (status !== "ready" || !capital) return undefined;
@@ -77,9 +81,17 @@ export default function Capital() {
         </div>
       </section>
       <div className="wrap">
+        <PhotoCredit id={capital.id} image={capital.image} />
+        <EventExplorer fixedCity={capital} />
+        <h2>Latin bars &amp; venues</h2>
         {venues.length > 0
           ? venues.map((venue, index) => (
-              <Venue key={venue.id ?? `${venue.name}-${index}`} venue={venue} />
+              <Venue
+                key={venue.id ?? `${venue.name}-${index}`}
+                venue={venue}
+                capital={capital}
+                current={currentAnchor !== "" && currentAnchor === barAnchor(venue.id)}
+              />
             ))
           : allVenues.length > 0
             ? <p className="empty">No {DANCES.find((item) => item.id === dance)?.name} floor listed.</p>
@@ -90,10 +102,12 @@ export default function Capital() {
 }
 
 function Back() {
+  const { state } = useLocation();
+  const target = barReturnPath(state?.from);
   return (
-    <Link className="back" to="/">
+    <Link className="back" to={target}>
       <ArrowLeft size={16} aria-hidden="true" />
-      Directory
+      {target.startsWith("/tonight") ? "Tonight" : "Directory"}
     </Link>
   );
 }
@@ -107,13 +121,26 @@ function listedVenues(capital) {
   return rows.filter((venue) => venue?.status !== "permanently_closed");
 }
 
+function PhotoCredit({ id, image }) {
+  const credit = imageCredit(id, image);
+  if (!credit) return null;
+  return (
+    <p className="lede">
+      {`Photo: ${credit.author}, `}
+      <a href={credit.licenseUrl}>{credit.license}</a>
+      {". "}
+      <a href={credit.page}>Wikimedia Commons</a>
+    </p>
+  );
+}
+
 function ComingSoon() {
   return (
     <p className="soon">Coming soon. This capital is on the map. The bar is not listed yet.</p>
   );
 }
 
-function Venue({ venue }) {
+function Venue({ venue, capital, current = false }) {
   const dances = confirmedDanceNames(venue.dances).join(" · ");
   const website = httpUrl(venue.website);
   const instagram = httpUrl(venue.instagram);
@@ -121,7 +148,7 @@ function Venue({ venue }) {
   const label = statusText(venue.status);
   const anchor = barAnchor(venue.id);
   return (
-    <section className="venue" id={anchor || undefined}>
+    <section className={current ? "venue is-current" : "venue"} id={anchor || undefined}>
       {label ? <p className="kicker">{label}</p> : null}
       <h2>{venue.name}</h2>
       {dances ? <p className="venue-dances">{dances}</p> : null}
@@ -143,6 +170,7 @@ function Venue({ venue }) {
           Open in Google Maps
         </a>
       ) : null}
+      <BarDetails venue={venue} capital={capital} />
     </section>
   );
 }

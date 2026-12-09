@@ -5,11 +5,27 @@ export function barAnchor(venueId) {
   return `bar-${id}`;
 }
 
-export function tonightBarPath(capitalId, venueId) {
+export function tonightBarPath(capitalId, venueId, dance) {
   if (typeof capitalId !== "string" || capitalId.trim() === "") return "/";
-  const city = `/c/${capitalId.trim()}`;
+  const filter = ["salsa", "bachata", "kizomba"].includes(dance) ? `?dance=${dance}` : "";
+  const city = `/c/${capitalId.trim()}${filter}`;
   const anchor = barAnchor(venueId);
   return anchor ? `${city}#${anchor}` : city;
+}
+
+export function tonightPathForRoute(pathname, search = "") {
+  if (pathname === "/tonight") return `${pathname}${search}`;
+  const id = /^\/c\/(seoul|bangkok|hanoi)$/.exec(pathname)?.[1];
+  if (!id) return "/tonight";
+  const params = new URLSearchParams({ city: id });
+  const dance = new URLSearchParams(search).get("dance");
+  if (["salsa", "bachata", "kizomba"].includes(dance)) params.set("dance", dance);
+  return `/tonight?${params}`;
+}
+
+export function barReturnPath(from) {
+  return typeof from === "string" && !from.includes("\\")
+    && /^\/(?:\?|$|tonight(?:\?|$)|country(?:\/[a-z-]+)?(?:\?|$))/.test(from) ? from : "/";
 }
 
 export function barAnchorFromHash(hash) {

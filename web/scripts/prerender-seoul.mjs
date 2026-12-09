@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { imageCreditHtml } from "../src/lib/capitalImageCredits.js";
 import { cityJsonLd, confirmedDanceNames, pageDescription, pageTitle, socialTags } from "../src/lib/routeHead.js";
 
 export { pageDescription, pageTitle };
@@ -105,8 +106,8 @@ export function siteOrigin(value) {
   return url.origin;
 }
 
-export const TONIGHT_TITLE = "Explore Latin Bars | GO LATIN";
-export const TONIGHT_DESCRIPTION = "Explore Latin bars by city. Official website and Instagram links are included when they are stored.";
+export const TONIGHT_TITLE = "Latin parties today | GO LATIN";
+export const TONIGHT_DESCRIPTION = "Find Latin parties and socials happening today in your city.";
 
 export function renderSitemap(origin, pages) {
   const locs = [
@@ -126,6 +127,8 @@ export function renderPage({ assets, capital, pageUrl, title, description }) {
   const social = socialTags({ title, description, url: pageUrl, image: capital.image })
     .map(([kind, name, content]) => `<meta ${kind}="${name}" content="${escapeHtml(content)}" />`)
     .join("\n    ");
+  const creditHtml = imageCreditHtml(capital.id, capital.image);
+  const creditBlock = creditHtml ? `\n      ${creditHtml}` : "";
   const sections = capital.venues.map((venue) => {
     const address = venue.address ? `\n      <p>${escapeHtml(venue.address)}</p>` : "";
     const dances = venue.dances?.length ? `\n      <p>${escapeHtml(venue.dances.join(" · "))}</p>` : "";
@@ -149,7 +152,7 @@ export function renderPage({ assets, capital, pageUrl, title, description }) {
     <div id="root">
     <main>
       <h1>${escapeHtml(capital.city)}</h1>
-      <p>${escapeHtml(capital.country)}</p>
+      <p>${escapeHtml(capital.country)}</p>${creditBlock}
 ${sections}
     </main>
     </div>
@@ -178,7 +181,8 @@ export function renderTonightPage({ assets, pageUrl }) {
 `;
 }
 
-export function renderNoindexPage({ assets }) {
+export function renderNoindexPage({ assets, creditHtml = "" }) {
+  const credit = creditHtml ? `\n    ${creditHtml}\n    ` : "";
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -189,7 +193,7 @@ export function renderNoindexPage({ assets }) {
     <meta name="robots" content="noindex" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">${credit}</div>
     ${assets.scripts.join("\n    ")}
   </body>
 </html>
@@ -225,9 +229,10 @@ async function main() {
     const html = renderPage({ assets, capital: page, pageUrl, title, description });
     await writeFile(join(distRoot, "c", `${page.id}.html`), html, "utf8");
   }
-  const noindexHtml = renderNoindexPage({ assets });
+  const imageById = new Map(loaded.map((row) => [text(row?.id), absoluteHttpUrl(row?.image)]));
   for (const id of unlisted) {
-    await writeFile(join(distRoot, "c", `${id}.html`), noindexHtml, "utf8");
+    const creditHtml = imageCreditHtml(id, imageById.get(id) ?? "");
+    await writeFile(join(distRoot, "c", `${id}.html`), renderNoindexPage({ assets, creditHtml }), "utf8");
   }
   await writeFile(join(distRoot, "robots.txt"), renderRobots(origin), "utf8");
   await writeFile(join(distRoot, "sitemap.xml"), renderSitemap(origin, pages), "utf8");

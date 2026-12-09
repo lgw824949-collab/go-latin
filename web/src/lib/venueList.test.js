@@ -62,7 +62,9 @@ test("a non-operating status keeps its label and does not invent a dance", () =>
   const planned = assessVenue({ status: "planned", nightDances: [] }, clock);
   const paused = assessVenue({ status: "temporarily_closed", nightDances: [] }, clock);
   const unknown = assessVenue({ status: "unknown", nightDances: [] }, clock);
-  assert.equal(closed.statusText, "Closed");
+  assert.equal(closed.statusText, "Permanently closed");
+  assert.equal(closed.danceText, null);
+  assert.equal(closed.danceConfirmed, false);
   assert.deepEqual(closed.dances, []);
   assert.equal(planned.statusText, "Opening soon");
   assert.equal(paused.statusText, "Temporarily closed");

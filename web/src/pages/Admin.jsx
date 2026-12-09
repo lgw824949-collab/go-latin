@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
   ADMIN_DANCES,
@@ -11,6 +11,7 @@ import {
   signOutAdmin,
   watchAdminSession,
 } from "../lib/admin.js";
+import { citiesForCountry, countrySlug, listCountries } from "../lib/countries.js";
 
 const DAY_NAME = {
   1: "Monday",
@@ -37,6 +38,8 @@ export default function Admin() {
   const [duplicate, setDuplicate] = useState("");
   const [confirmDuplicate, setConfirmDuplicate] = useState(false);
   const [access, setAccess] = useState("checking");
+  const countries = useMemo(() => listCountries(cities), [cities]);
+  const countryCities = citiesForCountry(countries, countrySlug(country));
 
   useEffect(() => watchAdminSession(setAccess), []);
 
@@ -109,6 +112,15 @@ export default function Admin() {
     }
   }
 
+  function chooseCountry(slug) {
+    const picked = countries.find((item) => item.slug === slug);
+    const name = picked?.name ?? "";
+    const kept = (picked?.cities ?? []).some((city) => city.id === capitalId);
+    if (!kept) setCapitalId("");
+    setCountry(name);
+    setOriginalCountry(name);
+  }
+
   if (access !== "admin") {
     return (
       <main className="wrap admin">
@@ -126,9 +138,24 @@ export default function Admin() {
       </button>
       <form onSubmit={onSave}>
         <label>
+          Country
+          <select
+            value={countrySlug(country)}
+            onChange={(event) => chooseCountry(event.target.value)}
+          >
+            <option value="">Select a country</option>
+            {countries.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           City
           <select
-            value={capitalId}
+            value={countryCities.some((city) => city.id === capitalId) ? capitalId : ""}
+            disabled={countryCities.length === 0}
             onChange={(event) => {
               const next = event.target.value;
               const nextCountry = countryForCapital(cities, next);
@@ -138,7 +165,7 @@ export default function Admin() {
             }}
           >
             <option value="">Select a city</option>
-            {cities.map((city) => (
+            {countryCities.map((city) => (
               <option key={city.id} value={city.id}>
                 {city.city}
               </option>

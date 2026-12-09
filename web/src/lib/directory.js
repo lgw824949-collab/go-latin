@@ -8,9 +8,9 @@ const url = env.VITE_SUPABASE_URL;
 const anonKey = env.VITE_SUPABASE_ANON_KEY;
 
 export const HOME_CAPITAL_SELECT = `
-  id, city, country, continent, image,
+  id, city, country, iso2, continent, image,
   venues (
-    id, capital_id, status,
+    id, capital_id, name, status,
     venue_dances (dance)
   )
 `;
@@ -19,11 +19,11 @@ export const CITY_CAPITAL_SELECT = `
   id, city, country, continent, timezone, image,
   venues (
     id, capital_id, name, address, phone, website, instagram_url, maps_url,
-    source, source_checked, source_note, status,
+    source, source_url, source_checked, source_note, status,
     venue_dances (dance),
     venue_hours (weekday, hours_text, opens, closes, is_closed),
     venue_night_dances (weekday, dance),
-    venue_sources (kind)
+    venue_sources (kind, url, checked_at)
   )
 `;
 
@@ -105,6 +105,7 @@ export function shapeHomeCapital(row) {
     id: row.id,
     city: row.city,
     country: row.country,
+    iso2: typeof row.iso2 === "string" ? row.iso2.trim().toUpperCase() : "",
     continent: row.continent,
     image: row.image,
     venue: venues[0] ?? null,
@@ -158,6 +159,7 @@ function publicVenueRows(capitalId, venues) {
 function shapeHomeVenue(venue) {
   return {
     id: venue.id,
+    name: venue.name ?? "",
     status: venue.status,
     dances: danceIds(venue.venue_dances),
   };
@@ -176,7 +178,11 @@ function shapeCityVenue(venue) {
   const nightDances = (venue.venue_night_dances ?? [])
     .map((row) => ({ weekday: row.weekday, dance: row.dance }))
     .sort((a, b) => a.weekday - b.weekday || String(a.dance).localeCompare(String(b.dance)));
-  const sources = (venue.venue_sources ?? []).map((row) => ({ kind: row.kind }));
+  const sources = (venue.venue_sources ?? []).map((row) => ({
+    kind: row.kind,
+    ...(row.url != null ? { url: row.url } : {}),
+    ...(row.checked_at != null ? { checkedAt: row.checked_at } : {}),
+  }));
 
   return {
     id: venue.id,
@@ -187,6 +193,7 @@ function shapeCityVenue(venue) {
     website: venue.website,
     instagram: venue.instagram_url,
     source: venue.source,
+    sourceUrl: venue.source_url,
     sourceChecked: venue.source_checked,
     sourceNote: venue.source_note,
     status: venue.status,

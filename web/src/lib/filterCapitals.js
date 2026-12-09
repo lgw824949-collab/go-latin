@@ -40,7 +40,7 @@ function continentSpan(continentCount) {
   return "";
 }
 
-function searchText(value) {
+export function searchText(value) {
   return String(value ?? "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
