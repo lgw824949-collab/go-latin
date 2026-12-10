@@ -21,20 +21,22 @@ const directory = asModule(`
   export const loadCapital=()=>{throw Error('Unexpected data request');};
 `);
 const now = asModule(`export const useLocalNow=()=>new Date(globalThis.__frontend.now);`);
+const partyResults = asModule(`export const usePartyResults=()=>({status:globalThis.__frontend.partyStatus,rows:[]});`);
 const cache = new Map();
 async function compile(filename) {
   if (cache.has(filename)) return cache.get(filename);
   const pending = (async () => {
     let source = readFileSync(filename, "utf8");
+    // The server-rendered checks do not load styles. The browser build verifies CSS.
+    source = source.replace(/^import "\.[^"]+\.css";\r?$/gm, "");
     const name = path.basename(filename);
-    if (["Home.jsx", "Country.jsx", "Tonight.jsx", "SimpleCityParties.jsx"].includes(name)) {
+    if (["Tonight.jsx", "SimpleCityParties.jsx"].includes(name)) {
       const hooks = asModule(`
         import * as React from '${pathToFileURL(require.resolve("react")).href}';
         export const useEffect=React.useEffect, useMemo=React.useMemo;
         export function useState(init) {
           let value=typeof init==='function'?init():init;
           const f=globalThis.__frontend;
-          if ('${name}'==='Home.jsx' || '${name}'==='Country.jsx') {if(value==='') value=f.query;}
           if ('${name}'==='Tonight.jsx' && value && typeof value==='object') {
             if('rows' in value) value={status:f.status,rows:f.cities,error:'Offline query failure'};
             else if('id' in value) value={id:value.id,status:f.status,row:f.cities.find(c=>c.id===value.id),error:'Offline query failure'};
@@ -54,7 +56,8 @@ async function compile(filename) {
       const resolved = path.resolve(path.dirname(filename), specifier);
       const replacement = path.basename(resolved) === "directory.js" ? directory
         : path.basename(resolved) === "useLocalNow.js" ? now
-          : resolved.endsWith(".jsx") ? await compile(resolved) : pathToFileURL(resolved).href;
+          : path.basename(resolved) === "usePartyResults.js" ? partyResults
+            : resolved.endsWith(".jsx") ? await compile(resolved) : pathToFileURL(resolved).href;
       source = source.replaceAll(`from "${specifier}"`, `from "${replacement}"`);
     }
     const transformed = await transformWithOxc(source, filename, { jsx: { runtime: "automatic" } });
@@ -81,7 +84,7 @@ function reset() {
       venue_sources: [{ kind: "website", url: "https://example.com/source", checked_at: "2026-10-29" }],
     }],
   }));
-  globalThis.__frontend = { cities, status: "ready", query: "", now: "2026-10-29T12:00:00Z", partyStatus: "ready",
+  globalThis.__frontend = { cities, status: "ready", now: "2026-10-29T12:00:00Z", partyStatus: "ready",
     parties: ["seoul", "bangkok", "hanoi"].map(capitalId => ({ id: `party-${capitalId}`, capitalId,
       venueName: "Fixture Party", startsAt: "2026-10-30T13:30:00Z",
       posterUrl: "https://example.com/poster.png", snsUrl: "https://example.com/social", genre: "bachata" })) };
@@ -93,13 +96,12 @@ function render(name, route, pattern) {
     createElement(Routes, null, createElement(Route, { path: pattern, element: createElement(pages[name]) }))));
 }
 
-test("home search and country city lists produce real BAR/detail route links for the three cities", () => {
-  const f = reset();
+test("home city shortcuts lead to events and country links retain BAR routes", () => {
+  reset();
   const home = render("Home", "/", "/");
-  for (const id of ["seoul", "bangkok", "hanoi"]) assert.match(home, new RegExp(`href="/c/${id}"`));
-  f.query = "Fixture Hanoi";
-  assert.match(render("Home", "/?q=Fixture%20Hanoi", "/"), /href="\/c\/hanoi#bar-bar-hanoi"/);
-  f.query = "";
+  for (const id of ["seoul", "bangkok", "hanoi"]) {
+    assert.ok(home.includes(`href="/parties?city=${id}&amp;when=week"`));
+  }
   assert.match(render("Country", "/country/thailand", "/country/:slug"), /href="\/c\/bangkok"/);
 });
 
@@ -154,7 +156,7 @@ test("page loading, query errors and unknown city remain distinct in composed pa
   assert.match(render("Capital", "/c/hanoi", "/c/:id"), /Loading the directory/);
   assert.match(render("Tonight", "/tonight?city=hanoi", "/tonight"), /Loading tonight/);
   f.status = "error";
-  for (const [name, route, pattern] of [["Home", "/", "/"], ["Capital", "/c/hanoi", "/c/:id"], ["Tonight", "/tonight?city=hanoi", "/tonight"]]) {
+  for (const [name, route, pattern] of [["Capital", "/c/hanoi", "/c/:id"], ["Tonight", "/tonight?city=hanoi", "/tonight"]]) {
     assert.match(render(name, route, pattern), /Offline query failure/);
   }
   f.status = "ready";
@@ -171,11 +173,8 @@ test("Tonight without selection prompts for a city and future opening is not OPE
   assert.doesNotMatch(html, /OPEN NOW/);
 });
 
-test("search state is restored from direct home and country URLs", () => {
+test("country search state is restored from a direct URL", () => {
   reset();
-  const home = render("Home", "/?q=Fixture%20Hanoi", "/");
-  assert.match(home, /value="Fixture Hanoi"/);
-  assert.match(home, /Search results/);
   assert.match(render("Country", "/country/thailand?q=Bangkok", "/country/:slug"), /value="Bangkok"/);
   const empty = render("Country", "/country/thailand?q=Seoul", "/country/:slug");
   assert.match(empty, /No match/);

@@ -90,11 +90,6 @@ test("a directory search separates country, city, and bar names", () => {
   const exact = searchDirectory(rows, "Latin");
   assert.deepEqual(exact.bars.map((bar) => bar.name), ["Latin", "Latin Club Bonita"]);
   assert.equal(exact.bars[0].href, "/c/seoul#bar-latin");
-  const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../pages/Home.jsx"), "utf8");
-  const barHeading = page.indexOf('title="BAR"');
-  const cityHeading = page.indexOf('title="City"');
-  const countryHeading = page.indexOf('title="Country"');
-  assert.ok(barHeading !== -1 && barHeading < cityHeading && cityHeading < countryHeading);
   assert.equal(exact.bars[0].city, "Seoul");
   assert.equal(exact.bars[0].country, "South Korea");
 
