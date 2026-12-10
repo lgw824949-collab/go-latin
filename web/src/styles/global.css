@@ -1681,6 +1681,15 @@ body.agenda-skin { background: var(--agenda-bg); color: var(--agenda-ink); }
 .submission-form input[type=checkbox] { accent-color: var(--agenda-accent); }
 .submission-form summary { cursor: pointer; font-weight: 750; }
 .submission-form :focus-visible, .submission-page button:focus-visible { outline: 2px solid var(--agenda-accent); outline-offset: 2px; }
+.submission-form .request-posters, .submission-form .request-prices { display: grid; gap: 8px; }
+.request-posters legend, .request-prices legend { font-weight: 750; }
+.request-posters p { margin: 0; font-size: 13px; }
+.request-posters ol { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.request-posters li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 10px; align-items: start; }
+.request-posters img { width: 60px; height: 74px; object-fit: contain; }
+.request-posters li strong { overflow-wrap: anywhere; }
+.submission-form .request-posters input[type=radio] { width: auto; min-height: 0; accent-color: var(--agenda-accent); }
+.request-poster-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .submission-history article, .submission-status { background: var(--agenda-panel); border-top: 1px solid var(--agenda-line); padding: 8px; overflow-wrap: anywhere; }
 .submission-history article + article { margin-top: 8px; }
 .submission-status p { margin: 3px 0 0; }
