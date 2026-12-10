@@ -193,3 +193,21 @@ function partyDb({ place = null, parties = [], placeError = null, partyError = n
     },
   };
 }
+test("event type filters include combined events in either component without duplicates", async () => {
+  const { expandPartySchedule } = await import("./partyPublic.js");
+  const party = (kind) => ({ id: kind, kind, timezone: "Asia/Seoul", startsAt: "2026-12-13T12:00:00Z", dances: ["salsa"] });
+  const series = ["party", "social", "class", "class_party"].map(party);
+  const rows = expandPartySchedule([...series, series[3]], { now: new Date("2026-12-12T00:00:00Z") });
+  assert.equal(rows.length, 4);
+  assert.deepEqual(filterParties(rows, { type: "party", dance: "salsa" }).map(({ kind }) => kind), ["party", "social", "class_party"]);
+  assert.deepEqual(filterParties(rows, { type: "class" }).map(({ kind }) => kind), ["class", "class_party"]);
+  assert.deepEqual(filterParties(rows, { type: "class_party" }).map(({ kind }) => kind), ["class_party"]);
+});
+
+test("zero is free and missing prices stay unknown", async () => {
+  const { partyPriceLabel } = await import("./partyPublic.js");
+  assert.equal(partyPriceLabel(null, "KRW"), "Unknown");
+  assert.equal(partyPriceLabel(0, "KRW"), "Free");
+  assert.equal(partyPriceLabel(12000, "KRW"), "KRW 12,000");
+  assert.equal(partyPriceLabel(12000), "Unknown");
+});

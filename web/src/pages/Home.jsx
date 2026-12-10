@@ -23,7 +23,7 @@ export default function Home() {
   const days = params.get("when") === "today" ? 1 : 7;
   const result = usePartyResults("seoul,bangkok,hanoi", days, "");
   const rows = result.rows.filter(isRepresentativeEvent);
-  const featured = rows.find(p => approvedPoster(p).startsWith("/approved-agenda/seoul")) ?? rows.find(p => approvedPoster(p));
+  const featured = rows.find((party) => party.capitalId === "seoul" && approvedPoster(party)) ?? rows.find(approvedPoster);
   const now = useLocalNow();
   const end = new Date(now.getTime() + (days - 1) * 86400000);
   const dateLabel = days === 1 ? new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",timeZone:"Asia/Seoul"}).format(now)

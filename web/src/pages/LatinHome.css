@@ -29,3 +29,19 @@ body.latin-public-page .card figure{width:100%;min-width:0;aspect-ratio:auto;}
 body.latin-public-page .detail:not(:has(>figure)) .copy{grid-column:1/-1;}
 
 body.latin-public-page .back{display:inline;margin:0;}
+
+body.latin-public-page .agenda-event-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; }
+body.latin-public-page .agenda-event-status, body.latin-public-page .agenda-detail-status { color: var(--date); }
+body.latin-public-page .agenda-detail-status { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; }
+body.latin-public-page .agenda-session-times { display: grid; gap: 4px; }
+body.latin-public-page .agenda-prices dl { display: grid; gap: 6px; margin: 0; }
+body.latin-public-page .agenda-prices dl div { display: flex; justify-content: space-between; gap: 10px; }
+body.latin-public-page .agenda-prices dd { margin: 0; text-align: right; font-weight: 730; }
+body.latin-public-page .agenda-gallery-image { touch-action: pan-y pinch-zoom; }
+body.latin-public-page .agenda-gallery-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: center; }
+body.latin-public-page .agenda-gallery-controls button { min-width: 44px; min-height: 44px; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); cursor: pointer; }
+body.latin-public-page .agenda-gallery button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.latin-public-page .agenda-gallery .poster-dialog img { max-height: 70vh; }
+@media (max-width: 640px) {
+  body.latin-public-page .agenda-event-detail .detail .copy { order: -1; }
+}

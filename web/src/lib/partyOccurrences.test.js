@@ -71,3 +71,16 @@ test("a shared occurrence URL resolves a moved date by its original date and hid
   assert.equal(moved.endsAt, null);
   assert.equal(moved.venueName, "Annex");
 });
+test("public agenda can show a cancelled occurrence and clear an old pin after a move", () => {
+  const party = { ...weekly, venueAddress: "Old address", venueMap: "https://example.test/old",
+    classStartsAt: "2026-12-04T14:00:00Z", exceptions: [
+      { original_date: "2026-12-11", cancelled: true },
+      { original_date: "2026-12-18", starts_at: "2026-12-13T11:00:00Z", venue_name: "Annex", venue_address: "New address" },
+    ] };
+  const rows = partyOccurrences(party, { now: new Date("2026-12-08T00:00:00Z"), includeCancelled: true });
+  assert.deepEqual(rows.map((row) => [row.originalDate, row.eventStatus]), [["2026-12-11", "cancelled"], ["2026-12-18", "changed"]]);
+  assert.equal(rows[1].venueAddress, "New address");
+  assert.equal(rows[1].venueMap, "");
+  assert.equal(rows[1].classStartsAt, null);
+  assert.equal(partyOccurrenceForDate(party, "2026-12-25").classStartsAt, "2026-12-25T14:00:00.000Z");
+});

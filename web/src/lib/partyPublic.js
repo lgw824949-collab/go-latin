@@ -7,6 +7,8 @@ const env = import.meta.env ?? {};
 const url = env.VITE_SUPABASE_URL;
 const anonKey = env.VITE_SUPABASE_ANON_KEY;
 const DANCE_IDS = new Set(DANCES.map((dance) => dance.id));
+export const PARTY_TYPES = Object.freeze({ party: "Party", class: "Class", class_party: "Class + Party" });
+export const PARTY_STATUS = Object.freeze({ cancelled: "Cancelled", changed: "Changed" });
 
 const PARTY_SELECT = `
   id, place_id, name, venue_name, starts_at, ends_at, official_url, poster_url,
@@ -18,7 +20,9 @@ const PARTY_SELECT = `
 `;
 
 const EVENT_SELECT = PARTY_SELECT +
-  ", event_kind, repeats_until, source_checked, party_occurrence_exceptions(original_date,cancelled,starts_at,ends_at,venue_name)";
+  ", event_kind, repeats_until, source_checked, venue_address, venue_maps_url, class_starts_at, party_starts_at" +
+  ", price_currency, entry_price, class_price, salsa_class_price, bachata_class_price, package_price, entry_includes_class" +
+  ", party_occurrence_exceptions(original_date,cancelled,starts_at,ends_at,venue_name,venue_address,venue_maps_url)";
 
 const PLACE_SELECT = `
   id, capital_id, city, admin_area, country, timezone,
@@ -63,15 +67,29 @@ export function upcomingParties(parties, now = new Date()) {
   return (parties ?? []).filter((party) => isUpcoming(party, now));
 }
 
-export function filterParties(parties, { city = "", country = "", dance = "" } = {}) {
+export function filterParties(parties, { city = "", country = "", dance = "", type = "" } = {}) {
   const cityQuery = fold(city);
   const countryQuery = fold(country);
   return (parties ?? []).filter((party) => {
     if (cityQuery && !fold(party.city).includes(cityQuery)) return false;
     if (countryQuery && !fold(party.country).includes(countryQuery)) return false;
     if (dance && !(party.dances ?? []).includes(dance)) return false;
+    const kind = party.kind === "social" || !party.kind ? "party" : party.kind;
+    if (type && kind !== type && !(kind === "class_party" && (type === "party" || type === "class"))) return false;
     return true;
   });
+}
+
+export function partyTypeLabel(kind) {
+  return PARTY_TYPES[kind === "social" || !kind ? "party" : kind] ?? "";
+}
+
+export function partyPriceLabel(amount, currency) {
+  if (amount == null || amount === "") return "Unknown";
+  const number = Number(amount);
+  if (number === 0) return "Free";
+  if (!Number.isFinite(number) || number < 0 || !/^[A-Z]{3}$/.test(currency ?? "")) return "Unknown";
+  return currency + " " + new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(number);
 }
 
 export function partySchedule(party) {
@@ -136,7 +154,10 @@ export async function loadCityPartyOccurrencesWith(supabase, capitalId, options)
 }
 
 export async function loadCityPartySeries(capitalId) {
-  return loadCityPartySeriesWith(client(), capitalId);
+  const supabase = client();
+  const series = await loadCityPartySeriesWith(supabase, capitalId);
+  const covers = await loadPartyCovers(supabase, series.map(({ id }) => id)).catch(() => new Map());
+  return series.map((party) => ({ ...party, coverUrl: covers.get(party.id) || "" }));
 }
 
 async function loadCityPartySeriesWith(supabase, capitalId) {
@@ -151,7 +172,8 @@ async function loadCityPartySeriesWith(supabase, capitalId) {
 }
 
 export function expandPartySchedule(series, options) {
-  return series.flatMap((party) => partyOccurrences(party, options))
+  const occurrences = series.flatMap((party) => partyOccurrences(party, options));
+  return [...new Map(occurrences.map((party) => [party.occurrenceKey, party])).values()]
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 }
 
@@ -164,19 +186,50 @@ function shapeEvent(row) {
     sourceChecked: text(row.source_checked),
     repeatsUntil: row.repeats_until,
     exceptions: row.party_occurrence_exceptions,
+    venueAddress: text(row.venue_address),
+    venueMap: httpUrl(row.venue_maps_url),
+    classStartsAt: row.class_starts_at ?? null,
+    partyStartsAt: row.party_starts_at ?? null,
+    prices: { currency: row.price_currency, entry: row.entry_price, class: row.class_price,
+      salsa: row.salsa_class_price, bachata: row.bachata_class_price, package: row.package_price,
+      classIncluded: row.entry_includes_class },
   };
 }
 
 export async function loadPartyOccurrence(id, originalDate) {
-  return loadPartyOccurrenceWith(client(), id, originalDate);
+  const supabase = client();
+  const party = await loadPartyOccurrenceWith(supabase, id, originalDate, { includeCancelled: true });
+  return party ? { ...party, gallery: await loadPartyGallery(supabase, id).catch(() => []) } : null;
 }
 
-export async function loadPartyOccurrenceWith(supabase, id, originalDate) {
+export async function loadPartyOccurrenceWith(supabase, id, originalDate, options) {
   if (!id) return null;
   const { data, error } = await supabase.from("parties").select(EVENT_SELECT).eq("id", id).maybeSingle();
   if (error) throw error;
   const party = shapeEvent(data);
-  return party ? partyOccurrenceForDate(party, originalDate) : null;
+  return party ? partyOccurrenceForDate(party, originalDate, options) : null;
+}
+
+async function loadPartyCovers(supabase, ids) {
+  const batches = [];
+  for (let i = 0; i < ids.length; i += 100) batches.push(ids.slice(i, i + 100));
+  const results = await Promise.all(batches.map((target_events) =>
+    supabase.rpc("list_party_covers", { target_events })));
+  return new Map(results.flatMap(({ data, error }) => error ? [] : (data ?? []).map((row) =>
+    [row.event_id, publicPosterUrl(supabase, row.object_key)])));
+}
+
+async function loadPartyGallery(supabase, target_event) {
+  const { data, error } = await supabase.rpc("list_party_gallery", { target_event });
+  if (error) return [];
+  return (data ?? []).filter(({ object_key }) => Boolean(object_key)).map((row) => ({
+    key: row.object_key, url: publicPosterUrl(supabase, row.object_key),
+    cover: row.is_representative, kind: row.poster_kind,
+  }));
+}
+
+function publicPosterUrl(supabase, key) {
+  return supabase.storage.from("party-posters").getPublicUrl(key).data.publicUrl;
 }
 
 export function shapePlace(row) {

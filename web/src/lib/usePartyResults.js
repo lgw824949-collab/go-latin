@@ -3,7 +3,7 @@ import { useLocalNow } from "./useLocalNow.js";
 import { isoToZonedLocal } from "./partyAdmin.js";
 import { expandPartySchedule, filterParties, loadCityPartySeries } from "./partyPublic.js";
 
-export function usePartyResults(cityIds, days, dance) {
+export function usePartyResults(cityIds, days, dance, { type = "", includeCancelled = false } = {}) {
   const now = useLocalNow();
   const [result, setResult] = useState({ key: null, status: "loading", series: [] });
   useEffect(() => {
@@ -37,7 +37,7 @@ export function usePartyResults(cityIds, days, dance) {
   }, [cityIds]);
 
   if (result.key !== cityIds) return { status: "loading", rows: [] };
-  const rows = filterParties(expandPartySchedule(result.series, { now, days }), { dance });
+  const rows = filterParties(expandPartySchedule(result.series, { now, days, includeCancelled }), { dance, type });
   if (cityIds.includes(",")) {
     const dates = new Map(rows.map((party) => [party.occurrenceKey, isoToZonedLocal(party.startsAt, party.timezone).slice(0, 10)]));
     rows.sort((a, b) => dates.get(a.occurrenceKey).localeCompare(dates.get(b.occurrenceKey)));
