@@ -1696,7 +1696,7 @@ body.agenda-skin { background: var(--agenda-bg); color: var(--agenda-ink); }
 @media (max-width: 640px) {
   .agenda-skin .agenda-navigation .top-tonight { display: none; }
 }
-.review-page { --review-border: #d9c9bc; --review-accent: #6a2036; }
+.review-page { --review-border: #d9c9bc; --review-accent: #6a2036; max-width: 1060px; }
 .review-layout { display: grid; gap: 1rem; align-items: start; }
 .review-ticket, .review-block, .review-form { display: grid; gap: .65rem; }
 .review-ticket { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--review-border); border-radius: 12px; padding: clamp(.8rem, 3vw, 1.5rem); background: #fffdf8; }
@@ -1715,6 +1715,9 @@ body.agenda-skin { background: var(--agenda-bg); color: var(--agenda-ink); }
 .review-ticket :is(fieldset, label:not(.check)) { display: grid; gap: .5rem; }
 .review-ticket :is(select, textarea, input:not([type="checkbox"])) { width: 100%; min-width: 0; box-sizing: border-box; }
 .review-poster { display: block; max-width: 100%; max-height: 320px; object-fit: contain; }
+.review-prices, .review-poster-history { margin-block: .5rem; }
+.review-poster-history { padding: 0; list-style: none; }
+.review-poster-history li { border-block-start: 1px solid var(--review-border); padding-block: .65rem; display: grid; gap: .4rem; }
 @media (min-width: 850px) {
   .review-layout { grid-template-columns: minmax(235px, 1fr) minmax(0, 2.3fr); }
 }

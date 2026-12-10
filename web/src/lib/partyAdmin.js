@@ -62,7 +62,7 @@ export function shapePlaces(rows, capitals) {
     .sort((a, b) => placeLabel(a).localeCompare(placeLabel(b)));
 }
 
-export function shapeEvents(rows) {
+export function shapeEvents(rows, review = false) {
   return (rows ?? []).map((row) => ({
     id: row.id,
     placeId: row.place_id,
@@ -78,6 +78,7 @@ export function shapeEvents(rows) {
     repeatsUntil: row.repeats_until ?? "",
     exceptions: row.party_occurrence_exceptions ?? [],
     dances: (row.party_dances ?? []).map((item) => item.dance),
+    ...(review ? { details: row } : {}),
   }));
 }
 
@@ -209,24 +210,26 @@ export function partyWriteError(error) {
   return new Error(text || "저장하지 못했습니다.");
 }
 
-export async function loadPartyAdmin() {
-  return loadPartyAdminWith(adminClient());
+export async function loadPartyAdmin(review = false) {
+  return loadPartyAdminWith(adminClient(), review);
 }
 
-export async function loadPartyAdminWith(supabase) {
+export async function loadPartyAdminWith(supabase, review = false) {
   const capitals = await read(supabase.from("capitals").select("id, city, country, iso2, timezone").order("city"));
   const placeRows = await read(
     supabase.from("party_places").select("id, capital_id, city, admin_area, country, iso2, timezone"),
   );
-  const eventRows = await read(
-    supabase.from("parties").select(
-      "id, place_id, name, venue_name, starts_at, ends_at, official_url, source, source_checked, poster_url, event_kind, repeats_until, party_dances(dance), party_occurrence_exceptions(original_date,cancelled,starts_at,ends_at,venue_name)",
-    ).order("starts_at"),
-  );
+  const columns = "id, place_id, name, venue_name, starts_at, ends_at, official_url, source, source_checked, poster_url, event_kind, repeats_until, party_dances(dance)";
+  const details = "venue_address, venue_maps_url, class_starts_at, party_starts_at, price_currency, entry_price, class_price, salsa_class_price, bachata_class_price, package_price, entry_includes_class";
+  const exceptions = "party_occurrence_exceptions(original_date,cancelled,starts_at,ends_at,venue_name"
+    + (review ? ",venue_address,venue_maps_url" : "") + ")";
+  const eventRows = await read(supabase.from("parties").select(
+    [columns, review ? details : "", exceptions].filter(Boolean).join(", "),
+  ).order("starts_at"));
   return {
     capitals: capitals ?? [],
     places: shapePlaces(placeRows, capitals ?? []),
-    events: shapeEvents(eventRows),
+    events: shapeEvents(eventRows, review),
   };
 }
 

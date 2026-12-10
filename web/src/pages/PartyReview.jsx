@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import PartyPosterReview from "../components/PartyPosterReview.jsx";
 import { watchAdminSession } from "../lib/admin.js";
 import { isoToZonedLocal, loadPartyAdmin } from "../lib/partyAdmin.js";
 import { DANCES } from "../lib/filterCapitals.js";
+import { httpUrl } from "../lib/sources.js";
 import { partyRequestRpc, requestError } from "../lib/partyRequests.js";
 import {
-  currentReviewEvent, downloadReviewPoster, duplicateEvents, isUrgentReview,
-  listReviewPosters, pendingReviewOrder, publishReviewPoster, reviewDecision, reviewPublication,
+  currentReviewEvent, duplicateEvents, isUrgentReview, pendingReviewOrder,
+  REVIEW_KINDS, REVIEW_PRICES, reviewDecision, reviewPublication,
 } from "../lib/partyReview.js";
 
 const STATUS = { pending: "대기", needs_changes: "보완 요청", approved: "승인", rejected: "반려" };
@@ -27,7 +29,7 @@ function ReviewQueue() {
   const [busy, setBusy] = useState(false);
 
   async function fetchModel() {
-    const [requests, directory] = await Promise.all([partyRequestRpc("list_party_review_requests"), loadPartyAdmin()]);
+    const [requests, directory] = await Promise.all([partyRequestRpc("list_party_review_requests"), loadPartyAdmin(true)]);
     const events = new Map(directory.events.map((event) => [event.id, event]));
     const ordered = pendingReviewOrder(requests.map((request) => {
       const event = events.get(request.event_id);
@@ -84,7 +86,7 @@ function ReviewQueue() {
                   <li key={item.id}>
                     <button type="button" disabled={busy} aria-pressed={item.id === selected?.id} onClick={() => setSelectedId(item.id)}>
                       <span className="review-priority">{item.status === "pending" && isUrgentReview(item) ? "최우선 · " : ""}{ACTION[item.action]}</span>
-                      <strong>{item.payload.name || model.events.find((event) => event.id === item.event_id)?.name || "댄서 제보"}</strong>
+                      <strong>{item.payload.name || model.events.find((event) => event.id === item.event_id)?.name || item.payload.venue_name || (item.owner_id ? "오거나이저 신청" : "댄서 제보")}</strong>
                       <span>{model.capitals.find((city) => city.id === item.city_id)?.city || item.city_id}
                         {item.original_date ? " · " + item.original_date : ""} · {STATUS[item.status]}</span>
                     </button>
@@ -106,20 +108,20 @@ function ReviewQueue() {
 
 function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSelected, nextPending }) {
   const place = model.places.find((item) => item.capitalId === request.city_id);
-  const existingSeries = model.events.find((event) => event.id === request.event_id);
-  const existing = currentReviewEvent(request, model.events, place);
-  const twins = duplicateEvents(request, model.events, place);
+  const [history, setHistory] = useState(null);
+  const eventId = request.event_id ?? history?.find((item) => item.decision === "approved")?.event_id;
+  const compared = { ...request, event_id: eventId };
+  const existingSeries = model.events.find((event) => event.id === eventId);
+  const existing = currentReviewEvent(compared, model.events, place);
+  const twins = duplicateEvents(compared, model.events, place);
   const duplicateRequest = model.requests.find((item) => item.id === request.duplicate_of);
   const [form, setForm] = useState(() => ({
     ...reviewPublication(request, existing ?? existingSeries, place),
     decision: "approved", confirmed: false, reason: "", feedback: "",
   }));
-  const [history, setHistory] = useState(null);
-  const [poster, setPoster] = useState({ rows: [], selected: "", url: "", confirmed: false });
   const [message, setMessage] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [publicPoster, setPublicPoster] = useState("");
-  const name = request.payload.name || existingSeries?.name || "댄서 제보";
+  const name = request.payload.name || existingSeries?.name || request.payload.venue_name || (request.owner_id ? "오거나이저 신청" : "댄서 제보");
   const available = request.status === "pending";
   const blockedDuplicate = Boolean(duplicateRequest && duplicateRequest.status !== "rejected");
 
@@ -128,25 +130,11 @@ function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSele
     partyRequestRpc("party_review_history", { request_id: request.id })
       .then((rows) => { if (active) setHistory(rows); })
       .catch(() => { if (active) setLoadError("처리 이력을 불러오지 못했습니다."); });
-    listReviewPosters(request).then((rows) => { if (active) setPoster((state) => ({ ...state, rows })); })
-      .catch(() => { if (active) setLoadError((value) => [value, "비공개 포스터를 불러오지 못했습니다."].filter(Boolean).join(" ")); });
     return () => { active = false; };
   }, [request]);
 
-  useEffect(() => {
-    if (!poster.selected) return undefined;
-    let active = true;
-    let objectUrl = "";
-    downloadReviewPoster(poster.selected).then((blob) => {
-      if (!active) return;
-      objectUrl = URL.createObjectURL(blob);
-      setPoster((state) => ({ ...state, url: objectUrl }));
-    }).catch(() => { if (active) setMessage("비공개 포스터를 열지 못했습니다."); });
-    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [poster.selected]);
-
   function patch(key, value) {
-    setForm((state) => ({ ...state, [key]: value }));
+    setForm((state) => ({ ...state, ...(key === "venueName" ? { address: "", map: "" } : {}), [key]: value }));
   }
 
   async function decide(event) {
@@ -162,18 +150,6 @@ function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSele
     } finally { setBusy(false); }
   }
 
-  async function publish() {
-    setBusy(true);
-    setMessage("");
-    try {
-      const url = await publishReviewPoster(request, poster.selected, poster.confirmed);
-      setPublicPoster(url);
-      await refresh("포스터를 공개했습니다.");
-    } catch (error) {
-      setMessage("포스터 공개를 완료하지 못했습니다. 동일 포스터로 다시 시도할 수 있습니다. " + requestError(error));
-    } finally { setBusy(false); }
-  }
-
   return (
     <section className="review-ticket" aria-labelledby="review-ticket-title">
       <header>
@@ -184,6 +160,7 @@ function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSele
       <div className="review-compare">
         <div className="review-block"><h3>현재 공개본</h3>
           {existing ? <><strong>{existing.name}</strong><p>{localTime(existing.startsAt, place)}{existing.endsAt ? " – " + localTime(existing.endsAt, place) : ""}</p><p>{existing.venueName}</p>
+            <ReviewDetails data={existing.details} kind={existing.kind} occurrence={Boolean(request.original_date)} place={place} />
             {existing.dances?.length ? <p>{danceNames(existing.dances)}</p> : null}
             {existing.repeatsUntil && !request.original_date ? <p>매주 · {existing.repeatsUntil}까지</p> : null}
             {existing.officialUrl ? <a href={existing.officialUrl} target="_blank" rel="noopener noreferrer">현재 공식 출처 ↗</a> : null}</>
@@ -194,6 +171,7 @@ function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSele
             {request.payload.name ? <strong>{request.payload.name}</strong> : null}
             {request.payload.starts_at ? <p>{localTime(request.payload.starts_at, place)}{request.payload.ends_at ? " – " + localTime(request.payload.ends_at, place) : ""}</p> : null}
             {request.payload.venue_name ? <p>{request.payload.venue_name}</p> : null}
+            <ReviewDetails data={request.payload} kind={request.payload.event_kind} occurrence={Boolean(request.original_date)} place={place} />
             {request.payload.dances?.length ? <p>{danceNames(request.payload.dances)}</p> : null}
             {Object.hasOwn(request.payload, "repeats_until") ? <p>{request.payload.repeats_until ? "매주 · " + request.payload.repeats_until + "까지" : "일회성"}</p> : null}
           </>}
@@ -238,27 +216,7 @@ function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSele
           </fieldset>
         </form>
       ) : null}
-      {poster.rows.length ? (
-        <section className="review-block">
-          <h3>포스터</h3>
-          <label>비공개 파일<select value={poster.selected} disabled={busy} onChange={(event) =>
-            setPoster((state) => ({ ...state, selected: event.target.value, url: "", confirmed: false }))}>
-            <option value="">포스터 선택</option>
-            {poster.rows.map((item, index) => <option key={item.path} value={item.path}>포스터 {index + 1} · {item.name.split(".").pop().toUpperCase()}</option>)}
-          </select></label>
-          {poster.url ? <img className="review-poster" src={poster.url} alt="비공개 포스터 미리보기" /> : null}
-          {request.status === "approved" && poster.url ? (
-            <>
-              <label className="check"><input type="checkbox" disabled={busy} checked={poster.confirmed}
-                onChange={(event) => setPoster((state) => ({ ...state, confirmed: event.target.checked }))} />
-                이 포스터의 공개 사용 권한을 확인했습니다
-              </label>
-              <button className="save" type="button" disabled={busy || !poster.confirmed} onClick={publish}>포스터 공개</button>
-              {publicPoster ? <a href={publicPoster} target="_blank" rel="noreferrer">공개 포스터 열기 ↗</a> : null}
-            </>
-          ) : <p>행사 승인과 포스터 사용 권한 확인 후 공개할 수 있습니다.</p>}
-        </section>
-      ) : null}
+      <PartyPosterReview request={request} busy={busy} setBusy={setBusy} />
       {message || loadError ? <p role="alert">{message || loadError}</p> : null}
       <section className="review-block">
         <h3>처리 이력</h3>
@@ -283,13 +241,33 @@ function PublicationFields({ request, form, patch, place }) {
       <legend>공개할 내용{place?.timezone ? " · " + place.timezone : ""}</legend>
       {!occurrence ? <>
         <label>행사명<input required value={form.name} onChange={(event) => patch("name", event.target.value)} /></label>
-        <label>행사 유형<select value={form.kind} onChange={(event) => patch("kind", event.target.value)}><option value="party">파티</option><option value="social">소셜</option></select></label>
+        <label>행사 유형<select value={form.kind} onChange={(event) => patch("kind", event.target.value)}>
+          {Object.entries(REVIEW_KINDS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select></label>
       </> : null}
       <label>{occurrence ? "변경 장소 (선택)" : "장소명"}<input required={!occurrence} value={form.venueName} onChange={(event) => patch("venueName", event.target.value)} /></label>
+      <label>행사장 주소 (선택)<input maxLength={250} value={form.address} onChange={(event) => patch("address", event.target.value)} /></label>
+      <label>지도 링크 (선택)<input type="url" maxLength={1000} value={form.map} onChange={(event) => patch("map", event.target.value)} /></label>
       <label>현지 시작<input type="datetime-local" required value={form.start} onChange={(event) => patch("start", event.target.value)} /></label>
       <label>현지 종료 (선택)<input type="datetime-local" value={form.end} onChange={(event) => patch("end", event.target.value)} /></label>
       {!occurrence ? <>
         <label>반복 종료일 (선택)<input type="date" value={form.until} onChange={(event) => patch("until", event.target.value)} /></label>
+        {form.kind === "class_party" ? <>
+          <label>현지 수업 시작 (선택)<input type="datetime-local" value={form.classStart} onChange={(event) => patch("classStart", event.target.value)} /></label>
+          <label>현지 파티 시작 (선택)<input type="datetime-local" value={form.partyStart} onChange={(event) => patch("partyStart", event.target.value)} /></label>
+        </> : null}
+        <details>
+          <summary>요금·수업 정보</summary>
+          <fieldset className="review-prices">
+            <label>통화 코드<input maxLength={3} placeholder="KRW" value={form.currency} onChange={(event) => patch("currency", event.target.value)} /></label>
+            {Object.entries(REVIEW_PRICES).map(([key, label]) => <label key={key}>{label}<input type="number" min="0"
+              max="9999999999.99" step="0.01" inputMode="decimal" placeholder="미확인" value={form.prices[key]}
+              onChange={(event) => patch("prices", { ...form.prices, [key]: event.target.value })} /></label>)}
+            <label>입장료에 수업 포함<select value={form.included} onChange={(event) => patch("included", event.target.value)}>
+              <option value="">미확인</option><option value="yes">포함</option><option value="no">별도</option>
+            </select></label>
+          </fieldset>
+        </details>
         <fieldset><legend>댄스</legend>{DANCES.map((item) => (
           <label className="check" key={item.id}><input type="checkbox" checked={form.dances.includes(item.id)} onChange={(event) =>
             patch("dances", event.target.checked ? [...form.dances, item.id] : form.dances.filter((id) => id !== item.id))} />
@@ -299,6 +277,23 @@ function PublicationFields({ request, form, patch, place }) {
       </> : null}
     </fieldset>
   );
+}
+
+function ReviewDetails({ data = {}, kind, occurrence, place }) {
+  const map = httpUrl(data.venue_maps_url);
+  return <>
+    {data.venue_address ? <p>{data.venue_address}</p> : <p>주소 미확인</p>}
+    {map ? <a href={map} target="_blank" rel="noopener noreferrer">지도 열기 ↗</a> : null}
+    {!occurrence ? <>
+      <p>{REVIEW_KINDS[kind] ?? "행사 유형 미확인"}</p>
+      {data.class_starts_at ? <p>수업 시작 · {localTime(data.class_starts_at, place)}</p> : null}
+      {data.party_starts_at ? <p>파티 시작 · {localTime(data.party_starts_at, place)}</p> : null}
+      <p>입장료 · {data.entry_price === 0 ? "무료" : data.entry_price == null ? "미확인" : [data.entry_price, data.price_currency].filter(Boolean).join(" ")}</p>
+      {Object.entries(REVIEW_PRICES).slice(1).map(([key, label]) => data[key] != null
+        ? <p key={key}>{label} · {data[key]} {data.price_currency}</p> : null)}
+      <p>수업 포함 · {data.entry_includes_class == null ? "미확인" : data.entry_includes_class ? "포함" : "별도"}</p>
+    </> : null}
+  </>;
 }
 
 function localTime(value, place) {
