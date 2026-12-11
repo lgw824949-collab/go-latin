@@ -22,7 +22,7 @@ export const SIMPLE_PARTY_GENRES = [
 const CITY_IDS = new Set(SIMPLE_PARTY_CITIES.map((city) => city.id));
 const GENRE_IDS = new Set(SIMPLE_PARTY_GENRES.map((genre) => genre.id));
 const POSTER_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const POSTER_MAX_BYTES = 4 * 1024 * 1024;
+export const POSTER_MAX_BYTES = 4 * 1024 * 1024;
 
 let supabase;
 

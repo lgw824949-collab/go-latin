@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { downloadRequestPoster, MAX_REQUEST_POSTERS } from "../lib/partyRequests.js";
+import { POSTER_MAX_BYTES } from "../lib/simpleParty.js";
 
 export default function RequestPosters({
   posters, representative, owner, request, onAdd, onMove, onRemove, onRepresentative,
@@ -8,13 +9,13 @@ export default function RequestPosters({
     <fieldset className="request-posters">
       <legend>Posters (optional)</legend>
       <label>Add posters
-        <input type="file" accept="image/jpeg,image/png,image/webp" multiple
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="poster-limits"
           disabled={posters.length === MAX_REQUEST_POSTERS} onChange={(event) => {
             onAdd([...event.target.files]);
             event.target.value = "";
           }} />
       </label>
-      <p>{posters.length} of {MAX_REQUEST_POSTERS} · JPG, PNG or WebP</p>
+      <p id="poster-limits">{posters.length} of {MAX_REQUEST_POSTERS} · JPG, PNG or WebP · up to {POSTER_MAX_BYTES / 1024 ** 2} MiB per file</p>
       {posters.length ? <ol>
         {posters.map((item, index) => (
           <li key={item.name}>

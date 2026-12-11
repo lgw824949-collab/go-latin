@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { loadTonightCities } from "../lib/tonightData.js";
+import { httpUrl } from "../lib/sources.js";
+import { loadEventCities } from "../lib/partyPublic.js";
 import { partyRequestRpc, requestError } from "../lib/partyRequests.js";
 
 export function useSubmissionCities() {
   const [data, setData] = useState({ cities: [], error: "" });
   useEffect(() => {
     let active = true;
-    loadTonightCities().then((cities) => { if (active) setData({ cities, error: "" }); })
+    loadEventCities().then((cities) => { if (active) setData({ cities, error: "" }); })
       .catch(() => { if (active) setData({ cities: [], error: "Cities could not be loaded. Refresh to retry." }); });
     return () => { active = false; };
   }, []);
@@ -37,15 +38,15 @@ export function RequestStatus({ item }) {
 
 export default function PartyTip() {
   const [params] = useSearchParams();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const navigate = useNavigate();
   const receipt = hash.slice(1);
   const target = params.get("event") || "";
   const originalDate = params.get("date") || "";
   const { cities, error: citiesError } = useSubmissionCities();
   const [city, setCity] = useState(params.get("city") || "");
-  const [source, setSource] = useState("");
-  const [note, setNote] = useState("");
+  const [source, setSource] = useState(() => httpUrl(state?.source) || "");
+  const [note, setNote] = useState(() => typeof state?.note === "string" ? state.note.slice(0, 1000) : "");
   const [action, setAction] = useState(target ? (originalDate ? "change_occurrence" : "update_event") : "new_event");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);

@@ -87,7 +87,7 @@ function ReviewQueue() {
                     <button type="button" disabled={busy} aria-pressed={item.id === selected?.id} onClick={() => setSelectedId(item.id)}>
                       <span className="review-priority">{item.status === "pending" && isUrgentReview(item) ? "최우선 · " : ""}{ACTION[item.action]}</span>
                       <strong>{item.payload.name || model.events.find((event) => event.id === item.event_id)?.name || item.payload.venue_name || (item.owner_id ? "오거나이저 신청" : "댄서 제보")}</strong>
-                      <span>{model.capitals.find((city) => city.id === item.city_id)?.city || item.city_id}
+                      <span>{model.places.find((place) => place.id === item.place_id)?.city || model.capitals.find((city) => city.id === item.city_id)?.city || item.city_id}
                         {item.original_date ? " · " + item.original_date : ""} · {STATUS[item.status]}</span>
                     </button>
                   </li>
@@ -107,7 +107,7 @@ function ReviewQueue() {
 }
 
 function ReviewTicket({ request, model, busy, setBusy, refresh, select, keepSelected, nextPending }) {
-  const place = model.places.find((item) => item.capitalId === request.city_id);
+  const place = model.places.find((item) => request.place_id ? item.id === request.place_id : item.capitalId === request.city_id);
   const [history, setHistory] = useState(null);
   const eventId = request.event_id ?? history?.find((item) => item.decision === "approved")?.event_id;
   const compared = { ...request, event_id: eventId };

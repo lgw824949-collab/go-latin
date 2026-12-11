@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { DANCES } from "./filterCapitals.js";
 import { httpUrl } from "./sources.js";
+import { loadTonightCities } from "./tonightData.js";
 import { partyOccurrenceForDate, partyOccurrences } from "./partyOccurrences.js";
 
 const env = import.meta.env ?? {};
@@ -145,25 +146,36 @@ export async function loadPublicPartiesWith(supabase, now = new Date()) {
   return upcomingParties(data.map(shapeParty).filter(Boolean), now);
 }
 
-export async function loadCityPartyOccurrences(capitalId, options) {
-  return loadCityPartyOccurrencesWith(client(), capitalId, options);
+export async function loadEventCities() {
+  const [capitals, independent] = await Promise.all([
+    loadTonightCities(),
+    client().from("party_places").select("id, city, country, timezone").is("capital_id", null),
+  ]);
+  if (independent.error) throw independent.error;
+  return [...capitals, ...(independent.data ?? [])].sort((a, b) => a.city.localeCompare(b.city));
 }
 
-export async function loadCityPartyOccurrencesWith(supabase, capitalId, options) {
-  return expandPartySchedule(await loadCityPartySeriesWith(supabase, capitalId), options);
+export async function loadCityPartyOccurrences(cityId, options) {
+  return loadCityPartyOccurrencesWith(client(), cityId, options);
 }
 
-export async function loadCityPartySeries(capitalId) {
+export async function loadCityPartyOccurrencesWith(supabase, cityId, options) {
+  return expandPartySchedule(await loadCityPartySeriesWith(supabase, cityId), options);
+}
+
+export async function loadCityPartySeries(cityId) {
   const supabase = client();
-  const series = await loadCityPartySeriesWith(supabase, capitalId);
+  const series = await loadCityPartySeriesWith(supabase, cityId);
   const covers = await loadPartyCovers(supabase, series.map(({ id }) => id)).catch(() => new Map());
   return series.map((party) => ({ ...party, coverUrl: covers.get(party.id) || "" }));
 }
 
-async function loadCityPartySeriesWith(supabase, capitalId) {
-  if (!capitalId) return [];
-  const place = await supabase.from("party_places").select("id")
-    .eq("capital_id", capitalId).maybeSingle();
+async function loadCityPartySeriesWith(supabase, cityId) {
+  if (!cityId) return [];
+  const query = supabase.from("party_places").select("id");
+  const place = await (/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(cityId)
+    ? query.eq("id", cityId).is("capital_id", null)
+    : query.eq("capital_id", cityId)).maybeSingle();
   if (place.error) throw place.error;
   if (!place.data) return [];
   const result = await supabase.from("parties").select(EVENT_SELECT).eq("place_id", place.data.id);

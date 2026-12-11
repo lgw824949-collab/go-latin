@@ -1,6 +1,6 @@
 import { adminClient } from "./admin.js";
 import { zonedLocalToIso } from "./partyAdmin.js";
-import { posterFileError } from "./simpleParty.js";
+import { POSTER_MAX_BYTES, posterFileError } from "./simpleParty.js";
 import { httpUrl } from "./sources.js";
 
 const POSTERS = "party-submission-posters";
@@ -75,6 +75,10 @@ export function partyRequestPayload(form, zone, posters = [], representative = "
 }
 
 export function makeRequestPoster(file) {
+  if (file.size > POSTER_MAX_BYTES) {
+    const size = (file.size / 1024 ** 2).toFixed(2);
+    throw new Error(`"${file.name}" is ${size} MiB. Choose a file of 4 MiB or smaller. You can also submit without this poster.`);
+  }
   const invalid = posterFileError(file);
   if (invalid || file.size === 0) throw new Error(invalid || "Choose a non-empty image.");
   return { name: crypto.randomUUID() + "." + EXTENSION[file.type], file };

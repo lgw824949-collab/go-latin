@@ -28,8 +28,9 @@ export default function PartyDetail() {
     return () => { active = false; };
   }, [id, originalDate, key]);
 
+  const cityKey = current.party?.capitalId || current.party?.placeId;
   const from = typeof state?.from === "string" && /^\/(?:\?|$|(?:parties|tonight|c\/[a-z0-9_]+)(?:\?|$))/.test(state.from)
-    ? state.from : current.party?.capitalId ? "/parties?city=" + encodeURIComponent(current.party.capitalId) : "/parties";
+    ? state.from : cityKey ? "/parties?city=" + encodeURIComponent(cityKey) : "/parties";
 
   return (
     <main translate="no" className="wrap main agenda-event-detail">
@@ -76,7 +77,7 @@ function PartyDetails({ party }) {
           <div className="actions"><a className="action" href={party.officialUrl} rel="noreferrer">{officialSourceLabel(party.officialUrl)} ↗</a></div>
         ) : null}
         {checked ? <p className="source-note">Official source checked {checked}</p> : null}
-        {party.capitalId ? <Link className="tiplink" to={"/parties/tip?" + new URLSearchParams({ event: party.id, city: party.capitalId, date: party.originalDate })}>Report a change</Link> : null}
+        {party.placeId ? <Link className="tiplink" to={"/parties/tip?" + new URLSearchParams({ event: party.id, city: party.capitalId || party.placeId, date: party.originalDate })}>Report a change</Link> : null}
       </div>
 
     </article>

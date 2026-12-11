@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import RequestPosters from "../components/RequestPosters.jsx";
 import { adminClient } from "../lib/admin.js";
-import { isoToZonedLocal } from "../lib/partyAdmin.js";
+import { isoToZonedLocal, zonedLocalToIso } from "../lib/partyAdmin.js";
+import { loadCityPartyOccurrences } from "../lib/partyPublic.js";
+import { httpUrl } from "../lib/sources.js";
 import { DANCES } from "../lib/filterCapitals.js";
 import { listRequestPosters, makeRequestPoster, MAX_REQUEST_POSTERS, partyRequestPayload,
   partyRequestRpc, removeRequestPoster, requestError, uploadRequestPoster } from "../lib/partyRequests.js";
@@ -86,12 +88,34 @@ function OrganizerRequests({ owner }) {
   const [cover, setCover] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [posterError, setPosterError] = useState("");
   const [pending, setPending] = useState(null);
+  const [possibleDuplicate, setPossibleDuplicate] = useState(null);
   const target = lists.managed.find((item) => item.id === form.eventId);
   const occurrence = form.action === "change_occurrence" || form.action === "cancel_occurrence";
   const cancelled = form.action === "cancel_occurrence";
   const change = form.action !== "new_event";
   const zone = cities.find((item) => item.id === form.city)?.timezone || target?.timezone;
+
+  const officialUrl = httpUrl(form.source);
+  useEffect(() => {
+    setPossibleDuplicate(null);
+    if (change || !form.city || !zone || !form.start || !officialUrl) return;
+    let start;
+    try { start = zonedLocalToIso(form.start, zone); }
+    catch { return; }
+    let active = true;
+    const check = setTimeout(async () => {
+      try {
+        const rows = await loadCityPartyOccurrences(form.city, { now: new Date(start), days: 1 });
+        if (active) setPossibleDuplicate(rows.find((party) =>
+          Date.parse(party.startsAt) === Date.parse(start) && party.officialUrl === officialUrl) ?? null);
+      } catch {
+        // A public search outage must not prevent an organizer from submitting.
+      }
+    }, 250);
+    return () => { active = false; clearTimeout(check); };
+  }, [change, form.city, form.start, officialUrl, zone]);
 
   async function loadLists() {
     const [requests, managed] = await Promise.all([
@@ -114,7 +138,7 @@ function OrganizerRequests({ owner }) {
     const event = lists.managed.find((item) => item.id === id);
     setForm((current) => ({ ...EMPTY, id: current.id, revision: current.revision, action: current.action,
       eventId: id,
-      city: event?.city_id ?? "",
+      city: event?.city_id ?? event?.place_id ?? "",
       name: event?.name ?? "",
       venue: event?.venue_name ?? "",
       source: event?.official_url ?? "",
@@ -126,7 +150,7 @@ function OrganizerRequests({ owner }) {
   }
 
   async function revise(item) {
-    const timezone = cities.find((city) => city.id === item.city_id)?.timezone;
+    const timezone = cities.find((city) => city.id === (item.city_id ?? item.place_id))?.timezone;
     if (!timezone) return;
     const data = item.payload;
     setBusy(true);
@@ -145,7 +169,7 @@ function OrganizerRequests({ owner }) {
     setCover(ordered.some(({ name }) => name === data.representative_poster) ? data.representative_poster : ordered[0]?.name ?? "");
     setForm({
       ...EMPTY, id: item.id, revision: item.revision, action: item.action, eventId: item.event_id ?? "",
-      originalDate: item.original_date ?? "", city: item.city_id, source: item.official_url,
+      originalDate: item.original_date ?? "", city: item.city_id ?? item.place_id, source: item.official_url,
       name: data.name ?? "", venue: data.venue_name ?? "", kind: data.event_kind ?? "party", dances: data.dances ?? [],
       start: data.starts_at ? isoToZonedLocal(data.starts_at, timezone) : "",
       end: data.ends_at ? isoToZonedLocal(data.ends_at, timezone) : "",
@@ -161,15 +185,15 @@ function OrganizerRequests({ owner }) {
 
   function addPosters(files) {
     if (posters.length + files.length > MAX_REQUEST_POSTERS) {
-      setMessage("Choose no more than five posters.");
+      setPosterError("Choose no more than five posters.");
       return;
     }
     try {
       const selected = files.map(makeRequestPoster);
       setPosters([...posters, ...selected]);
       if (!cover && selected.length) setCover(selected[0].name);
-      setMessage("");
-    } catch (error) { setMessage(requestError(error)); }
+      setPosterError("");
+    } catch (error) { setPosterError(requestError(error)); }
   }
 
   function movePoster(index, direction) {
@@ -180,6 +204,7 @@ function OrganizerRequests({ owner }) {
 
   async function removePoster(item) {
     setMessage("");
+    setPosterError("");
     if (!item.file) {
       setBusy(true);
       try { await removeRequestPoster(owner, form.id, item.name); }
@@ -196,6 +221,7 @@ function OrganizerRequests({ owner }) {
     setPosters([]);
     setCover("");
     setPending(null);
+    setPosterError("");
     setMessage("Request sent for review.");
     try { setLists(await loadLists()); }
     catch { setMessage("Request saved. Refresh to see your updated history."); }
@@ -257,7 +283,7 @@ function OrganizerRequests({ owner }) {
       <form className="submission-form" onSubmit={submit}>
         <fieldset disabled={busy || Boolean(pending)}>
           {lists.managed.length || change ? <label>Request type<select disabled={Boolean(form.id)} value={form.action} onChange={(event) => {
-            setForm({ ...EMPTY, action: event.target.value, city: form.city }); setPosters([]); setCover("");
+            setForm({ ...EMPTY, action: event.target.value, city: form.city }); setPosters([]); setCover(""); setPosterError("");
           }}>
             {ACTIONS.map(([id, label]) => <option key={id} value={id} disabled={id !== "new_event" && !lists.managed.length}>{label}</option>)}
           </select></label> : null}
@@ -271,6 +297,7 @@ function OrganizerRequests({ owner }) {
           </select></label> : null}
           {!cancelled ? <RequestPosters posters={posters} representative={cover} owner={owner} request={form.id}
             onAdd={addPosters} onMove={movePoster} onRemove={removePoster} onRepresentative={setCover}/> : null}
+          {posterError && !cancelled ? <p role="alert">{posterError}</p> : null}
           <CityField cities={cities} city={form.city} onChange={(city) => patch("city", city)} disabled={change}/>
           {!cancelled ? <label>{occurrence ? "New venue (optional)" : "Venue name"}<input required={!occurrence}
             maxLength={160} value={form.venue} onChange={(event) => patch("venue", event.target.value)}/></label> : null}
@@ -280,8 +307,19 @@ function OrganizerRequests({ owner }) {
             onChange={(event) => patch("start", event.target.value)}/></label> : null}
           <label>Official post link<input type="url" required maxLength={2048} value={form.source}
             placeholder="https://…" onChange={(event) => patch("source", event.target.value)}/></label>
+          {!change ? <>
+            {!form.start ? <p>Start time unknown? <Link
+              to={{ pathname: "/parties/tip", search: form.city ? "?" + new URLSearchParams({ city: form.city }) : "" }}
+              state={{ source: officialUrl, note: [form.name, form.venue].filter(Boolean).join(" · ") }}>
+              Send a private tip</Link>.</p> : null}
+            {possibleDuplicate ? <p role="status">Possible duplicate: <Link
+              to={`/parties/${possibleDuplicate.id}?date=${possibleDuplicate.originalDate}`}
+              target="_blank" rel="noopener noreferrer">{possibleDuplicate.name}</Link> is already listed at this time.
+              You can still submit a separate event.</p> : null}
+          </> : null}
+          <button className="submission-primary" type="submit" disabled={!zone}>Send for review</button>
           <details>
-            <summary>Optional details</summary>
+            <summary>Optional details (name, genres, prices and more)</summary>
             {!occurrence ? <>
               <label>Event name<input maxLength={160} value={form.name} onChange={(event) => patch("name", event.target.value)}/></label>
               <fieldset className="submission-dances"><legend>Dance styles</legend>
@@ -313,7 +351,6 @@ function OrganizerRequests({ owner }) {
             </> : null}
             <label>Note for reviewers<textarea maxLength={1000} value={form.note} onChange={(event) => patch("note", event.target.value)}/></label>
           </details>
-          <button className="submission-primary" type="submit" disabled={!zone}>Send for review</button>
         </fieldset>
       </form>
       {pending ? <section className="submission-form" aria-label="Poster uploads">

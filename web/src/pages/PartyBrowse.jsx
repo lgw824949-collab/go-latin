@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { loadTonightCities } from "../lib/tonightData.js";
+
 import { usePartyResults } from "../lib/usePartyResults.js";
 import { useLocalNow } from "../lib/useLocalNow.js";
-import { danceLabel, PARTY_STATUS, PARTY_TYPES, partyPriceLabel, partyTypeLabel } from "../lib/partyPublic.js";
+import { danceLabel, loadEventCities, PARTY_STATUS, PARTY_TYPES, partyPriceLabel, partyTypeLabel } from "../lib/partyPublic.js";
 import { isoToZonedLocal } from "../lib/partyAdmin.js";
 import { approvedPoster, isRepresentativeEvent } from "../lib/agendaPresentation.js";
 
@@ -24,7 +24,7 @@ export default function PartyBrowse({ today = false }) {
   const dance=GENRES.some(g=>g.id===params.get("dance"))?params.get("dance"):"";
   const type=Object.hasOwn(PARTY_TYPES, params.get("type") ?? "")?params.get("type"):"";
   const result=usePartyResults(cityId,days,dance,{type,includeCancelled:true}),rows=result.rows.filter(isRepresentativeEvent);
-  useEffect(()=>{let active=true;loadTonightCities().then(rows=>{if(active)setCities(rows);}).catch(()=>{if(active)setCityError(true);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;loadEventCities().then(rows=>{if(active)setCities(rows);}).catch(()=>{if(active)setCityError(true);});return()=>{active=false;};},[]);
   function href(key,value){const p=new URLSearchParams(params);if(value)p.set(key,value);else p.delete(key);return location.pathname+"?"+p;}
   function search(e){e.preventDefault();const term=query.trim().toLowerCase();const match=cities.find(c=>term&&c.city.toLowerCase().startsWith(term));if(match){navigate(href("city",match.id));setQuery("");}else {e.currentTarget.elements.city.setCustomValidity("Choose a listed city.");e.currentTarget.elements.city.reportValidity();}}
   const start=new Date(isoToZonedLocal(now,zone).slice(0,10)+"T12:00:00Z");

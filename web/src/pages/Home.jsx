@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { usePartyResults } from "../lib/usePartyResults.js";
-import { danceLabel } from "../lib/partyPublic.js";
+import { danceLabel, loadEventCities } from "../lib/partyPublic.js";
 import { useLocalNow } from "../lib/useLocalNow.js";
 import { isRepresentativeEvent, approvedPoster } from "../lib/agendaPresentation.js";
 import "./LatinHome.css";
@@ -19,6 +19,14 @@ function Poster({ party }) {
 export default function Home() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState("");
+  const [searchCities, setSearchCities] = useState(CITIES);
+  useEffect(() => {
+    let active = true;
+    loadEventCities().then((cities) => {
+      if (active) setSearchCities(cities.map(({ id, city }) => ({ id, name: city })));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const navigate = useNavigate();
   const days = params.get("when") === "today" ? 1 : 7;
   const result = usePartyResults("seoul,bangkok,hanoi", days, "");
@@ -30,9 +38,9 @@ export default function Home() {
     : new Intl.DateTimeFormat("en-GB", {day:"numeric",timeZone:"Asia/Seoul"}).format(now) + "–" + new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",timeZone:"Asia/Seoul"}).format(end);
   function search(event) {
     event.preventDefault();
-    const city = CITIES.find(c => query.trim() && c.name.toLowerCase().startsWith(query.trim().toLowerCase()));
+    const city = searchCities.find(c => query.trim() && c.name.toLowerCase().startsWith(query.trim().toLowerCase()));
     if (city) navigate(`/parties?city=${city.id}&when=${days === 1 ? "today" : "week"}`);
-    else { event.currentTarget.elements.city.setCustomValidity("Try Seoul, Bangkok or Hanoi."); event.currentTarget.elements.city.reportValidity(); }
+    else { event.currentTarget.elements.city.setCustomValidity("Choose a listed city."); event.currentTarget.elements.city.reportValidity(); }
   }
   return <main translate="no" className="wrap main latin-home" data-concept="agenda">
     <div className="hero"><div className="hero-copy">
@@ -43,7 +51,7 @@ export default function Home() {
         <input id="search-home" name="city" placeholder="Search a city" list="home-pilot-cities" required value={query}
           onChange={e => {setQuery(e.target.value);e.target.setCustomValidity("");}} />
         <button type="submit">Search ↗</button></form>
-      <datalist id="home-pilot-cities">{CITIES.map(c => <option key={c.id} value={c.name} />)}</datalist>
+      <datalist id="home-pilot-cities">{searchCities.map(c => <option key={c.id} value={c.name} />)}</datalist>
       <div className="cities" aria-label="Switch city">{CITIES.map(c => <Link key={c.id} to={`/parties?city=${c.id}&when=${days === 1 ? "today" : "week"}`}>{c.name}</Link>)}</div>
       <div className="controls" aria-label="Event dates"><Link to="/?when=today" className={days === 1 ? "on" : ""}>Today</Link><Link to="/?when=week" className={days === 7 ? "on" : ""}>Next 7 days</Link></div>
     </div>
