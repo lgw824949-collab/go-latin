@@ -1,3 +1,4 @@
+import { diagnostics as messages } from "./i18n";
 import type { Database } from "../types/db";
 import type { Continent } from "./continents";
 
@@ -8,6 +9,7 @@ export type PublicEvent = Pick<EventRow, keyof EventRow & keyof PublicRow> & {
 };
 
 type Options = {
+  lang?: "en" | "ko";
   includeEnded?: boolean;
   continent?: Continent;
   search?: string;
@@ -25,9 +27,10 @@ export function searchEvents(events: readonly PublicEvent[], search: string) {
 }
 
 export async function getEvents(options: Options = {}): Promise<PublicEvent[]> {
+  const diagnostics = messages[options.lang ?? "en"];
   const origin = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!origin || !key) throw new Error("Supabase 공개 설정이 필요합니다.");
+  if (!origin || !key) throw new Error(diagnostics.config);
 
   const url = new URL("/rest/v1/events_public", origin);
   url.searchParams.set("order", "start_date.asc,id.asc");
@@ -40,13 +43,13 @@ export async function getEvents(options: Options = {}): Promise<PublicEvent[]> {
   for (;;) {
     url.searchParams.set("offset", String(events.length));
     const response = await fetch(url, { headers, cache: "no-store" });
-    if (!response.ok) throw new Error("행사 조회 실패 (HTTP " + response.status + ")");
+    if (!response.ok) throw new Error(diagnostics.http(response.status));
     const page: PublicEvent[] = await response.json();
     events.push(...page);
     const total = Number(response.headers.get("content-range")?.split("/")[1]);
-    if (!Number.isInteger(total)) throw new Error("행사 총건수를 확인할 수 없습니다.");
+    if (!Number.isInteger(total)) throw new Error(diagnostics.count);
     if (events.length >= total) break;
-    if (!page.length) throw new Error("행사 목록이 일부 누락되었습니다.");
+    if (!page.length) throw new Error(diagnostics.partial);
   }
   return options.search ? searchEvents(events, options.search) : events;
 }
