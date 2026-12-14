@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Bachata Atlas · 전 세계 바차타 행사 지도</title>
+<meta name="claude:search" content="전 세계 바차타 파티와 페스티벌을 대륙별로 모아 보여주는 PC 홈페이지 시안입니다. 도트 세계지도, 곧 열리는 행사 목록, 대륙별 필터, 검색을 눌러볼 수 있습니다. Bachata Social World Cup 같은 대회 사이트와 BachataMap 같은 행사 디렉토리를 참고했습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17081f;--ink2:#26112f;--line:#e6dcd2;--paper:#faf6f1;--text:#241a2b;--mut:#7a6d82;--pink:#ff4d8d;--gold:#ffc04d;--mint:#17b890;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--paper);color:var(--text);line-height:1.6}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.w{max-width:1160px;margin:0 auto;padding:0 28px}
+nav{position:sticky;top:0;z-index:20;background:rgba(23,8,31,.96);backdrop-filter:blur(8px)}
+nav .w{display:flex;align-items:center;height:64px;gap:34px}
+.logo{font-weight:900;font-size:21px;color:#fff;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--pink)}
+nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff}
+.sp{flex:1}
+.btn{display:inline-block;padding:11px 20px;border-radius:99px;font-weight:700;font-size:14.5px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.p{background:var(--pink);color:#fff}.btn.g{border-color:#6b4a80;color:#fff}.btn.g:hover{border-color:#fff}
+.hero{background:radial-gradient(90% 120% at 80% 30%,#3a1752,var(--ink) 70%);color:#fff;padding:64px 0 56px}
+.hero .w{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.hero h1{font-size:50px;line-height:1.18;font-weight:900;letter-spacing:-.04em}
+.hero p{color:#cdbcd9;font-size:17px;margin:20px 0 28px;max-width:470px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;background:rgba(255,255,255,.08);border-radius:99px;padding:6px 14px;margin-bottom:22px}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(255,77,141,.7);animation:pu 1.6s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 10px rgba(255,77,141,0)}100%{box-shadow:0 0 0 0 rgba(255,77,141,0)}}
+.map svg{width:100%;display:block}
+.land{fill:#5a3b78}
+.pin{cursor:pointer;transition:opacity .25s}.pin.dim{opacity:.15}
+.ring{transform-box:fill-box;transform-origin:center;animation:ping 1.8s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ring,.live i{animation:none}}
+.lg{display:flex;gap:18px;font-size:12.5px;color:#bba9c9;margin-top:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.stats{background:var(--ink2);color:#fff}
+.stats .w{display:grid;grid-template-columns:repeat(4,1fr);padding-top:22px;padding-bottom:22px}
+.stats b{display:block;font-size:30px;font-weight:900;letter-spacing:-.03em}.stats span{font-size:13.5px;color:#bba9c9}
+.sec{padding:64px 0 0}
+.sec h2{font-size:30px;font-weight:900;letter-spacing:-.03em}
+.sec .lead{color:var(--mut);margin:6px 0 24px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.tab{padding:9px 17px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--mut)}
+.tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.q{border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 18px;font:inherit;font-size:14px;width:260px;outline:0}
+.q:focus,.tab:focus-visible,.btn:focus-visible,a:focus-visible,.go:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.r{display:grid;grid-template-columns:78px 44px 1fr 170px 96px 96px;gap:16px;align-items:center;padding:16px 22px;border-top:1px solid var(--line);transition:background .2s}
+.r:first-child{border-top:0}.r:hover,.r.flash{background:#fff3f8}
+.dt{text-align:center;line-height:1.1}.dt small{display:block;font-size:12.5px;color:var(--mut)}.dt b{font-size:28px;font-weight:900}
+.fl{font-size:28px}.nm b{display:block;font-size:16.5px}.nm span{font-size:13.5px;color:var(--mut)}
+.nm a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mut)}.nm a:hover{color:var(--pink)}
+.ty{font-size:13.5px;color:var(--mut)}
+.badge{font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:99px;text-align:center}
+.b-live{background:var(--pink);color:#fff}.b-open{background:#d9f5ec;color:#0b7a5f}.b-soon{background:#fff0cc;color:#8a5a00}
+.go{border:1px solid var(--line);border-radius:99px;padding:7px 0;font-size:13.5px;font-weight:700}.go:hover{background:var(--ink);color:#fff}
+.none{padding:40px;text-align:center;color:var(--mut)}
+.cont{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.ct{background:var(--ink);color:#fff;border-radius:18px;padding:22px 20px;text-align:left;transition:transform .15s,background .2s;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
+.ct:hover{transform:translateY(-3px);background:var(--ink2)}.ct b{font-size:20px}.ct span{font-size:13px;color:#bba9c9}.ct em{font-style:normal;font-size:34px;font-weight:900;color:var(--gold)}
+.org{margin:64px 0;background:linear-gradient(120deg,#ff4d8d,#7a3dff);color:#fff;border-radius:24px;padding:44px 48px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.org h2{font-size:28px;font-weight:900;letter-spacing:-.03em}.org p{margin-top:6px;opacity:.92}
+.org .btn{background:#fff;color:var(--ink);white-space:nowrap}
+footer{background:var(--ink);color:#bba9c9;padding:36px 0;font-size:13.5px}
+footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:900px){.hero .w{grid-template-columns:1fr}.hero h1{font-size:36px}.cont{grid-template-columns:repeat(2,1fr)}.r{grid-template-columns:56px 1fr 80px;gap:10px}.r .fl,.r .ty,.r .go{display:none}.stats .w{grid-template-columns:repeat(2,1fr);gap:14px}.org{flex-direction:column;align-items:flex-start;padding:30px}nav a{display:none}.q{width:100%}}
+</style>
+</head>
+<body>
+<nav><div class="w"><div class="logo">Bachata<i>Atlas</i></div><a href="#events">행사 찾기</a><a href="#world">지도</a><a href="#continents">대륙별</a><a href="#host">행사 등록</a><span class="sp"></span><a href="#">KO / EN</a><a class="btn p" href="#host">행사 올리기</a></div></nav>
+
+<header class="hero"><div class="w">
+  <div>
+    <div class="live"><i></i><span id="liveT">지금 0곳에서 열리는 중</span></div>
+    <h1>전 세계 바차타 파티와 페스티벌,<br>한 곳에서 찾으세요</h1>
+    <p>인스타그램과 각국 홈페이지에 흩어진 행사 일정을 대륙별로 모았어요. 다음 여행지에서 열리는 파티를 지금 확인하세요.</p>
+    <div class="cta"><a class="btn p" href="#events">곧 열리는 행사 보기</a><a class="btn g" href="#host">내 행사 등록하기</a></div>
+  </div>
+  <div class="map"><svg id="svg" viewBox="0 0 500 200" role="img" aria-label="행사 위치 세계지도"></svg>
+  <div class="lg"><span><i class="dot" style="background:var(--pink)"></i>진행 중</span><span><i class="dot" style="background:var(--gold)"></i>예정</span></div></div>
+</div></header>
+
+<div class="stats"><div class="w"><div><b id="sE">0</b><span>등록된 행사</span></div><div><b id="sK">0</b><span>나라</span></div><div><b id="sC">0</b><span>대륙</span></div><div><b id="sL">0</b><span>지금 진행 중</span></div></div></div>
+
+<main class="w">
+<section class="sec" id="events">
+  <h2>곧 열리는 행사</h2><p class="lead">전 세계 행사를 대륙별로 모았어요. 날짜순으로 정렬돼 있고, 공식 사이트를 확인한 행사는 이름을 누르면 이동해요.</p>
+  <div class="bar"><div class="tabs" id="tabs" role="group" aria-label="대륙 선택"></div><input class="q" id="q" type="search" placeholder="도시나 행사 이름 검색" aria-label="검색"></div>
+  <div class="rows" id="rows"></div>
+</section>
+<section class="sec" id="continents">
+  <h2>대륙별로 둘러보기</h2><p class="lead">가려는 지역을 고르면 그 대륙의 행사만 모아 보여줘요.</p>
+  <div class="cont" id="cont"></div>
+</section>
+<section id="host"><div class="org"><div><h2>우리 행사도 지도에 올리고 싶다면</h2><p>주최자라면 행사 정보를 보내주세요. 확인 후 대륙별 목록과 지도에 올라가요.</p></div><a class="btn" href="#">행사 등록 신청</a></div></section>
+</main>
+<footer><div class="w"><div>Bachata Atlas 시안 · 임시 이름입니다</div><div>대륙별 행사 일정은 FindBachata, Bachata Fests, Salsa Vida, Bachata Zone, Dancetomic, Bachata Social World Cup 공개 정보를 모은 것으로 주최 측 확인 전이에요.</div></div></footer>
+
+<script>
+var CONT=[["all","전체"],["asia","아시아"],["europe","유럽"],["na","북중미"],["sa","남미"],["oce","오세아니아"],["africa","아프리카"]];
+var E=[
+{n:"Gangnam Latin Festival 2026",c:"서울",k:"한국",d:"12월 11~13일",s:"2026-12-11",st:"live",t:"살사·바차타 · 아시아컵 예선",lo:127,la:37.5,u:"https://g-l-f.com/"},
+{n:"Thailand Latin Extravaganza 2027",c:"방콕",k:"태국",d:"1월 13~20일",s:"2027-01-13",st:"soon",t:"라틴 종합 · 아시아컵 예선",lo:100.5,la:13.7,u:"https://thailandlatinextravaganza.com/"},
+{n:"Shenzhen Bachata Festival 2027",c:"선전",k:"중국",d:"1월 22~24일",s:"2027-01-22",st:"soon",t:"바차타",lo:114.1,la:22.5},
+{n:"FUSABAFES 2027",c:"후쿠오카",k:"일본",d:"2월 26~28일",s:"2027-02-26",st:"soon",t:"살사·바차타",lo:130.4,la:33.6},
+{n:"Boracay Dance Escape 2027",c:"보라카이",k:"필리핀",d:"3월 4~8일",s:"2027-03-04",st:"soon",t:"라틴 종합",lo:121.9,la:12},
+{n:"Guangzhou Dance Congress 2027",c:"광저우",k:"중국",d:"3월 11~14일",s:"2027-03-11",st:"soon",t:"라틴 종합",lo:113.3,la:23.1},
+{n:"Danzapura Season 10",c:"뉴델리",k:"인도",d:"3월 19~22일",s:"2027-03-19",st:"soon",t:"라틴 종합",lo:77.2,la:28.6},
+{n:"Vietnam International Latin Festival 2027",c:"하이퐁",k:"베트남",d:"3월 25~28일",s:"2027-03-25",st:"soon",t:"살사·바차타",lo:106.7,la:20.8,u:"https://vietnamlatinfestival.com/"},
+{n:"Latin Escape Da Nang 2027",c:"다낭",k:"베트남",d:"3월 26~28일",s:"2027-03-26",st:"soon",t:"라틴 종합",lo:108.2,la:16.1},
+{n:"Spring Bachata 2027 (Latin Crazy Tribe)",c:"두바이",k:"UAE",d:"4월 1~5일",s:"2027-04-01",st:"soon",t:"바차타",lo:55.3,la:25.2,u:"https://www.latincrazytribe.com/bachatafestival"},
+{n:"Linking Japan Bachata Festival 2027",c:"도쿄",k:"일본",d:"4월 2~4일",s:"2027-04-02",st:"soon",t:"바차타",lo:139.7,la:35.7,u:"https://suru.dance/events/linking-japan-bachata-festival-2027-04-02"},
+{n:"Bloom – Ensueño Bachata",c:"서울",k:"한국",d:"4월 9~11일",s:"2027-04-09",st:"soon",t:"바차타 · 확인 필요",lo:127,la:37.5},
+{n:"Cebu SBKZ International Festival 2027",c:"세부",k:"필리핀",d:"4월 9~11일",s:"2027-04-09",st:"soon",t:"살사·바차타·키좀바",lo:123.9,la:10.3},
+{n:"Latin Notion Dance Festival Thailand 2027",c:"파타야",k:"태국",d:"4월 13~19일",s:"2027-04-13",st:"soon",t:"라틴 종합",lo:100.9,la:12.9},
+{n:"Seoul International Dance Festival 2027",c:"서울",k:"한국",d:"4월 23~25일",s:"2027-04-23",st:"soon",t:"살사·바차타·주크",lo:127,la:37.5,u:"https://sidf.kr/"},
+{n:"Fujairah Latin Festival",c:"두바이",k:"UAE",d:"4월 30일",s:"2027-04-30",st:"soon",t:"라틴 종합",lo:56.3,la:25.1,u:"https://www.fujilatinfestival.com/"},
+{n:"Salsa Candela Kyoto Afro-Latin Festival",c:"교토",k:"일본",d:"5월 4일",s:"2027-05-04",st:"soon",t:"아프로 라틴",lo:135.8,la:35},
+{n:"Gangnam Latin Festival 2027 (5월)",c:"서울",k:"한국",d:"5월 14~16일",s:"2027-05-14",st:"soon",t:"살사·바차타",lo:127,la:37.5,u:"https://g-l-f.com/glf2027"},
+{n:"Bailar Conmigo 2027",c:"뉴델리",k:"인도",d:"5월 20~23일",s:"2027-05-20",st:"soon",t:"라틴 종합",lo:77.2,la:28.6},
+{n:"Manila SBKZ Overdose Festival 2027",c:"마닐라",k:"필리핀",d:"6월 4~6일",s:"2027-06-04",st:"soon",t:"살사·바차타·키좀바",lo:121,la:14.6},
+{n:"14th Jeju Latin Culture Festival",c:"제주",k:"한국",d:"6월 16~21일",s:"2027-06-16",st:"soon",t:"라틴 종합",lo:126.5,la:33.5},
+{n:"Latin Fiesta Bangalore Weekender",c:"벵갈루루",k:"인도",d:"7월 9~11일",s:"2027-07-09",st:"soon",t:"라틴 종합",lo:77.6,la:13},
+{n:"BMJ Sensual Festival 2027 Tokyo",c:"도쿄",k:"일본",d:"7월 9~11일",s:"2027-07-09",st:"soon",t:"바차타 센슈얼",lo:139.7,la:35.7},
+{n:"Asian Cup Final (Bachata Social World Cup)",c:"도쿄",k:"일본",d:"7월 10~11일",s:"2027-07-10",st:"soon",t:"월드컵 아시아컵 결승",lo:139.7,la:35.7},
+{n:"Indonesian International Latin Festival",c:"발리",k:"인도네시아",d:"7월 15~19일",s:"2027-07-15",st:"soon",t:"살사 중심",lo:115.2,la:-8.4},
+{n:"Salsa Bachata Temptation Asia 2027",c:"방콕",k:"태국",d:"8월 6~8일",s:"2027-08-06",st:"soon",t:"살사·바차타",lo:100.5,la:13.7},
+{n:"Asia Bachata Paradise 2027",c:"제주",k:"한국",d:"9월 3~5일",s:"2027-09-03",st:"soon",t:"바차타",lo:126.5,la:33.5},
+{n:"Bali Bachata Retreat 2027",c:"발리",k:"인도네시아",d:"9월 16~20일",s:"2027-09-16",st:"soon",t:"바차타",lo:115.2,la:-8.4},
+{n:"Vietnam Latin Xperience 2027",c:"다낭",k:"베트남",d:"9월 24~27일",s:"2027-09-24",st:"soon",t:"라틴 종합",lo:108.2,la:16.1},
+{n:"Busan Salsa Bachata Festival 2027",c:"부산",k:"한국",d:"10월 8~10일",s:"2027-10-08",st:"soon",t:"살사·바차타",lo:129,la:35.2},
+{n:"4th Advent Bachata Congress",c:"자그레브",k:"크로아티아",d:"12월 11~14일",s:"2026-12-11",st:"live",t:"바차타",lo:15.98,la:45.8},
+{n:"Bachata Zouk Royals",c:"프라이부르크",k:"독일",d:"12월 11~13일",s:"2026-12-11",st:"live",t:"바차타·주크",lo:7.85,la:48},
+{n:"VDS Winter Gala",c:"비고",k:"스페인",d:"12월 13일",s:"2026-12-13",st:"live",t:"스페인컵 예선",lo:-8.72,la:42.24},
+{n:"Luxembourg Unified Dance Festival",c:"룩셈부르크",k:"룩셈부르크",d:"12월 17~21일",s:"2026-12-17",st:"soon",t:"유럽컵 예선",lo:6.13,la:49.6},
+{n:"Lucerne Flow Sensation Bachata Festival",c:"루체른",k:"스위스",d:"1월 1~3일",s:"2027-01-01",st:"soon",t:"바차타",lo:8.31,la:47.05},
+{n:"Bachata Sofia Festival 2027",c:"소피아",k:"불가리아",d:"1월 8~11일",s:"2027-01-08",st:"soon",t:"바차타",lo:23.3,la:42.7},
+{n:"Dusseldorf Bachata Fest 2027",c:"뒤셀도르프",k:"독일",d:"1월 8~11일",s:"2027-01-08",st:"soon",t:"바차타",lo:6.77,la:51.2},
+{n:"Bachata Sensual World Congress 2027",c:"우엘바",k:"스페인",d:"1월 13~18일",s:"2027-01-13",st:"soon",t:"바차타 센슈얼",lo:-6.95,la:37.26},
+{n:"Cambré Dance Festival 2027",c:"빌바오",k:"스페인",d:"1월 22~24일",s:"2027-01-22",st:"soon",t:"라틴 종합",lo:-2.93,la:43.26},
+{n:"CoSensual Bachata Congress 2027",c:"렌데",k:"이탈리아",d:"1월 22~24일",s:"2027-01-22",st:"soon",t:"바차타",lo:16.18,la:39.33},
+{n:"Latina Istriana Bachata Luxury 2027",c:"류블랴나",k:"슬로베니아",d:"1월 22~25일",s:"2027-01-22",st:"soon",t:"바차타",lo:14.5,la:46.05},
+{n:"WEnd Bachata Lille Festival 2027",c:"릴",k:"프랑스",d:"1월 22일",s:"2027-01-22",st:"soon",t:"바차타",lo:3.06,la:50.63},
+{n:"Bachazouk World Congress Madrid 2027",c:"마드리드",k:"스페인",d:"1월 29~31일",s:"2027-01-29",st:"soon",t:"바차타·주크",lo:-3.7,la:40.4},
+{n:"BAM – Bachata Masquerade Festival 2027",c:"벨리카 고리차",k:"크로아티아",d:"2월 5~7일",s:"2027-02-05",st:"soon",t:"바차타",lo:16.08,la:45.7},
+{n:"Latin Dreams Festival 2027",c:"샤를루아",k:"벨기에",d:"2월 5~8일",s:"2027-02-05",st:"soon",t:"바차타 센슈얼·키좀바",lo:4.44,la:50.41},
+{n:"Toulouse Bachata Edition",c:"툴루즈",k:"프랑스",d:"2월 5~7일",s:"2027-02-05",st:"soon",t:"바차타",lo:1.44,la:43.6},
+{n:"Malmö Bachata Festival",c:"말뫼",k:"스웨덴",d:"2월 5~7일",s:"2027-02-05",st:"soon",t:"바차타",lo:13,la:55.6},
+{n:"Lento Dance Festival – Vienna Bachata Festival",c:"빈",k:"오스트리아",d:"2월 5일",s:"2027-02-05",st:"soon",t:"바차타",lo:16.37,la:48.2},
+{n:"ABCD Festival 2027",c:"런던",k:"영국",d:"2월 12일",s:"2027-02-12",st:"soon",t:"살사·바차타·키좀바",lo:-0.12,la:51.5},
+{n:"Bacharaíso 2027",c:"카스텔라네타 마리나",k:"이탈리아",d:"2월 12~14일",s:"2027-02-12",st:"soon",t:"바차타",lo:16.95,la:40.47},
+{n:"Sensual Bachata Festival Bucharest 2027",c:"부쿠레슈티",k:"루마니아",d:"2월 12~14일",s:"2027-02-12",st:"soon",t:"바차타 센슈얼",lo:26.1,la:44.43},
+{n:"BIG3 Festival 2027",c:"함부르크",k:"독일",d:"2월 19~21일",s:"2027-02-19",st:"soon",t:"바차타",lo:9.99,la:53.55},
+{n:"Bachatation 2027",c:"카를스루에",k:"독일",d:"2월 25~28일",s:"2027-02-25",st:"soon",t:"바차타",lo:8.4,la:49},
+{n:"Bachata Czech Republic Festival",c:"프라하",k:"체코",d:"2월 26~28일",s:"2027-02-26",st:"soon",t:"바차타",lo:14.42,la:50.08,u:"https://bachataczechrepublic.com/"},
+{n:"All Stars – Budapest Bachata Festival 2027",c:"부다페스트",k:"헝가리",d:"2월 26~28일",s:"2027-02-26",st:"soon",t:"바차타",lo:19.04,la:47.5},
+{n:"Sorrento Bachata Experience 2027",c:"카스텔람마레 디 스타비아",k:"이탈리아",d:"2월 26~28일",s:"2027-02-26",st:"soon",t:"바차타",lo:14.48,la:40.7},
+{n:"Bachata Day 2027",c:"밀라노",k:"이탈리아",d:"3월 5~7일",s:"2027-03-05",st:"soon",t:"바차타",lo:9.19,la:45.46},
+{n:"BINDAAS Bachata Amsterdam 2027",c:"암스테르담",k:"네덜란드",d:"3월 12일",s:"2027-03-12",st:"soon",t:"바차타",lo:4.9,la:52.37},
+{n:"Latin Vibes Festival",c:"코펜하겐",k:"덴마크",d:"3월 12~14일",s:"2027-03-12",st:"soon",t:"바차타",lo:12.57,la:55.68},
+{n:"Bachata on Fire Festival am Bodensee",c:"콘스탄츠",k:"독일",d:"3월 19~21일",s:"2027-03-19",st:"soon",t:"바차타",lo:9.17,la:47.66},
+{n:"Slovenia Bachata Festival 2027",c:"류블랴나",k:"슬로베니아",d:"3월 19~22일",s:"2027-03-19",st:"soon",t:"바차타",lo:14.5,la:46.05},
+{n:"AB International Congress 2027",c:"산타 수산나",k:"스페인",d:"3월 26~29일",s:"2027-03-26",st:"soon",t:"바차타",lo:2.71,la:41.64},
+{n:"BIG International Milan 2027",c:"밀라노",k:"이탈리아",d:"3월 26~29일",s:"2027-03-26",st:"soon",t:"바차타",lo:9.19,la:45.46},
+{n:"Masters of Bachata Festival 2027",c:"마르세유",k:"프랑스",d:"4월 2~4일",s:"2027-04-02",st:"soon",t:"바차타 · 프랑스컵 예선",lo:5.37,la:43.3},
+{n:"First Bachata Festival (19회)",c:"슈투트가르트",k:"독일",d:"4월 7~12일",s:"2027-04-07",st:"soon",t:"바차타",lo:9.18,la:48.78},
+{n:"JALAO Bachata Festival 2027",c:"팜플로나",k:"스페인",d:"4월 9~11일",s:"2027-04-09",st:"soon",t:"바차타",lo:-1.64,la:42.82},
+{n:"elSol Bachata Festival 2027",c:"바르샤바",k:"폴란드",d:"4월 9일",s:"2027-04-09",st:"soon",t:"바차타",lo:21,la:52.23},
+{n:"Sweden Bachata Festival",c:"예테보리",k:"스웨덴",d:"4월 15~18일",s:"2027-04-15",st:"soon",t:"바차타",lo:11.97,la:57.7},
+{n:"Prague Bachata Dominant Congress",c:"프라하",k:"체코",d:"4월 23~25일",s:"2027-04-23",st:"soon",t:"바차타",lo:14.42,la:50.08},
+{n:"Mamma Mia Bachata Weekend (6회)",c:"토리노",k:"이탈리아",d:"4월 23~25일",s:"2027-04-23",st:"soon",t:"바차타",lo:7.69,la:45.07},
+{n:"Tallinn Bachata Festival",c:"탈린",k:"에스토니아",d:"6월 4~6일",s:"2027-06-04",st:"soon",t:"바차타",lo:24.75,la:59.44},
+{n:"Summer Bachata Festival 2027",c:"로비니",k:"크로아티아",d:"6월 4~7일",s:"2027-06-04",st:"soon",t:"바다 휴양 페스티벌",lo:13.64,la:45.08,u:"https://www.summerbachatafestival.com/"},
+{n:"Kaunas Bachata Festival",c:"카우나스",k:"리투아니아",d:"6월 10~13일",s:"2027-06-10",st:"soon",t:"바차타",lo:23.9,la:54.9},
+{n:"Bachata Balance Prague Congress",c:"프라하",k:"체코",d:"6월 18~20일",s:"2027-06-18",st:"soon",t:"바차타",lo:14.42,la:50.08},
+{n:"Bachata Geneva Festival",c:"제네바",k:"스위스",d:"10월 7~11일",s:"2027-10-07",st:"soon",t:"바차타 · 월드컵 결승",lo:6.14,la:46.2},
+{n:"Bachata Magic Festival Prague",c:"프라하",k:"체코",d:"10월 22~24일",s:"2027-10-22",st:"soon",t:"바차타",lo:14.42,la:50.08},
+{n:"El Bloque Bachatero Festival 2027",c:"바르셀로나",k:"스페인",d:"10월 29일",s:"2027-10-29",st:"soon",t:"바차타",lo:2.17,la:41.39},
+{n:"Gran Bachata Festival",c:"프랑크푸르트",k:"독일",d:"11월 5일",s:"2027-11-05",st:"soon",t:"바차타",lo:8.68,la:50.11},
+{n:"Core Bachata Festival 2027",c:"프라하",k:"체코",d:"11월 19일",s:"2027-11-19",st:"soon",t:"바차타",lo:14.42,la:50.08},
+{n:"Zagreb Bachata Festival 2027",c:"자그레브",k:"크로아티아",d:"11월 19일",s:"2027-11-19",st:"soon",t:"바차타",lo:15.98,la:45.8},
+{n:"Santo Domingo Bachata Festival 2026",c:"산토도밍고",k:"도미니카공화국",d:"12월 9~13일",s:"2026-12-09",st:"live",t:"바차타",lo:-69.9,la:18.5},
+{n:"Bachata Hot Festival",c:"리마",k:"페루",d:"12월 11~13일",s:"2026-12-11",st:"live",t:"남미컵 예선",lo:-77.04,la:-12.05},
+{n:"Brisbane Latin Dance Festival 2026",c:"브리즈번",k:"호주",d:"12월 10~13일",s:"2026-12-10",st:"live",t:"라틴 종합",lo:153.03,la:-27.47},
+{n:"2027 Reno Latin Dance Fest",c:"리노",k:"미국",d:"1월 7~11일",s:"2027-01-07",st:"soon",t:"라틴 종합",lo:-119.8,la:39.5,u:"https://www.renolatindancefest.com/"},
+{n:"Tangier International Latin Festival 2027",c:"탕헤르",k:"모로코",d:"1월 7~11일",s:"2027-01-07",st:"soon",t:"살사·바차타·키좀바",lo:-5.8,la:35.77,u:"https://www.tangierlatinfestival.com/"},
+{n:"Argentina Latin Festival",c:"부에노스아이레스",k:"아르헨티나",d:"1월 9일",s:"2027-01-09",st:"soon",t:"남미컵 예선",lo:-58.38,la:-34.6},
+{n:"BIG Salsa & Bachata Festival San Diego 2027",c:"샌디에이고",k:"미국",d:"1월 14~18일",s:"2027-01-14",st:"soon",t:"살사·바차타",lo:-117.16,la:32.72},
+{n:"Asheville Winter Festival 2027",c:"애슈빌",k:"미국",d:"1월 15~18일",s:"2027-01-15",st:"soon",t:"바차타",lo:-82.55,la:35.6,u:"https://www.bachataavl.com/"},
+{n:"Bachata Corazon 10th Anniversary Festival",c:"멜버른",k:"호주",d:"1월 22~24일",s:"2027-01-22",st:"soon",t:"바차타",lo:144.96,la:-37.81,u:"https://bachatacorazon.com.au/bcaf2027-melbourne"},
+{n:"Afro-Latin Summer Fiesta 2027",c:"케이프타운",k:"남아공",d:"1월 27일~2월 1일",s:"2027-01-27",st:"soon",t:"살사·바차타·키좀바",lo:18.42,la:-33.92,u:"https://www.afrolatinsummerfiesta.com/"},
+{n:"Viva La Bachata Texas 2027",c:"댈러스",k:"미국",d:"1월 28일~2월 1일",s:"2027-01-28",st:"soon",t:"바차타",lo:-96.8,la:32.78,u:"https://vivalabachata.com/"},
+{n:"New York SBKZ Congress 2027",c:"뉴욕",k:"미국",d:"1월 29일~2월 1일",s:"2027-01-29",st:"soon",t:"살사·바차타·키좀바·주크",lo:-74,la:40.71,u:"https://nysbkzcongress.com/"},
+{n:"Elements Guadalajara 2027",c:"과달라하라",k:"멕시코",d:"2월 5일",s:"2027-02-05",st:"soon",t:"멕시코컵 예선",lo:-103.35,la:20.67},
+{n:"Bachata Escape 2027",c:"카바레테",k:"도미니카공화국",d:"2월 6~16일",s:"2027-02-06",st:"soon",t:"도미니카 바차타 리트릿",lo:-70.4,la:19.75,u:"https://bachataescape.com/"},
+{n:"Sensual Movement 11th Anniversary",c:"올랜도",k:"미국",d:"2월 11~15일",s:"2027-02-11",st:"soon",t:"바차타 센슈얼",lo:-81.38,la:28.54,u:"https://sensualmovementusa.com/sensual-movement-11th-anniversary/"},
+{n:"Hawaii Salsa & Bachata Congress 2027",c:"호놀룰루",k:"미국",d:"2월 17~21일",s:"2027-02-17",st:"soon",t:"살사·바차타",lo:-157.86,la:21.31,u:"https://www.hawaiisalsabachatacongress.com/"},
+{n:"La Revuelta Latin Fest 2027",c:"메데인",k:"콜롬비아",d:"2월 18일",s:"2027-02-18",st:"soon",t:"라틴 종합",lo:-75.57,la:6.25},
+{n:"Bailando Sensual Festival 2027 (10주년)",c:"캔버라",k:"호주",d:"2월 18~22일",s:"2027-02-18",st:"soon",t:"바차타",lo:149.13,la:-35.28,u:"https://bailando.com.au/"},
+{n:"Deseo Bachata Congress 2027",c:"상파울루",k:"브라질",d:"2월 20일",s:"2027-02-20",st:"soon",t:"바차타",lo:-46.63,la:-23.55},
+{n:"Viva La Bachata Sensual Weekender 2027",c:"알링턴",k:"미국",d:"2월 26~28일",s:"2027-02-26",st:"soon",t:"바차타 센슈얼",lo:-97.1,la:32.74},
+{n:"Curramba Dance Congress 2027",c:"바랑키야",k:"콜롬비아",d:"3월 5일",s:"2027-03-05",st:"soon",t:"라틴 종합",lo:-74.8,la:10.96},
+{n:"L.A. Bachazouk Festival",c:"로스앤젤레스",k:"미국",d:"3월 18~21일",s:"2027-03-18",st:"soon",t:"바차타·주크",lo:-118.24,la:34.05,u:"https://www.labachazouk.com/"},
+{n:"San Francisco Salsa & Bachata Festival 2027",c:"벌링게임",k:"미국",d:"3월 18~20일",s:"2027-03-18",st:"soon",t:"살사·바차타",lo:-122.37,la:37.58,u:"https://sfsalsafestival.com/"},
+{n:"Las Vegas Traditional Bachata Festival 2027",c:"라스베이거스",k:"미국",d:"3월 25~28일",s:"2027-03-25",st:"soon",t:"전통 바차타",lo:-115.14,la:36.17},
+{n:"CanadaSBK Festival 2027",c:"토론토",k:"캐나다",d:"3월 25일",s:"2027-03-25",st:"soon",t:"살사·바차타·키좀바",lo:-79.38,la:43.65,u:"https://canadasbkfestival.com/"},
+{n:"Egypt World Dance Congress 2027",c:"샤름엘셰이크",k:"이집트",d:"4월 7~17일",s:"2027-04-07",st:"soon",t:"살사·바차타",lo:34.33,la:27.91},
+{n:"Bachata y Salsa con Sabor 2027",c:"포르투알레그리",k:"브라질",d:"4월 16일",s:"2027-04-16",st:"soon",t:"살사·바차타",lo:-51.23,la:-30.03},
+{n:"Atlanta Salsa & Bachata Festival 2027",c:"애틀랜타",k:"미국",d:"4월 22~26일",s:"2027-04-22",st:"soon",t:"살사·바차타",lo:-84.39,la:33.75},
+{n:"Sydney International Bachata Festival 2027",c:"시드니",k:"호주",d:"4월 30일~5월 3일",s:"2027-04-30",st:"soon",t:"바차타",lo:151.2,la:-33.87},
+{n:"Marrakech Bailaimos Festival 2027",c:"마라케시",k:"모로코",d:"5월 20~24일",s:"2027-05-20",st:"soon",t:"라틴 종합",lo:-8,la:31.63},
+{n:"Rumba Del Barrio Salsa Bachata & Cuban Dance Festival 2027",c:"시애틀",k:"미국",d:"5월 22~23일",s:"2027-05-22",st:"soon",t:"살사·바차타·쿠반",lo:-122.33,la:47.61},
+{n:"Bachata Sensual Festival Houston 2027",c:"휴스턴",k:"미국",d:"5월 27~31일",s:"2027-05-27",st:"soon",t:"바차타 센슈얼",lo:-95.37,la:29.76},
+{n:"2027 West Palm S.B.K Fest",c:"웨스트팜비치",k:"미국",d:"5월 27~31일",s:"2027-05-27",st:"soon",t:"살사·바차타·키좀바",lo:-80.05,la:26.71},
+{n:"World Bachata Festival Melbourne 2027",c:"멜버른",k:"호주",d:"6월 4~6일",s:"2027-06-04",st:"soon",t:"바차타",lo:144.96,la:-37.81},
+{n:"Bachatamanía Social Congress 2027",c:"산티아고",k:"칠레",d:"6월 6일",s:"2027-06-06",st:"soon",t:"칠레컵 예선",lo:-70.67,la:-33.45},
+{n:"2027 Denver Sensual Bachata Fest",c:"오로라",k:"미국",d:"6월 11~13일",s:"2027-06-11",st:"soon",t:"바차타 센슈얼",lo:-104.83,la:39.73},
+{n:"Miami Bachata Paradise 2027",c:"마이애미",k:"미국",d:"6월 17~21일",s:"2027-06-17",st:"soon",t:"바차타",lo:-80.19,la:25.76,u:"https://sensualmovementusa.com/"},
+{n:"Rosarito Bachata Festival 2027",c:"로사리토",k:"멕시코",d:"6월 18일",s:"2027-06-18",st:"soon",t:"바차타",lo:-117.05,la:32.36},
+{n:"San Francisco Hello! Bachata Salsa Zouk Kizomba Festival 2027",c:"벌링게임",k:"미국",d:"7월 22~26일",s:"2027-07-22",st:"soon",t:"바차타·살사·주크·키좀바",lo:-122.37,la:37.58},
+{n:"Adelaide Sensual Weekend 2027",c:"애들레이드",k:"호주",d:"7월 22~25일",s:"2027-07-22",st:"soon",t:"바차타 센슈얼",lo:138.6,la:-34.93},
+{n:"Empire Sensual Movement 2027",c:"뉴욕",k:"미국",d:"7월 29일~8월 2일",s:"2027-07-29",st:"soon",t:"바차타 센슈얼",lo:-74,la:40.71},
+{n:"Bachata Flavour Festival 2027",c:"멜버른",k:"호주",d:"8월 6~9일",s:"2027-08-06",st:"soon",t:"바차타",lo:144.96,la:-37.81},
+{n:"The Denver Bachata Festival 2027",c:"덴버",k:"미국",d:"8월 12~16일",s:"2027-08-12",st:"soon",t:"바차타",lo:-104.99,la:39.74,u:"https://denverbachatafestival.regfox.com/denver-bachata-festival-2027"},
+{n:"Los Angeles Bachata & Salsa Festival – Summer Edition 2027",c:"로스앤젤레스",k:"미국",d:"8월 19~22일",s:"2027-08-19",st:"soon",t:"바차타·살사",lo:-118.24,la:34.05,u:"https://labachatafestival.com/"},
+{n:"Sarasota Salsa & Bachata Festival 2027",c:"세인트피터즈버그",k:"미국",d:"8월 26~29일",s:"2027-08-26",st:"soon",t:"살사·바차타",lo:-82.64,la:27.77,u:"https://sarasotasalsabachatafest.com/"},
+{n:"Cancun Salsa Bachata Fest 2027",c:"칸쿤",k:"멕시코",d:"9월 2~5일",s:"2027-09-02",st:"soon",t:"살사·바차타",lo:-86.85,la:21.16,u:"https://cancunsalsabachatafest.com/"},
+{n:"10th Annual Hawaii Salsa Bachata Paradise 2027",c:"호놀룰루",k:"미국",d:"9월 3~5일",s:"2027-09-03",st:"soon",t:"살사·바차타",lo:-157.86,la:21.31},
+{n:"Bachata Sensual Festival Chicago 2027",c:"시카고",k:"미국",d:"9월 9~13일",s:"2027-09-09",st:"soon",t:"바차타 센슈얼",lo:-87.63,la:41.88},
+{n:"Melbourne Bachata Festival 2027",c:"멜버른",k:"호주",d:"10월 1~4일",s:"2027-10-01",st:"soon",t:"바차타",lo:144.96,la:-37.81},
+{n:"Canada Salsa & Bachata Congress 2027",c:"토론토",k:"캐나다",d:"10월 6일",s:"2027-10-06",st:"soon",t:"살사·바차타",lo:-79.38,la:43.65,u:"https://canadasalsacongress.com/"},
+{n:"Bachata Sensual Festival SoCal 2027",c:"샌디에이고",k:"미국",d:"11월 11~15일",s:"2027-11-11",st:"soon",t:"바차타 센슈얼",lo:-117.16,la:32.72}
+].sort(function(a,b){return a.s<b.s?-1:1});
+var FL={"미국":"🇺🇸","캐나다":"🇨🇦","멕시코":"🇲🇽","도미니카공화국":"🇩🇴","콜롬비아":"🇨🇴","브라질":"🇧🇷","칠레":"🇨🇱","아르헨티나":"🇦🇷","페루":"🇵🇪","호주":"🇦🇺","모로코":"🇲🇦","남아공":"🇿🇦","이집트":"🇪🇬","크로아티아":"🇭🇷","독일":"🇩🇪","룩셈부르크":"🇱🇺","스페인":"🇪🇸","스위스":"🇨🇭","불가리아":"🇧🇬","이탈리아":"🇮🇹","슬로베니아":"🇸🇮","프랑스":"🇫🇷","벨기에":"🇧🇪","스웨덴":"🇸🇪","오스트리아":"🇦🇹","영국":"🇬🇧","루마니아":"🇷🇴","체코":"🇨🇿","헝가리":"🇭🇺","네덜란드":"🇳🇱","덴마크":"🇩🇰","폴란드":"🇵🇱","에스토니아":"🇪🇪","리투아니아":"🇱🇹","한국":"🇰🇷","일본":"🇯🇵","중국":"🇨🇳","태국":"🇹🇭","베트남":"🇻🇳","필리핀":"🇵🇭","인도":"🇮🇳","인도네시아":"🇮🇩","UAE":"🇦🇪"};E.forEach(function(e){e.f=FL[e.k]||"🌏";e.ct=(e.lo<-25?(e.la>12?"na":"sa"):(e.lo>=110&&e.la<-10)?"oce":e.lo<45?(e.la<36?"africa":"europe"):"asia")});
+var ST={live:["진행 중","b-live","#ff4d8d"],open:["신청 중","b-open","#4fe3b0"],soon:["예정","b-soon","#ffc04d"]};
+var LAND=[[[4,9],[17,21],[31,47]],[[2,13],[17,21],[30,48]],[[2,14],[18,21],[29,48]],[[2,15],[17,19],[24,26],[28,48]],[[3,15],[23,27],[28,48]],[[3,14],[22,31],[32,46]],[[4,13],[22,30],[31,46]],[[5,12],[23,34],[35,45]],[[6,11],[23,33],[34,36],[38,44]],[[8,10],[23,33],[35,36],[38,41]],[[13,17],[23,34],[39,42]],[[13,19],[24,34],[40,41]],[[13,19],[26,33]],[[13,19],[26,32],[41,46]],[[14,19],[27,32],[40,47]],[[14,18],[28,31],[40,47]],[[15,17],[41,47]],[[15,16],[45,48]],[[15,16]]];
+var cont="all",q="";
+var $=function(i){return document.getElementById(i)};
+function match(e){return(cont=="all"||e.ct==cont)&&(!q||(e.n+e.c+e.k).toLowerCase().indexOf(q)>-1)}
+function tabs(){$("tabs").innerHTML=CONT.map(function(c){return'<button class="tab" data-c="'+c[0]+'" aria-pressed="'+(c[0]==cont)+'">'+c[1]+'</button>'}).join("")}
+function map(){var h="";LAND.forEach(function(r,y){r.forEach(function(p){for(var x=p[0];x<=p[1];x++)h+='<circle class="land" cx="'+(x*10+5)+'" cy="'+(y*10+5)+'" r="2.5"/>'})});
+var seen={};E.forEach(function(e,i){if(seen[e.c])return;seen[e.c]=1;var x=(e.lo+180)/7.2*10,y=(80-e.la)/7*10,col=ST[e.st][2],on=E.some(function(z){return z.c==e.c&&match(z)});
+h+='<g class="pin'+(on?"":" dim")+'" data-i="'+i+'"><title>'+e.n+' · '+e.c+' · '+e.d+'</title>'+(e.st=="live"?'<circle class="ring" cx="'+x+'" cy="'+y+'" r="5" fill="'+col+'"/>':"")+'<circle cx="'+x+'" cy="'+y+'" r="11" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="4.6" fill="'+col+'" stroke="#17081f" stroke-width="1.5"/></g>'});
+$("svg").innerHTML=h}
+function rows(){var v=E.filter(match);
+$("rows").innerHTML=v.length?v.map(function(e){var s=ST[e.st],i=E.indexOf(e);
+return'<div class="r" id="r'+i+'"><div class="dt"><small>'+(+e.s.slice(5,7))+'월</small><b>'+(+e.s.slice(8))+'</b></div><div class="fl">'+e.f+'</div><div class="nm"><b>'+(e.u?'<a href="'+e.u+'" target="_blank" rel="noopener">'+e.n+'</a>':e.n)+'</b><span>'+e.c+', '+e.k+' · '+e.d+'</span></div><div class="ty">'+e.t+'</div><div class="badge '+s[1]+'">'+s[0]+'</div><button class="go" data-pin="'+i+'">지도에서 보기</button></div>'}).join(""):'<div class="none">'+(q?"검색 결과가 없어요. 도시 이름이나 영어 행사명으로 다시 찾아보세요.":"이 지역은 아직 등록된 행사가 없어요. 알고 있는 행사가 있다면 등록을 요청해 주세요.")+'</div>'}
+function stats(){var L=E.filter(function(e){return e.st=="live"}).length,k={},c={};E.forEach(function(e){k[e.k]=1;c[e.ct]=1});
+$("sE").textContent=E.length;$("sK").textContent=Object.keys(k).length;$("sC").textContent=Object.keys(c).length;$("sL").textContent=L;$("liveT").textContent="지금 "+L+"곳에서 열리는 중"}
+function conts(){var N={asia:"아시아",europe:"유럽",na:"북중미",sa:"남미",oce:"오세아니아",africa:"아프리카"};
+$("cont").innerHTML=Object.keys(N).map(function(k){var n=E.filter(function(e){return e.ct==k}).length;return'<button class="ct" data-c="'+k+'"><em>'+n+'</em><div><b>'+N[k]+'</b><br><span>'+(n?"행사 "+n+"개 보기":"등록된 행사 없음")+'</span></div></button>'}).join("")}
+function render(){tabs();map();rows()}
+document.addEventListener("click",function(e){var c=e.target.closest("[data-c]"),p=e.target.closest("[data-pin]"),g=e.target.closest("#svg .pin");
+if(c){cont=c.dataset.c;render();if(c.classList.contains("ct"))$("events").scrollIntoView()}
+else if(p||g){var i=p?p.dataset.pin:g.dataset.i,ev=E[i];cont="all";q="";$("q").value="";render();var r=$("r"+i);r.scrollIntoView({block:"center"});r.classList.add("flash");setTimeout(function(){r.classList.remove("flash")},1800)}});
+$("q").oninput=function(){q=this.value.trim().toLowerCase();map();rows()};
+stats();conts();render();
+</script>
+</body>
+</html>
