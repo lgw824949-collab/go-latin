@@ -1,0 +1,41 @@
+@import "tailwindcss" source("../");
+
+:root {
+  --ink: #17081f;
+  --ink2: #26112f;
+  --paper: #faf6f1;
+  --line: #e6dcd2;
+  --text: #241a2b;
+  --mut: #7a6d82;
+  --pink: #ff4d8d;
+  --gold: #ffc04d;
+  --mint: #17b890;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-mut: var(--mut);
+  --color-pink: var(--pink);
+  --color-gold: var(--gold);
+  --color-mint: var(--mint);
+  --font-sans: "Noto Sans KR Variable", sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 900;
+  letter-spacing: -.03em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink);
+}

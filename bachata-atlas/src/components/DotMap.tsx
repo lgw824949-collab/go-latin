@@ -1,0 +1,59 @@
+import { getCityPins, type PublicEvent } from "../lib/events";
+import { LAND } from "./land";
+
+const land = LAND.flatMap((row, y) => row.flatMap(([start, end]) =>
+  Array.from({ length: end - start + 1 }, (_, index) => (
+    <circle key={y * 50 + start + index} className="land"
+      cx={(start + index) * 10 + 5} cy={y * 10 + 5} r="2.5" />
+  ))
+));
+
+export function cityKey(event: Pick<PublicEvent, "country_code" | "city">) {
+  return event.country_code + ":" + event.city.trim().normalize("NFC").toLowerCase();
+}
+
+type Props = {
+  en: boolean;
+  events: PublicEvent[];
+  matches: PublicEvent[];
+  onSelect: (event: PublicEvent) => void;
+};
+
+export default function DotMap({ en, events, matches, onSelect }: Props) {
+  const pins = getCityPins(events);
+  return (
+    <div className="map" id="world">
+      <svg viewBox="0 0 500 200" role="img" aria-label={en ? "World map of events" : "행사 위치 세계지도"}>
+        {land}
+        {pins.map(pin => {
+          const key = cityKey(pin);
+          const match = matches.find(event => cityKey(event) === key);
+          const target = match ?? events.find(event => cityKey(event) === key);
+          if (!target) return null;
+          const x = (pin.lng + 180) / 7.2 * 10;
+          const y = (80 - pin.lat) / 7 * 10;
+          const fill = pin.live ? "var(--pink)" : "var(--gold)";
+          return (
+            <g key={key} id={"pin-" + key} className={match ? "pin" : "pin dim"}
+              tabIndex={0} role="button" aria-label={en ? `${pin.city}: ${pin.count} events` : pin.city + " 행사 " + pin.count + "개"}
+              onClick={() => onSelect(target)}
+              onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(target);
+                }
+              }}>
+              <title>{pin.city} · {pin.count}{!en && "개"} · {target.name}</title>
+              {pin.live && <circle className="ring" cx={x} cy={y} r="5" fill={fill} />}
+              <circle cx={x} cy={y} r="4.6" fill={fill} stroke="#17081f" strokeWidth="1.5" />
+            </g>
+          );
+        })}
+      </svg>
+      <div className="lg">
+        <span><i className="dot" style={{ background: "var(--pink)" }} />{en ? "Live" : "진행 중"}</span>
+        <span><i className="dot" style={{ background: "var(--gold)" }} />{en ? "Upcoming" : "예정"}</span>
+      </div>
+    </div>
+  );
+}
