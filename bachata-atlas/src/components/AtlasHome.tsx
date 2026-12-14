@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { PublicEvent, getEventStats } from "../lib/events";
-import { contactCopy, contactLink } from "../lib/i18n";
+import { brand, contactLink, festivalCopy, languages, metadataDescription } from "../lib/i18n";
 import EventExplorer from "./EventExplorer";
 
 const storageKey = "bachata-atlas-language";
@@ -26,9 +26,15 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
   const router = useRouter();
   const lang = useSearchParams().get("lang");
   const en = lang !== "ko";
+  const copy = festivalCopy[en ? "en" : "ko"];
+  const checked = events.filter(event => event.status !== "ended" && event.source_checked_at).length;
 
   useEffect(() => {
-    document.documentElement.lang = en ? "en" : "ko";
+    const language = en ? "en" : "ko";
+    document.documentElement.lang = language;
+    document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]'
+    ).forEach(tag => { tag.content = metadataDescription[language]; });
     try {
       if (lang === "en" || lang === "ko") {
         localStorage.setItem(storageKey, lang);
@@ -45,39 +51,41 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
   return (
     <>
       <nav><div className="w">
-        <div className="logo">GO LATIN <i>Festivals</i></div>
+        <div className="logo">{brand.slice(0, brand.lastIndexOf(" "))} <i>{brand.slice(brand.lastIndexOf(" ") + 1)}</i></div>
         <div className="service-links">
-          {venuesUrl && <a href={venuesUrl}>Venues</a>}
-          <a href={en ? "/?lang=en" : "/?lang=ko"} aria-current="page">Festivals</a>
+          {venuesUrl && <a href={venuesUrl}>{copy.venues}</a>}
+          <a href={en ? "/?lang=en" : "/?lang=ko"} aria-current="page">{copy.festivals}</a>
         </div>
-        <a href="#events">{en ? "Find events" : "행사 찾기"}</a>
-        <a href="#world">{en ? "Map" : "지도"}</a>
-        <a href="#continents">{en ? "Continents" : "대륙별"}</a>
-        <a href="#host">{en ? "Host an event" : "행사 등록"}</a>
+        <a href="#events">{copy.find}</a>
+        <a href="#world">{copy.map}</a>
+        <a href="#continents">{copy.regions}</a>
+        <a href="#host">{copy.host}</a>
         <span className="sp" />
-        <div className="languages" role="group" aria-label={en ? "Language" : "언어"}>
-          <button aria-pressed={!en} onClick={() => selectLanguage("ko")}>KO</button>
-          <span aria-hidden="true"> / </span>
-          <button aria-pressed={en} onClick={() => selectLanguage("en")}>EN</button>
+        <div className="languages" role="group" aria-label={copy.language}>
+          <button type="button" onClick={() => selectLanguage(en ? "ko" : "en")}>
+            <span aria-current={!en ? "true" : undefined}>{languages.ko}</span>
+            {" / "}
+            <span aria-current={en ? "true" : undefined}>{languages.en}</span>
+          </button>
         </div>
-        <a className="btn p" href="#host">{en ? "List an event" : "행사 올리기"}</a>
+        <a className="btn p" href="#host">{copy.list}</a>
       </div></nav>
       <EventExplorer contactEmail={contactEmail} en={en} events={events} live={stats.live}>
         <div className="stats"><div className="w">
-          {en ? `${stats.events} events · ${countries} countries · ${stats.continents} continents · ${stats.live} live now`
-            : <>{stats.events}개 행사 · {countries}개국 · {stats.continents}개 대륙 · 지금 {stats.live}곳 진행 중</>}
+          {copy.summary(stats.events, countries)}{" "}
+          <span className="dates-verified">{copy.dates(checked)}</span>
         </div></div>
       </EventExplorer>
       <section className="w" id="host"><div className="org">
-        <div><h2>{en ? "Put your event on the map" : "우리 행사도 지도에 올리고 싶다면"}</h2>
-          <p>{en ? "Send us your event details. Once reviewed, your event will appear in the listings and on the map." : "주최자라면 행사 정보를 보내주세요. 확인 후 대륙별 목록과 지도에 올라가요."}</p>
+        <div><h2>{copy.hostTitle}</h2>
+          <p>{copy.hostDetail}</p>
         </div>
-        <button className="btn" disabled>{en ? "Submit an event" : "행사 등록 신청"}</button>
+        <button className="btn" disabled>{copy.submit}</button>
       </div></section>
       <footer><div className="w">
-        <div>GO LATIN Festivals</div>
-        {contactEmail && <a href={contactLink(contactEmail)}>{contactCopy[en ? "en" : "ko"].add}</a>}
-        <div>{en ? "Sources: FindBachata, Bachata Fests, Salsa Vida, Bachata Zone, Dancetomic and Bachata Social World Cup. Listings await organizer confirmation." : "대륙별 행사 일정은 FindBachata, Bachata Fests, Salsa Vida, Bachata Zone, Dancetomic, Bachata Social World Cup 공개 정보를 모은 것으로 주최 측 확인 전이에요."}</div>
+        <div>{brand}</div>
+        {contactEmail && <a href={contactLink(contactEmail)}>{copy.add}</a>}
+        <div>{copy.footer}</div>
       </div></footer>
     </>
   );

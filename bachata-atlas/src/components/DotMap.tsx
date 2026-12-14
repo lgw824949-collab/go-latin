@@ -1,3 +1,4 @@
+import { festivalCopy } from "../lib/i18n";
 import { getCityPins, type PublicEvent } from "../lib/events";
 import { LAND } from "./land";
 
@@ -20,10 +21,11 @@ type Props = {
 };
 
 export default function DotMap({ en, events, matches, onSelect }: Props) {
+  const copy = festivalCopy[en ? "en" : "ko"];
   const pins = getCityPins(events);
   return (
     <div className="map" id="world">
-      <svg viewBox="0 0 500 200" role="img" aria-label={en ? "World map of events" : "행사 위치 세계지도"}>
+      <svg viewBox="0 0 500 200" role="img" aria-label={copy.mapLabel}>
         {land}
         {pins.map(pin => {
           const key = cityKey(pin);
@@ -35,7 +37,7 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
           const fill = pin.live ? "var(--pink)" : "var(--gold)";
           return (
             <g key={key} id={"pin-" + key} className={match ? "pin" : "pin dim"}
-              tabIndex={0} role="button" aria-label={en ? `${pin.city}: ${pin.count} events` : pin.city + " 행사 " + pin.count + "개"}
+              tabIndex={0} role="button" aria-label={copy.count(pin.city, pin.count)}
               onClick={() => onSelect(target)}
               onKeyDown={e => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -43,7 +45,7 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
                   onSelect(target);
                 }
               }}>
-              <title>{pin.city} · {pin.count}{!en && "개"} · {target.name}</title>
+              <title>{copy.pin(pin.city, pin.count, target.name)}</title>
               {pin.live && <circle className="ring" cx={x} cy={y} r="5" fill={fill} />}
               <circle cx={x} cy={y} r="4.6" fill={fill} stroke="#17081f" strokeWidth="1.5" />
             </g>
@@ -51,8 +53,8 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
         })}
       </svg>
       <div className="lg">
-        <span><i className="dot" style={{ background: "var(--pink)" }} />{en ? "Live" : "진행 중"}</span>
-        <span><i className="dot" style={{ background: "var(--gold)" }} />{en ? "Upcoming" : "예정"}</span>
+        <span><i className="dot" style={{ background: "var(--pink)" }} />{copy.live}</span>
+        <span><i className="dot" style={{ background: "var(--gold)" }} />{copy.upcoming}</span>
       </div>
     </div>
   );

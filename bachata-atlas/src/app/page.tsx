@@ -1,9 +1,10 @@
+import { requestLanguage } from "../lib/requestLanguage";
 import { getEvents, getEventStats } from "../lib/events";
 import AtlasHome from "../components/AtlasHome";
 import "./home.css";
 
 export default async function Home() {
-  const events = await getEvents({ includeEnded: true });
+  const events = await getEvents({ includeEnded: true, lang: await requestLanguage() });
   const current = events.filter(event => event.status !== "ended");
   const stats = getEventStats(current);
   const countries = getEventStats(events).countries;

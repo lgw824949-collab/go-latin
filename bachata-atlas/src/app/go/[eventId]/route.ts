@@ -1,3 +1,4 @@
+import { diagnostics } from "../../../lib/i18n";
 import "server-only";
 
 const bot = /bot|crawler|spider|slurp|facebookexternalhit|facebookcatalog|preview|headless|lighthouse|whatsapp|curl\/|wget\/|python-requests/i;
@@ -42,9 +43,9 @@ export async function GET(request: Request, context: RouteContext<"/go/[eventId]
         method: "POST", headers: auth, redirect: "error", signal: AbortSignal.timeout(2000),
         body: JSON.stringify({ p_event_id: eventId, p_link_type: type, p_lang: query.get("lang") === "ko" ? "ko" : "en" }),
       });
-      if (!saved.ok) console.warn("Click RPC failed", saved.status);
+      if (!saved.ok) console.warn(diagnostics.rpc, saved.status);
     } catch {
-      console.warn("Click RPC unavailable");
+      console.warn(diagnostics.unavailable);
     }
   }
   return new Response(null, { status: 302, headers: {
