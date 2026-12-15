@@ -11,8 +11,8 @@ export const festivalCopy = {
     regions: "Regions",
     host: "For organizers",
     list: "List your festival",
-    hero: "Find Latin dance parties and festivals anywhere in the world",
-    intro: "We gather festival and party info scattered across Instagram and organizer websites. Find your next dance trip.",
+    hero: "Find Latin dance festivals anywhere in the world",
+    intro: "We gather festival info scattered across Instagram and organizer websites. Find your next dance trip.",
     browse: "Browse events",
     listMine: "List your festival",
     regionTitle: "Where are you headed?",
@@ -94,8 +94,8 @@ export const festivalCopy = {
     regions: "대륙별",
     host: "주최자 등록",
     list: "행사 등록하기",
-    hero: "전 세계 라틴 댄스 파티와 페스티벌을 한곳에서",
-    intro: "인스타그램과 각 주최자 홈페이지에 흩어진 행사 정보를 한곳에 모았어요. 다음 여행지에서 즐길 파티를 찾아보세요.",
+    hero: "전 세계 라틴 댄스 페스티벌을 한곳에서",
+    intro: "인스타그램과 각 주최자 홈페이지에 흩어진 페스티벌 정보를 한곳에 모았어요. 다음 여행지에서 즐길 페스티벌을 찾아보세요.",
     browse: "행사 둘러보기",
     listMine: "내 행사 등록하기",
     regionTitle: "어디로 가세요?",
@@ -174,7 +174,7 @@ export const festivalCopy = {
 
 export const metadataDescription = {
   en: brand + " — " + festivalCopy.en.hero + ".",
-  ko: "GO LATIN Festivals — 전 세계 라틴 댄스 파티와 페스티벌을 한곳에서 찾아보세요.",
+  ko: "GO LATIN Festivals — 전 세계 라틴 댄스 페스티벌을 한곳에서 찾아보세요.",
 };
 
 export function contactLink(email: string, event?: { name: string; id: string }, body?: string) {
