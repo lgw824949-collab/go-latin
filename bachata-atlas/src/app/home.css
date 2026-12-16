@@ -43,6 +43,20 @@ nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff
 .sec h2{font-size:30px;font-weight:900;letter-spacing:-.03em}
 .sec .lead{color:var(--mut);margin:6px 0 24px}
 .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.filter-tools,.extra-filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.filter-tools { margin-bottom:14px; font-size:14px }
+.filter-tools output { font-weight:700; margin-left:auto }
+.filter-tools .reset-filters { text-decoration:underline; text-underline-offset:3px }
+.filter-tools select { cursor:pointer; min-width:0; max-width:100% }
+.filter-toggle { display:none }
+@media (max-width:639px) {
+  .filter-tools { gap:8px; font-size:13px; margin-bottom:10px }
+  .filter-tools .filter-toggle { display:block; padding:7px 12px; font-size:13px }
+  .extra-filters { display:none; order:1; width:100%; gap:8px }
+  .extra-filters[data-open=true] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .extra-filters .tab { padding:8px; font-size:14px }
+  .extra-filters label { grid-column:1/-1 }
+}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .tab{padding:9px 17px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--mut)}
 .tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
