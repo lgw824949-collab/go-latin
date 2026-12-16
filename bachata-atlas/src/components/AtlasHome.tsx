@@ -6,6 +6,8 @@ import type { PublicEvent, getEventStats } from "../lib/events";
 import { brand, contactLink, festivalCopy, languages, metadataDescription } from "../lib/i18n";
 import EventExplorer from "./EventExplorer";
 import { SubscribeForm } from "./Subscription";
+import type { ListingLink } from "../lib/listings";
+import { listingCopy } from "../lib/i18n";
 
 const storageKey = "bachata-atlas-language";
 
@@ -16,6 +18,7 @@ function selectLanguage(lang: string) {
 }
 
 type Props = {
+  listings: ListingLink[];
   events: PublicEvent[];
   stats: ReturnType<typeof getEventStats>;
   countries: number;
@@ -23,10 +26,11 @@ type Props = {
   venuesUrl?: string;
 };
 
-export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl }: Props) {
+export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl, listings }: Props) {
   const router = useRouter();
   const lang = useSearchParams().get("lang");
   const en = lang !== "ko";
+  const language = en ? "en" : "ko";
   const copy = festivalCopy[en ? "en" : "ko"];
   const checked = events.filter(event => event.status !== "ended" && event.source_checked_at).length;
 
@@ -77,6 +81,17 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
           <span className="dates-verified">{copy.dates(checked)}</span>
         </div></div>
       </EventExplorer>
+      {(["cities", "months"] as const).map(kind => {
+        const links = listings.filter(item => item.path.startsWith("/" + kind + "/"));
+        return links.length > 0 && <section key={kind} className="w pt-8">
+          <h2 className="mb-3 text-xl font-bold">{listingCopy[language][kind]}</h2>
+          <div className="flex flex-wrap gap-2">
+            {links.map(item => <a className="tab" key={item.path} href={item.path + "?lang=" + language}>
+              {item[language]}
+            </a>)}
+          </div>
+        </section>;
+      })}
       <section className="w" id="host"><div className="org">
         <div><h2>{copy.hostTitle}</h2>
           <p>{copy.hostDetail}</p>

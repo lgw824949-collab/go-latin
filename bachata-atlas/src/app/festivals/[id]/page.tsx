@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivalUrl } from "../../../lib/site";
+import { getListings } from "../../../lib/listings";
 import EventSource, { eventLink } from "../../../components/EventSource";
 import { englishDate, koreanDate } from "../../../lib/eventDates";
 import { getEvents, type PublicEvent } from "../../../lib/events";
@@ -28,7 +29,8 @@ const loadFestival = cache(async (id: string) => {
   const others = events.filter(item => item.continent === event.continent && item.id !== event.id);
   const related = [...others.filter(item => item.status !== "ended"),
     ...others.filter(item => item.status === "ended").reverse()].slice(0, 3);
-  return { event, lang, en, copy, city, country, dates, canonical, related };
+  const listings = getListings(events).filter(group => group.events.includes(event));
+  return { event, lang, en, copy, city, country, dates, canonical, related, listings };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FestivalPage({ params }: Props) {
-  const { event, lang, en, copy, city, country, dates, canonical, related } = await loadFestival((await params).id);
+  const { event, lang, en, copy, city, country, dates, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
   const schema = {
     "@context": "https://schema.org", "@type": "Event", "@id": canonical + "#event",
@@ -77,6 +79,10 @@ export default async function FestivalPage({ params }: Props) {
           </div>
           <h1 className="text-3xl leading-tight sm:text-5xl">{event.name}</h1>
           <p className="text-lg">{city}, {country}</p>
+          {listings.length > 0 && <div className="flex flex-wrap gap-3">
+            {listings.map(item => <Link key={item.path} prefetch={false} className="tab"
+              href={item.path + "?lang=" + lang}>{en ? item.en : item.ko}</Link>)}
+          </div>}
           <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
           <p className="text-sm text-mut">{copy.footer}</p>
         </article>

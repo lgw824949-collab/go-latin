@@ -187,6 +187,19 @@ export function contactLink(email: string, event?: { name: string; id: string },
     + (body ? "&body=" + encodeURIComponent(body) : "");
 }
 
+export const listingCopy = {
+  en: {
+    cities: "Browse by city", months: "Browse by month",
+    title: (label: string) => "Latin dance festivals in " + label,
+    count: (n: number) => n + " festivals",
+  },
+  ko: {
+    cities: "도시별 보기", months: "월별 보기",
+    title: (label: string) => label + " 라틴 댄스 페스티벌",
+    count: (n: number) => "페스티벌 " + n + "개",
+  },
+};
+
 export const mailCopy = {
   en: {
     title: "Festival news", email: "Email address", submit: "Subscribe",
