@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { festivalCopy, units } from "../lib/i18n";
 import EventSource, { eventLink } from "./EventSource";
 import { englishDate, koreanDate, shortMonth } from "../lib/eventDates";
@@ -18,6 +19,38 @@ import africa from "../../public/continents/africa.png";
 
 const photos = { asia, europe, north_america, south_america, oceania, africa };
 const codes = Object.keys(continents) as Continent[];
+const filterKeys = ["continent", "month", "country", "confirmed", "linked", "past", "q"] as const;
+type FilterKey = typeof filterKeys[number];
+
+function changeFilters(changes: Partial<Record<FilterKey, string>>) {
+  const url = new URL(window.location.href);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  window.history.replaceState(null, "", url);
+}
+
+function filterOptions(events: PublicEvent[], en: boolean) {
+  const months = new Set<string>();
+  const countries = new Map<string, string>();
+  for (const event of events) {
+    countries.set(event.country_code.toUpperCase(), (en && event.country_en) || event.country);
+    const start = event.start_date.slice(0, 7);
+    const end = (event.end_date || event.start_date).slice(0, 7);
+    // Include intervening months even if no other festival starts in them.
+    for (let month = start; month <= end;) {
+      months.add(month);
+      const [y, m] = month.split("-").map(Number);
+      month = m === 12 ? (y + 1) + "-01" : y + "-" + String(m + 1).padStart(2, "0");
+    }
+  }
+  return {
+    months: Array.from(months).sort(),
+    countries: Array.from(countries).sort((a, b) => a[1].localeCompare(b[1], en ? "en" : "ko")),
+  };
+}
+
 function highlight(id: string) {
   requestAnimationFrame(() => {
     const target = document.getElementById(id);
@@ -57,12 +90,23 @@ type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: 
 export default function EventExplorer({ contactEmail, en, events, live, children }: Props) {
   const [mapOpen, setMapOpen] = useState(false);
   const copy = festivalCopy[en ? "en" : "ko"];
-  const [continent, setContinent] = useState<Continent | null>(null);
-  const [search, setSearch] = useState("");
-  const [past, setPast] = useState(false);
-  const [linkedOnly, setLinkedOnly] = useState(false);
-  const available = events.filter(event =>
-    (past || event.status !== "ended") && (!linkedOnly || eventLink(event, copy))
+  const params = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const continent = codes.find(code => code === params.get("continent"));
+  const [search, setSearch] = useState(params.get("q") ?? "");
+  const past = params.get("past") === "1";
+  const linkedOnly = params.get("linked") === "1";
+  const confirmed = params.get("confirmed") === "1";
+  const country = params.get("country")?.toUpperCase() ?? "";
+  const month = params.get("month") ?? "";
+  const filtered = Boolean(continent || search || past || linkedOnly || confirmed || country || month);
+  const visible = events.filter(event => past || event.status !== "ended");
+  const options = filterOptions(visible, en);
+  const available = visible.filter(event =>
+    (!linkedOnly || eventLink(event, copy)) &&
+    (!confirmed || event.needs_check === false) &&
+    (!country || event.country_code.toUpperCase() === country) &&
+    (!month || (event.start_date.slice(0, 7) <= month && (event.end_date || event.start_date).slice(0, 7) >= month))
   );
   const cards = continentCards.map(card => ({
     ...card,
@@ -75,10 +119,15 @@ export default function EventExplorer({ contactEmail, en, events, live, children
   const matchedIds = new Set(searchEvents(region, search).map(event => event.id));
   const matches = localized.filter(event => matchedIds.has(event.id));
 
+  function reset() {
+    setSearch("");
+    changeFilters(Object.fromEntries(filterKeys.map(key => [key, ""])));
+  }
+
   function showRow(event: PublicEvent) {
     if (!matches.includes(event)) {
       setSearch("");
-      setContinent(null);
+      changeFilters({ continent: "", q: "" });
     }
     highlight(event.id);
   }
@@ -109,7 +158,7 @@ export default function EventExplorer({ contactEmail, en, events, live, children
           <div className="cont">{cards.map(({ code, count }) => {
             return <button key={code} className="ct" aria-label={copy.count(copy.regionsByCode[code], count)} aria-pressed={continent === code} onClick={(event) => {
               const compact = window.matchMedia("(max-width: 639px)").matches;
-              setContinent(compact && continent === code ? null : code);
+              changeFilters({ continent: compact && continent === code ? "" : code, q: "" });
               setSearch("");
               if (compact) {
                 const card = event.currentTarget;
@@ -133,21 +182,46 @@ export default function EventExplorer({ contactEmail, en, events, live, children
           <h2>{copy.title}</h2>
           <p className="lead">{copy.lead}</p>
           {continent && <button className="mobile-clear" aria-label={copy.clear}
-            onClick={() => setContinent(null)}>
+            onClick={() => changeFilters({ continent: "" })}>
             {copy.showing}: {copy.regionsByCode[continent]} ✕
           </button>}
           <div className="bar">
             <div className="tabs" role="group" aria-label={copy.choose}>
-              <button className="tab" aria-pressed={!continent} onClick={() => setContinent(null)}>{copy.all}</button>
+              <button className="tab" aria-pressed={!continent} onClick={() => changeFilters({ continent: "" })}>{copy.all}</button>
               {codes.map(code => <button key={code} className="tab" aria-pressed={continent === code}
-                onClick={() => setContinent(code)}>{copy.regionsByCode[code]}</button>)}
+                onClick={() => changeFilters({ continent: code })}>{copy.regionsByCode[code]}</button>)}
             </div>
             <label className="past"><input type="checkbox" checked={linkedOnly}
-              onChange={e => setLinkedOnly(e.target.checked)} /> {copy.linked}</label>
+              onChange={e => changeFilters({ linked: e.target.checked ? "1" : "" })} /> {copy.linked}</label>
             <label className="past"><input type="checkbox" checked={past}
-              onChange={e => setPast(e.target.checked)} /> {copy.past}</label>
+              onChange={e => changeFilters({ past: e.target.checked ? "1" : "" })} /> {copy.past}</label>
             <input className="q" type="search" placeholder={copy.search} aria-label={copy.searchLabel}
-              value={search} onChange={e => setSearch(e.target.value)} />
+              value={search} onChange={e => {
+                setSearch(e.target.value);
+                changeFilters({ q: e.target.value });
+              }} />
+          </div>
+          <div className="filter-tools">
+            <button className="tab filter-toggle" aria-controls="extra-filters" aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(open => !open)}>{copy.filters} {filtersOpen ? "−" : "+"}</button>
+            <div className="extra-filters" id="extra-filters" data-open={filtersOpen}>
+              <select name="month" className="tab" aria-label={copy.monthFilter} value={month}
+                onChange={e => changeFilters({ month: e.target.value })}>
+                <option value="">{copy.monthFilter}</option>
+                {options.months.map(value => <option key={value}>{value}</option>)}
+              </select>
+              <select name="country" className="tab" aria-label={copy.countryFilter} value={country}
+                onChange={e => changeFilters({ country: e.target.value })}>
+                <option value="">{copy.countryFilter}</option>
+                {options.countries.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+              </select>
+              <label className="past"><input type="checkbox" name="confirmed" checked={confirmed}
+                onChange={e => changeFilters({ confirmed: e.target.checked ? "1" : "" })} /> {copy.confirmedOnly}</label>
+            </div>
+            {(filtered || !matches.length) && <>
+              <output>{copy.results(matches.length)}</output>
+              <button className="reset-filters" onClick={reset}>{copy.resetFilters}</button>
+            </>}
           </div>
           <p className="confirmation-note">{copy.confirmation}</p>
           <div className="rows">

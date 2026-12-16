@@ -8,6 +8,7 @@ import EventExplorer from "./EventExplorer";
 import { SubscribeForm } from "./Subscription";
 import type { ListingLink } from "../lib/listings";
 import { listingCopy } from "../lib/i18n";
+import { siteOrigin } from "../lib/site";
 
 const storageKey = "bachata-atlas-language";
 
@@ -28,7 +29,8 @@ type Props = {
 
 export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl, listings }: Props) {
   const router = useRouter();
-  const lang = useSearchParams().get("lang");
+  const params = useSearchParams();
+  const lang = params.get("lang");
   const en = lang !== "ko";
   const language = en ? "en" : "ko";
   const copy = festivalCopy[en ? "en" : "ko"];
@@ -55,6 +57,10 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
 
   return (
     <>
+      {params.size > 0 && <>
+        <meta name="robots" content="noindex,follow" />
+        <link rel="canonical" href={siteOrigin + "/"} />
+      </>}
       <nav><div className="w">
         <div className="logo">{brand.slice(0, brand.lastIndexOf(" "))} <i>{brand.slice(brand.lastIndexOf(" ") + 1)}</i></div>
         <div className="service-links">
