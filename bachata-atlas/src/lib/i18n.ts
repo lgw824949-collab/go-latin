@@ -187,6 +187,29 @@ export function contactLink(email: string, event?: { name: string; id: string },
     + (body ? "&body=" + encodeURIComponent(body) : "");
 }
 
+export const mailCopy = {
+  en: {
+    title: "Festival news", email: "Email address", submit: "Subscribe",
+    hint: "Festival news only. Unsubscribe anytime.",
+    accepted: "Your request has been received.", invalid: "Enter a valid email address.",
+    error: "Please try again later.", processed: "If the link was valid, your request has been processed.",
+    confirm: "Confirm subscription", unsubscribe: "Unsubscribe",
+    missing: "Open the complete link from your email.", busy: "Processing…",
+    privacy: "Privacy", contact: "Contact",
+    policy: "We collect your email address and language preference to send festival news. We entrust this information to Resend (email delivery), Supabase (database storage), and Vercel (web hosting). We do not sell it or share it for advertising. Some providers may process it on servers abroad, including in the United States. We keep these details for delivery until you unsubscribe or request deletion. Unsubscribing stops delivery but leaves your subscription record on file. To unsubscribe, use the link at the bottom of an email. For deletion or help unsubscribing, contact us by email.",
+  },
+  ko: {
+    title: "페스티벌 소식", email: "이메일 주소", submit: "구독 신청",
+    hint: "새 페스티벌 소식만 보냅니다. 언제든 해지 가능",
+    accepted: "신청이 접수되었습니다", invalid: "올바른 이메일 주소를 입력해 주세요.",
+    error: "잠시 후 다시 시도해 주세요.", processed: "유효한 링크라면 처리되었습니다",
+    confirm: "구독 확인", unsubscribe: "구독 해지",
+    missing: "이메일에 있는 링크 전체를 열어 주세요.", busy: "처리 중입니다.",
+    privacy: "개인정보 처리방침", contact: "문의",
+    policy: "페스티벌 소식을 보내기 위해 이메일 주소와 언어 설정을 수집합니다. 이 정보의 처리를 Resend(이메일 발송), Supabase(데이터베이스 저장), Vercel(웹 호스팅)에 위탁합니다. 정보를 판매하거나 광고 목적으로 제공하지 않습니다. 일부 업체는 미국 등 해외 서버에서 정보를 처리할 수 있습니다. 발송용 정보는 구독을 해지하거나 삭제를 요청할 때까지 보관합니다. 해지하면 발송은 중단되며 구독 기록은 남습니다. 메일 하단 링크에서 구독을 해지할 수 있습니다. 삭제나 해지는 문의 이메일로도 요청할 수 있습니다.",
+  },
+};
+
 export const diagnostics = {
   en: {
     config: "Supabase public settings are required.",
