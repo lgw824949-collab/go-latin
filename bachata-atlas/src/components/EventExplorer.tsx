@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { contactLink, festivalCopy, units } from "../lib/i18n";
+import { festivalCopy, units } from "../lib/i18n";
+import EventSource, { eventLink } from "./EventSource";
 import { englishDate, koreanDate, shortMonth } from "../lib/eventDates";
 import Image from "next/image";
 import { continentCards, continents, type Continent } from "../lib/continents";
@@ -26,27 +27,9 @@ function highlight(id: string) {
   });
 }
 
-function httpLink(value: string | null) {
-  if (!value || !/^https?:\/\//i.test(value) || !URL.canParse(value)) return null;
-  return new URL(value);
-}
-
-function eventLink(event: PublicEvent, copy: typeof festivalCopy.en) {
-  const official = httpLink(event.official_url);
-  if (official) return { type: "official", label: copy.official };
-  const social = httpLink(event.social_url);
-  if (!social) return null;
-  const host = social.hostname;
-  let label = copy.social;
-  if (/(^|\.)instagram\.com$/.test(host)) label = copy.instagram;
-  if (/(^|\.)facebook\.com$/.test(host)) label = copy.facebook;
-  return { type: "social", label };
-}
-
 function EventItem({ event, en, contactEmail }: { event: PublicEvent; en: boolean; contactEmail?: string }) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const code = event.country_code.trim().toUpperCase();
-  const link = eventLink(event, copy);
   return (
     <div className="r" id={event.id}>
       <div className="dt"><small>{en ? shortMonth(event.start_date) : Number(event.start_date.slice(5, 7)) + units.month}</small>
@@ -55,20 +38,9 @@ function EventItem({ event, en, contactEmail }: { event: PublicEvent; en: boolea
         <Image src={`/flags/${code}.svg`} alt={event.country} width={36} height={24} unoptimized />
       </div>
       <div className="nm">
-        <b>{event.name}</b>
+        <b><a className="hover:underline" href={`/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`}>{event.name}</a></b>
         <span>{event.city}, {event.country} · {en ? englishDate(event.start_date, event.end_date) : koreanDate(event.start_date, event.end_date)}</span>
-        <div className="event-source">
-          {link && <a href={`/go/${event.id}?t=${link.type}&lang=${en ? "en" : "ko"}`} target="_blank" rel="noopener noreferrer">{link.label}</a>}
-          <div className="source-badges">
-            {event.needs_check && <span className="check-needed">{copy.needs}</span>}
-            {!link && <span className="no-link">{copy.missing}</span>}
-            {event.is_verified && <span className="verified">{copy.verified}</span>}
-          </div>
-          {event.source_checked_at && <time dateTime={event.source_checked_at}>
-            {copy.checked} {en ? englishDate(event.source_checked_at) : event.source_checked_at.replaceAll("-", ".")}
-          </time>}
-          {contactEmail && <a className="organizer-contact" href={contactLink(contactEmail, event, copy.body)}>{copy.organizer}</a>}
-        </div>
+        <EventSource event={event} en={en} contactEmail={contactEmail} />
       </div>
       <div className="ty">{event.dance_types.map(code => copy.genres[code] ?? code).join(" · ")}</div>
       <div className={"badge b-" + event.status}>{copy[event.status]}</div>
