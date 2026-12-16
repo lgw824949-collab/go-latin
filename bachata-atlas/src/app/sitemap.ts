@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: siteOrigin + "/" },
     { url: siteOrigin + "/privacy" },
+    { url: siteOrigin + "/advertise" },
     ...events.map(event => ({
       url: festivalUrl(event.slug),
       lastModified: event.updated_at,

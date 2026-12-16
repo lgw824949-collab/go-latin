@@ -47,6 +47,7 @@ export const festivalCopy = {
     commission: "Code provided by the organizer. GO LATIN may earn a commission on sales.",
     instagram: "Instagram",
     facebook: "Facebook",
+    advertise: "For organizers",
     organizer: "Organizer? Add or correct",
     show: "Show map",
     hide: "Hide map",
@@ -145,6 +146,7 @@ export const festivalCopy = {
     commission: "주최자가 제공한 코드입니다. 판매가 발생하면 GO LATIN이 수수료를 받을 수 있습니다.",
     instagram: "인스타그램",
     facebook: "페이스북",
+    advertise: "주최자",
     organizer: "주최자이신가요? 수정·등록 요청",
     show: "지도 보기",
     hide: "지도 접기",
@@ -212,6 +214,45 @@ export function contactLink(email: string, event?: { name: string; id: string },
   return "mailto:" + email + "?subject=" + encodeURIComponent(subject)
     + (body ? "&body=" + encodeURIComponent(body) : "");
 }
+
+export const advertiseCopy = {
+  en: {
+    title: "List your festival on GO LATIN",
+    description: "A free directory of bachata and Latin festivals that shows dates honestly. We send dancers straight to your official ticket page.",
+    benefits: "What you get",
+    items: [
+      "A festival page with your dates, city and official links, and an Add to calendar button once your dates are confirmed.",
+      'A "confirmed" mark when you verify your dates with us. Until then, dates are shown as unconfirmed.',
+      "An optional promo code box. Dancers see your code and reach your ticket page through a tracked link.",
+      "No setup cost and no exclusivity.",
+    ],
+    model: "How the performance model works",
+    terms: "Listing is free. If you add a promo code, we only earn a commission on tickets sold with that code. You choose the discount. We agree the terms in writing first. You tell us how many tickets used your code, and we settle manually.",
+    rate: "Commission rate: shared when we talk.",
+    listing: "Get listed",
+    instruction: "Email us your festival name and official link.",
+    button: "Email us",
+    pending: "Contact details coming soon",
+  },
+  ko: {
+    title: "GO LATIN에 페스티벌을 등록하세요",
+    description: "날짜를 솔직하게 보여 주는 바차타·라틴 페스티벌 무료 디렉토리입니다. 댄서를 주최자의 공식 티켓 페이지로 바로 연결합니다.",
+    benefits: "등록하면 받는 것",
+    items: [
+      "날짜·도시·공식 링크가 담긴 페스티벌 페이지, 날짜가 확인되면 캘린더 추가 버튼",
+      "주최자가 날짜를 확인해 주면 '확인됨' 표시. 그 전에는 날짜를 미확인으로 표시합니다.",
+      "선택 사항인 프로모 코드 박스: 댄서에게 코드를 보여 주고 추적 링크로 티켓 페이지에 연결합니다.",
+      "설정 비용 없음, 독점 계약 없음",
+    ],
+    model: "성과 기반 방식",
+    terms: "등록은 무료입니다. 프로모 코드를 추가하면 그 코드로 팔린 티켓에 대해서만 수수료를 받습니다. 할인율은 주최자가 정합니다. 조건은 먼저 서면으로 합의합니다. 코드로 팔린 티켓 수를 알려 주시면 수기로 정산합니다.",
+    rate: "수수료율: 상담 시 안내드립니다.",
+    listing: "등록하기",
+    instruction: "페스티벌 이름과 공식 링크를 이메일로 보내 주세요.",
+    button: "이메일 보내기",
+    pending: "연락처 준비 중",
+  },
+};
 
 export const listingCopy = {
   en: {
