@@ -1,0 +1,21 @@
+.login, .workspace { margin:auto; display:grid; gap:20px; max-width:980px; }
+.login, .workspace section, .workspace form {
+  min-width:0; display:grid; gap:16px; background:white; border:1px solid var(--line);
+  border-radius:24px; padding:clamp(18px,4vw,32px);
+}
+.login { max-width:416px; margin-top:6vh; box-shadow:0 18px 54px #17081f0a }
+.brand { color:var(--mut); font-weight:700 }
+.login h1, .workspace h1 { font-size:26px }
+.workspace h2 { font-size:20px }
+.workspace fieldset { min-width:0; display:grid; gap:16px }
+.login label, .workspace label { display:block; min-width:0; font-size:14px; font-weight:600 }
+.login input, .workspace input:not([type=checkbox]), .workspace textarea, .workspace select {
+  display:block; min-width:0; width:100%; margin-top:6px; border:1px solid var(--line);
+  border-radius:12px; padding:10px 12px; line-height:1.5; font-size:16px; font-weight:400;
+}
+.login button, .workspace button {
+  background:var(--ink); color:white; padding:12px 20px; border-radius:999px; font-weight:700; cursor:pointer;
+}
+.login button:disabled, .workspace button:disabled { opacity:.6; cursor:wait }
+.login p, .workspace p { color:var(--mut); font-size:14px }
+.workspace p:empty { display:none }
