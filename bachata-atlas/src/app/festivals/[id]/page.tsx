@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivalUrl } from "../../../lib/site";
 import { canSaveCalendar } from "../../../lib/calendar";
+import { getPromos } from "../../../lib/promos";
+import CopyPromo from "../../../components/CopyPromo";
 import { getListings } from "../../../lib/listings";
 import EventSource, { eventLink } from "../../../components/EventSource";
 import { englishDate, koreanDate } from "../../../lib/eventDates";
@@ -51,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FestivalPage({ params }: Props) {
   const { event, lang, en, copy, city, country, dates, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
+  const promo = (await getPromos(event.id)).get(event.id);
   const schema = {
     "@context": "https://schema.org", "@type": "Event", "@id": canonical + "#event",
     name: event.name,
@@ -85,6 +88,16 @@ export default async function FestivalPage({ params }: Props) {
               href={item.path + "?lang=" + lang}>{en ? item.en : item.ko}</Link>)}
           </div>}
           <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+          {promo && <section aria-labelledby="promo-title" className="grid min-w-0 gap-3 rounded-2xl border border-line bg-paper p-5">
+            <h2 id="promo-title" className="text-xl">{copy.promo}</h2>
+            {promo.promo_discount_text && <p>{promo.promo_discount_text}</p>}
+            {promo.promo_code && <CopyPromo code={promo.promo_code} en={en} />}
+            <a className="w-fit rounded-full bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-ink2"
+              href={`/go/${event.id}?t=promo&lang=${lang}`} rel="sponsored nofollow noopener" target="_blank">
+              {copy.redeem}
+            </a>
+            <p className="text-sm text-mut">{copy.commission}</p>
+          </section>}
           {canSaveCalendar(event) && <div className="event-source">
             <a href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>{copy.calendar}</a>
           </div>}

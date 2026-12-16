@@ -60,8 +60,8 @@ function highlight(id: string) {
   });
 }
 
-export function EventItem({ event, en, contactEmail, listing = false }: {
-  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean;
+export function EventItem({ event, en, contactEmail, listing = false, hasPromo = false }: {
+  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; hasPromo?: boolean;
 }) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const href = `/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`;
@@ -74,7 +74,9 @@ export function EventItem({ event, en, contactEmail, listing = false }: {
         <Image src={`/flags/${code}.svg`} alt={event.country} width={36} height={24} unoptimized />
       </div>
       <div className="nm">
-        <b><a className="hover:underline" href={href}>{event.name}</a></b>
+        <b><a className="hover:underline" href={href}>{event.name}</a>
+          {hasPromo && <small className="ml-2 inline-block rounded-md bg-gold px-2 py-0.5 align-middle text-xs font-bold text-ink">CODE</small>}
+        </b>
         <span>{event.city}, {event.country} · {en ? englishDate(event.start_date, event.end_date) : koreanDate(event.start_date, event.end_date)}</span>
         <EventSource event={event} en={en} contactEmail={contactEmail} />
       </div>
@@ -85,9 +87,10 @@ export function EventItem({ event, en, contactEmail, listing = false }: {
   );
 }
 
-type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode };
+type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode; promoIds: string[] };
 
-export default function EventExplorer({ contactEmail, en, events, live, children }: Props) {
+export default function EventExplorer({ contactEmail, en, events, live, children, promoIds }: Props) {
+  const promos = new Set(promoIds);
   const [mapOpen, setMapOpen] = useState(false);
   const copy = festivalCopy[en ? "en" : "ko"];
   const params = useSearchParams();
@@ -225,7 +228,8 @@ export default function EventExplorer({ contactEmail, en, events, live, children
           </div>
           <p className="confirmation-note">{copy.confirmation}</p>
           <div className="rows">
-            {matches.map(event => <EventItem contactEmail={contactEmail} en={en} key={event.id} event={event} />)}
+            {matches.map(event => <EventItem contactEmail={contactEmail} en={en} key={event.id} event={event}
+              hasPromo={promos.has(event.id)} />)}
             {!matches.length && <div className="none">{copy.empty}</div>}
           </div>
         </section>

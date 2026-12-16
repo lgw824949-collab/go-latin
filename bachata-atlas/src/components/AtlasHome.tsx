@@ -19,6 +19,7 @@ function selectLanguage(lang: string) {
 }
 
 type Props = {
+  promoIds: string[];
   listings: ListingLink[];
   events: PublicEvent[];
   stats: ReturnType<typeof getEventStats>;
@@ -27,7 +28,7 @@ type Props = {
   venuesUrl?: string;
 };
 
-export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl, listings }: Props) {
+export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl, listings, promoIds }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
@@ -81,7 +82,7 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
         </div>
         <a className="btn p" href="#host">{copy.list}</a>
       </div></nav>
-      <EventExplorer contactEmail={contactEmail} en={en} events={events} live={stats.live}>
+      <EventExplorer contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
         <div className="stats"><div className="w">
           {copy.summary(stats.events, countries)}{" "}
           <span className="dates-verified">{copy.dates(checked)}</span>
