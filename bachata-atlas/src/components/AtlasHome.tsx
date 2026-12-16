@@ -25,10 +25,9 @@ type Props = {
   stats: ReturnType<typeof getEventStats>;
   countries: number;
   contactEmail?: string;
-  venuesUrl?: string;
 };
 
-export default function AtlasHome({ events, stats, countries, contactEmail, venuesUrl, listings, promoIds }: Props) {
+export default function AtlasHome({ events, stats, countries, contactEmail, listings, promoIds }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
@@ -65,7 +64,6 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
       <nav><div className="w">
         <div className="logo">{brand.slice(0, brand.lastIndexOf(" "))} <i>{brand.slice(brand.lastIndexOf(" ") + 1)}</i></div>
         <div className="service-links">
-          {venuesUrl && <a href={venuesUrl}>{copy.venues}</a>}
           <a href={en ? "/?lang=en" : "/?lang=ko"} aria-current="page">{copy.festivals}</a>
         </div>
         <a href="#events">{copy.find}</a>
