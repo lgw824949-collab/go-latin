@@ -110,6 +110,7 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
       )}
       <footer><div className="w">
         <div>{brand}</div>
+        <a href={"/advertise?lang=" + language}>{copy.advertise}</a>
         {contactEmail && <a href={contactLink(contactEmail)}>{copy.add}</a>}
         <div>{copy.footer}</div>
       </div></footer>
