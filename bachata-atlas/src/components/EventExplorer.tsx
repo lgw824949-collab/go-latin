@@ -27,8 +27,11 @@ function highlight(id: string) {
   });
 }
 
-function EventItem({ event, en, contactEmail }: { event: PublicEvent; en: boolean; contactEmail?: string }) {
+export function EventItem({ event, en, contactEmail, listing = false }: {
+  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean;
+}) {
   const copy = festivalCopy[en ? "en" : "ko"];
+  const href = `/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`;
   const code = event.country_code.trim().toUpperCase();
   return (
     <div className="r" id={event.id}>
@@ -38,13 +41,13 @@ function EventItem({ event, en, contactEmail }: { event: PublicEvent; en: boolea
         <Image src={`/flags/${code}.svg`} alt={event.country} width={36} height={24} unoptimized />
       </div>
       <div className="nm">
-        <b><a className="hover:underline" href={`/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`}>{event.name}</a></b>
+        <b><a className="hover:underline" href={href}>{event.name}</a></b>
         <span>{event.city}, {event.country} · {en ? englishDate(event.start_date, event.end_date) : koreanDate(event.start_date, event.end_date)}</span>
         <EventSource event={event} en={en} contactEmail={contactEmail} />
       </div>
       <div className="ty">{event.dance_types.map(code => copy.genres[code] ?? code).join(" · ")}</div>
       <div className={"badge b-" + event.status}>{copy[event.status]}</div>
-      <button className="go" onClick={() => highlight("pin-" + cityKey(event))}>{copy.go}</button>
+      {!listing && <button className="go" onClick={() => highlight("pin-" + cityKey(event))}>{copy.go}</button>}
     </div>
   );
 }
