@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivalUrl } from "../../../lib/site";
+import { canSaveCalendar } from "../../../lib/calendar";
 import { getListings } from "../../../lib/listings";
 import EventSource, { eventLink } from "../../../components/EventSource";
 import { englishDate, koreanDate } from "../../../lib/eventDates";
@@ -84,6 +85,9 @@ export default async function FestivalPage({ params }: Props) {
               href={item.path + "?lang=" + lang}>{en ? item.en : item.ko}</Link>)}
           </div>}
           <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+          {canSaveCalendar(event) && <div className="event-source">
+            <a href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>{copy.calendar}</a>
+          </div>}
           <p className="text-sm text-mut">{copy.footer}</p>
         </article>
         <section className="pt-10">
