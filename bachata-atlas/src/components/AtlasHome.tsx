@@ -83,7 +83,9 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
         </div>
         <button className="btn" disabled>{copy.submit}</button>
       </div></section>
-      <SubscribeForm lang={en ? "en" : "ko"} />
+      {process.env.NEXT_PUBLIC_SUBSCRIBE_ENABLED === "true" && (
+        <SubscribeForm lang={en ? "en" : "ko"} />
+      )}
       <footer><div className="w">
         <div>{brand}</div>
         {contactEmail && <a href={contactLink(contactEmail)}>{copy.add}</a>}
