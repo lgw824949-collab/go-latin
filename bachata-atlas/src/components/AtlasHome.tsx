@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import type { PublicEvent, getEventStats } from "../lib/events";
 import { brand, contactLink, festivalCopy, languages, metadataDescription } from "../lib/i18n";
 import EventExplorer from "./EventExplorer";
+import { SubscribeForm } from "./Subscription";
 
 const storageKey = "bachata-atlas-language";
 
@@ -82,6 +83,7 @@ export default function AtlasHome({ events, stats, countries, contactEmail, venu
         </div>
         <button className="btn" disabled>{copy.submit}</button>
       </div></section>
+      <SubscribeForm lang={en ? "en" : "ko"} />
       <footer><div className="w">
         <div>{brand}</div>
         {contactEmail && <a href={contactLink(contactEmail)}>{copy.add}</a>}
