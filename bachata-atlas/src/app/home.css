@@ -3,6 +3,17 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{font-family:"Noto Sans KR Variable",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--paper);color:var(--text);line-height:1.6}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .w{max-width:1160px;margin:0 auto;padding:0 28px}
+body:has(> footer) {
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100dvh;
+}
+body > footer { margin-top:auto }
+body > .w { width:100% }
+main.mx-auto { width:100%; margin-inline:auto }
+main.w.py-10 { padding-block:40px }
+main.w > h1 + p { margin-block:12px 24px }
 nav{position:sticky;top:0;z-index:20;background:rgba(23,8,31,.96);backdrop-filter:blur(8px)}
 nav .w{display:flex;align-items:center;height:64px;gap:16px}
 .service-links { display:flex; gap:16px; align-items:center }

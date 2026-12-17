@@ -8,7 +8,7 @@ export default function AdminPage() {
   return (
     <>
     <SiteHeader lang="ko" />
-    <main lang="ko" className="min-h-screen bg-paper px-4 py-12 text-ink [overflow-wrap:anywhere]">
+    <main lang="ko" className="bg-paper px-4 py-12 text-ink [overflow-wrap:anywhere]">
       <Admin />
     </main>
     <SiteFooter lang="ko" contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
