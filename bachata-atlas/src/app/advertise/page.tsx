@@ -20,8 +20,8 @@ export default async function AdvertisePage() {
 
   return <main className="mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap justify-between gap-3">
-      <a className="font-black" href={"/?lang=" + lang}>{brand}</a>
-      <a href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>
+      <a className="inline-flex min-h-11 items-center font-black" href={"/?lang=" + lang}>{brand}</a>
+      <a className="inline-flex min-h-11 items-center" href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>
     </header>
     <article className="mt-10 grid gap-5 rounded-3xl border border-line bg-white p-6 leading-relaxed sm:p-10">
       <h1 className="text-3xl">{copy.title}</h1>

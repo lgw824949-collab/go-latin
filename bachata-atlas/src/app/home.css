@@ -252,3 +252,22 @@ footer a { color:inherit; text-decoration:underline }
   #events .past { font-size:clamp(12px,3.35vw,14px) }
   #events .q { min-width:0; font-size:16px; padding:8px 14px }
 }
+
+/* C-15d: 터치 영역 44px (지도핀 제외) */
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px }
+.service-links a, .languages button, footer a { display:inline-flex; align-items:center; min-height:44px }
+.tab, .q, .go { min-height:44px }
+a.tab { display:inline-flex; align-items:center }
+.past { display:inline-flex; align-items:center; min-height:44px }
+.nm b a { display:inline-block; position:relative }
+.event-source a { position:relative }
+.nm b a::after, .event-source a::after {
+  content:""; position:absolute; inset-inline:0; top:50%;
+  height:max(100%,44px); transform:translateY(-50%);
+}
+@media (max-width:639px) {
+  .mobile-map { display:inline-flex; align-items:center; min-height:44px }
+}
+@media (min-width:901px) {
+  nav .w > a:not(.btn) { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px }
+}
