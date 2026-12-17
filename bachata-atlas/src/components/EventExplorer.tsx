@@ -74,7 +74,7 @@ export function EventItem({ event, en, contactEmail, listing = false, hasPromo =
         <Image src={`/flags/${code}.svg`} alt={event.country} width={36} height={24} unoptimized />
       </div>
       <div className="nm">
-        <b><a className="hover:underline" href={href}>{event.name}</a>
+        <b><a className="hover:underline" href={href} title={event.name}><span className="title-clamp">{event.name}</span></a>
           {hasPromo && <small className="ml-2 inline-block rounded-md bg-gold px-2 py-0.5 align-middle text-xs font-bold text-ink">CODE</small>}
         </b>
         <span>{event.city}, {event.country} · {en ? englishDate(event.start_date, event.end_date) : koreanDate(event.start_date, event.end_date)}</span>
