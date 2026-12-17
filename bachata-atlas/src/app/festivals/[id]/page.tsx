@@ -12,6 +12,8 @@ import { englishDate, koreanDate } from "../../../lib/eventDates";
 import { getEvents, type PublicEvent } from "../../../lib/events";
 import { brand, festivalCopy } from "../../../lib/i18n";
 import { requestLanguage } from "../../../lib/requestLanguage";
+import SiteHeader from "../../../components/SiteHeader";
+import SiteFooter from "../../../components/SiteFooter";
 import "../../home.css";
 
 type Props = PageProps<"/festivals/[id]">;
@@ -67,14 +69,7 @@ export default async function FestivalPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <header className="bg-ink text-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
-          <Link className="inline-flex min-h-11 items-center font-black" href={`/?lang=${lang}`}>{brand}</Link>
-          <Link className="inline-flex min-h-11 items-center" href={`?lang=${en ? "ko" : "en"}`} hrefLang={en ? "ko" : "en"}>
-            <span lang="ko" className={!en ? "font-bold" : ""}>KO</span> / <span lang="en" className={en ? "font-bold" : ""}>EN</span>
-          </Link>
-        </div>
-      </header>
+      <SiteHeader lang={en ? "en" : "ko"} />
       <main className="mx-auto max-w-4xl px-5 py-10 [overflow-wrap:anywhere]">
         <article className="grid gap-5 rounded-3xl border border-line bg-white p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3">
@@ -115,6 +110,7 @@ export default async function FestivalPage({ params }: Props) {
           </div>
         </section>
       </main>
+      <SiteFooter lang={en ? "en" : "ko"} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
     </>
   );
 }
