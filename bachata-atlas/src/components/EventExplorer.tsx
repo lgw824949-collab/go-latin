@@ -67,11 +67,13 @@ export function EventItem({ event, en, contactEmail, listing = false, hasPromo =
   const href = `/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`;
   const code = event.country_code.trim().toUpperCase();
   return (
-    <div className="r" id={event.id}>
+    <div className="r" id={event.id} data-genre={event.dance_types[0] ?? "other"}>
       <div className="dt"><small>{en ? shortMonth(event.start_date) : Number(event.start_date.slice(5, 7)) + units.month}</small>
         <b>{Number(event.start_date.slice(8))}</b></div>
       <div className="fl">
+        <span className="card-date">{en ? englishDate(event.start_date, event.end_date).replace(/, \d{4}$/, "").toUpperCase() : koreanDate(event.start_date, event.end_date)} ·</span>
         <Image src={`/flags/${code}.svg`} alt={event.country} width={36} height={24} unoptimized />
+        <span className="card-city">{event.city}</span>
       </div>
       <div className="nm">
         <b><a className="hover:underline" href={href} title={event.name}><span className="title-clamp">{event.name}</span></a>
