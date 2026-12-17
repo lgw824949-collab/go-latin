@@ -16,9 +16,6 @@ export async function generateMetadata() {
 export default async function AdvertisePage() {
   const lang = await requestLanguage();
   const copy = advertiseCopy[lang];
-  const { NEXT_PUBLIC_CONTACT_EMAIL } = process.env;
-  const contact = NEXT_PUBLIC_CONTACT_EMAIL?.trim();
-  const subject = encodeURIComponent("GO LATIN listing: {your festival}");
 
   return <>
     <SiteHeader lang={lang} />
@@ -34,12 +31,14 @@ export default async function AdvertisePage() {
       <p>{copy.terms}</p>
       <p>{copy.rate}</p>
       <h2 className="text-xl font-bold">{copy.listing}</h2>
-      {contact ? <>
-        <p>{copy.instruction}</p>
-        <a className="btn p justify-self-start" href={"mailto:" + contact + "?subject=" + subject}>{copy.button}</a>
-      </> : <p>{copy.pending}</p>}
+      <a
+        className="btn p min-h-[44px] justify-self-start"
+        href="https://www.instagram.com/golatin.festivals/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >{copy.button}</a>
     </article>
   </main>
-    <SiteFooter lang={lang} contactEmail={contact} />
+    <SiteFooter lang={lang} />
   </>;
 }

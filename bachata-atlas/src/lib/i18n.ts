@@ -232,9 +232,7 @@ export const advertiseCopy = {
     terms: "Listing is free. If you add a promo code, we only earn a commission on tickets sold with that code. You choose the discount. We agree the terms in writing first. You tell us how many tickets used your code, and we settle manually.",
     rate: "Commission rate: shared when we talk.",
     listing: "Get listed",
-    instruction: "Email us your festival name and official link.",
-    button: "Email us",
-    pending: "Contact details coming soon",
+    button: "Contact us on Instagram",
   },
   ko: {
     title: "GO LATIN에 페스티벌을 등록하세요",
@@ -250,9 +248,7 @@ export const advertiseCopy = {
     terms: "등록은 무료입니다. 프로모 코드를 추가하면 그 코드로 팔린 티켓에 대해서만 수수료를 받습니다. 할인율은 주최자가 정합니다. 조건은 먼저 서면으로 합의합니다. 코드로 팔린 티켓 수를 알려 주시면 수기로 정산합니다.",
     rate: "수수료율: 상담 시 안내드립니다.",
     listing: "등록하기",
-    instruction: "페스티벌 이름과 공식 링크를 이메일로 보내 주세요.",
-    button: "이메일 보내기",
-    pending: "연락처 준비 중",
+    button: "인스타그램으로 문의하기",
   },
 };
 
