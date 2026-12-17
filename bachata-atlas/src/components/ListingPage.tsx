@@ -43,8 +43,8 @@ export async function ListingPage({ path }: { path: string }) {
     }} />
     <header className="bg-ink text-white">
       <div className="w flex items-center justify-between gap-3 py-5">
-        <a className="font-black" href={"/?lang=" + lang}>{brand}</a>
-        <a className="whitespace-nowrap" href={"?lang=" + (en ? "ko" : "en")}>
+        <a className="inline-flex min-h-11 items-center font-black" href={"/?lang=" + lang}>{brand}</a>
+        <a className="inline-flex min-h-11 items-center whitespace-nowrap" href={"?lang=" + (en ? "ko" : "en")}>
           <span lang="ko" className={en ? "" : "font-bold"}>KO</span> / <span lang="en" className={en ? "font-bold" : ""}>EN</span>
         </a>
       </div>

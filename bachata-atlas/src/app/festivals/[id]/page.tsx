@@ -69,8 +69,8 @@ export default async function FestivalPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <header className="bg-ink text-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
-          <Link className="font-black" href={`/?lang=${lang}`}>{brand}</Link>
-          <Link href={`?lang=${en ? "ko" : "en"}`} hrefLang={en ? "ko" : "en"}>
+          <Link className="inline-flex min-h-11 items-center font-black" href={`/?lang=${lang}`}>{brand}</Link>
+          <Link className="inline-flex min-h-11 items-center" href={`?lang=${en ? "ko" : "en"}`} hrefLang={en ? "ko" : "en"}>
             <span lang="ko" className={!en ? "font-bold" : ""}>KO</span> / <span lang="en" className={en ? "font-bold" : ""}>EN</span>
           </Link>
         </div>
