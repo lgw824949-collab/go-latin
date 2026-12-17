@@ -306,11 +306,36 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 /* C-15f: 긴 제목 2줄, 모바일 장르, 필터 버튼 44px */
 .title-clamp { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden }
 .mobile-clear, .reset-filters { min-height:44px; display:inline-flex; align-items:center }
+.rows .nm .title-clamp { color:var(--ink) }
 @media (max-width:900px) {
-  .r .dt { grid-column:1; grid-row:1 / span 2 }
-  .r .nm { grid-column:2; grid-row:1 }
-  .r .ty { display:block; grid-column:2; grid-row:2 }
-  .r .badge { grid-column:3; grid-row:1 / span 2 }
+  .rows .r:not(.skeleton-row) {
+    grid-template-columns:48px minmax(0,1fr);
+    grid-template-rows:48px auto auto;
+    column-gap:8px;
+    row-gap:0;
+    padding-block:8px;
+    align-items:start;
+  }
+  .rows .r .dt { grid-row:1; padding-top:4px }
+  html .rows .r > .badge {
+    grid-column:1;
+    grid-row:2;
+    margin:4px -2px 0;
+    padding:4px 0;
+    font-size:10.5px;
+    line-height:16px;
+    white-space:nowrap;
+  }
+  .rows .r .nm { grid-column:2; grid-row:1 / 3 }
+  .rows .nm b { line-height:20px }
+  .rows .nm b a { display:block; width:fit-content; min-width:44px }
+  .rows .nm > span { display:block; font-size:14px; line-height:18px; margin-top:4px }
+  .rows .r .ty { display:block; grid-column:2; grid-row:3; font-size:14px; line-height:18px; margin-top:4px }
+  .rows .event-source { gap:4px; margin-top:4px; line-height:16px }
+  .rows .event-source a { padding:4px 8px }
+  .rows .source-badges { display:contents }
+  .rows .source-badges span { padding:2px 4px }
+  .rows .event-source time { white-space:nowrap }
 }
 @media (max-width:639px) {
   .mobile-clear { display:inline-flex }
