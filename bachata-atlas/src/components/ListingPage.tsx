@@ -6,6 +6,8 @@ import { getListings } from "../lib/listings";
 import { requestLanguage } from "../lib/requestLanguage";
 import { festivalUrl, siteOrigin } from "../lib/site";
 import { EventItem } from "./EventExplorer";
+import SiteHeader from "./SiteHeader";
+import SiteFooter from "./SiteFooter";
 import "../app/home.css";
 
 const load = cache(async (path: string) => {
@@ -41,14 +43,7 @@ export async function ListingPage({ path }: { path: string }) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
     }} />
-    <header className="bg-ink text-white">
-      <div className="w flex items-center justify-between gap-3 py-5">
-        <a className="inline-flex min-h-11 items-center font-black" href={"/?lang=" + lang}>{brand}</a>
-        <a className="inline-flex min-h-11 items-center whitespace-nowrap" href={"?lang=" + (en ? "ko" : "en")}>
-          <span lang="ko" className={en ? "" : "font-bold"}>KO</span> / <span lang="en" className={en ? "font-bold" : ""}>EN</span>
-        </a>
-      </div>
-    </header>
+    <SiteHeader lang={en ? "en" : "ko"} />
     <main className="w py-10 [overflow-wrap:anywhere]">
       <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{title}</h1>
       <p className="mt-3 mb-6 text-mut">{description}</p>
@@ -58,5 +53,6 @@ export async function ListingPage({ path }: { path: string }) {
           event={en ? { ...event, city: event.city_en || event.city, country: event.country_en || event.country } : event} />)}
       </div>
     </main>
+    <SiteFooter lang={en ? "en" : "ko"} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
   </>;
 }

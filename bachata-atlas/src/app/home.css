@@ -269,5 +269,25 @@ a.tab { display:inline-flex; align-items:center }
   .mobile-map { display:inline-flex; align-items:center; min-height:44px }
 }
 @media (min-width:901px) {
-  nav .w > a:not(.btn) { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px }
+  nav .w > a:not(.btn):not(.logo) { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px }
+}
+
+/* C-15e: 공통 헤더 · 모바일 메뉴 */
+nav a.logo { display:inline-block; min-height:44px; line-height:44px }
+.languages a { display:inline-flex; align-items:center; min-height:44px }
+.languages a { padding:10px 4px; color:inherit }
+.menu-toggle, .site-menu { display:none }
+@media (max-width:900px) {
+  .menu-toggle {
+    display:inline-flex; align-items:center; min-height:44px; padding:0 14px;
+    border:1px solid #6b4a80; border-radius:99px; color:#fff; font-size:14px; font-weight:700;
+  }
+  .site-menu:not([hidden]) { display:block; border-top:1px solid rgba(255,255,255,.12) }
+  .site-menu .w { display:flex; flex-direction:column; align-items:stretch; height:auto; gap:0; padding-block:8px 14px }
+  .site-menu a { display:flex; align-items:center; min-height:44px; color:#fff; font-size:16px }
+  .site-menu a.btn { display:flex; justify-content:center; margin-top:8px }
+}
+@media (max-width:600px) {
+  nav .service-links { flex-basis:calc(100% - 84px) }
+  nav .menu-toggle { order:2 }
 }

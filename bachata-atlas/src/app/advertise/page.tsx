@@ -1,4 +1,6 @@
-import { advertiseCopy, brand, languages } from "../../lib/i18n";
+import { advertiseCopy, brand } from "../../lib/i18n";
+import SiteHeader from "../../components/SiteHeader";
+import SiteFooter from "../../components/SiteFooter";
 import { requestLanguage } from "../../lib/requestLanguage";
 import { siteOrigin } from "../../lib/site";
 
@@ -18,12 +20,10 @@ export default async function AdvertisePage() {
   const contact = NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   const subject = encodeURIComponent("GO LATIN listing: {your festival}");
 
-  return <main className="mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
-    <header className="flex flex-wrap justify-between gap-3">
-      <a className="inline-flex min-h-11 items-center font-black" href={"/?lang=" + lang}>{brand}</a>
-      <a className="inline-flex min-h-11 items-center" href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>
-    </header>
-    <article className="mt-10 grid gap-5 rounded-3xl border border-line bg-white p-6 leading-relaxed sm:p-10">
+  return <>
+    <SiteHeader lang={lang} />
+    <main className="mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
+    <article className="grid gap-5 rounded-3xl border border-line bg-white p-6 leading-relaxed sm:p-10">
       <h1 className="text-3xl">{copy.title}</h1>
       <p>{copy.description}</p>
       <h2 className="text-xl font-bold">{copy.benefits}</h2>
@@ -39,5 +39,7 @@ export default async function AdvertisePage() {
         <a className="btn p justify-self-start" href={"mailto:" + contact + "?subject=" + subject}>{copy.button}</a>
       </> : <p>{copy.pending}</p>}
     </article>
-  </main>;
+  </main>
+    <SiteFooter lang={lang} contactEmail={contact} />
+  </>;
 }
