@@ -101,7 +101,7 @@ export default function AtlasHome({ events, stats, countries, contactEmail, list
         <div><h2>{copy.hostTitle}</h2>
           <p>{copy.hostDetail}</p>
         </div>
-        <button className="btn" disabled>{copy.submit}</button>
+        <a className="btn" href={"/advertise?lang=" + language}>{copy.submit}</a>
       </div></section>
       {process.env.NEXT_PUBLIC_SUBSCRIBE_ENABLED === "true" && (
         <SubscribeForm lang={en ? "en" : "ko"} />
