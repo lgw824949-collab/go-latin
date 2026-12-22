@@ -1,3 +1,4 @@
+import { eventDate } from "./eventDates";
 import type { PublicEvent } from "./events";
 
 export type ListingLink = { path: string; en: string; ko: string };
@@ -49,11 +50,9 @@ export function getListings(events: PublicEvent[], now = new Date()): Listing[] 
   result.sort((a, b) => a.path.localeCompare(b.path));
   for (const [ym, rows] of months) {
     if (rows.length < 3) continue;
-    const date = new Date(ym + "-01T00:00:00Z");
-    const label = (lang: string) => date.toLocaleDateString(lang, {
-      year: "numeric", month: "long", timeZone: "UTC",
+    result.push({ path: "/months/" + ym, events: rows,
+      en: eventDate(true, ym, null, "heading"), ko: eventDate(false, ym, null, "heading"),
     });
-    result.push({ path: "/months/" + ym, en: label("en-US"), ko: label("ko-KR"), events: rows });
   }
   return result;
 }

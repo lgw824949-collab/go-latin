@@ -1,3 +1,4 @@
+import { eventDate } from "../../lib/eventDates";
 import { useEffect, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { promoError, validCount } from "./validation";
@@ -13,12 +14,6 @@ type Promo = {
 };
 type Selected = { db: SupabaseClient; id: string };
 const failure = "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
-
-function localDate(value?: string | null) {
-  if (!value) return "";
-  const d = new Date(value);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-}
 
 function PromoForm({ db, id }: Selected) {
   const [promo, setPromo] = useState<Promo | null>();
@@ -69,7 +64,7 @@ function PromoForm({ db, id }: Selected) {
       <label>할인 문구 (1~80자)<input name="discount" required defaultValue={promo?.promo_discount_text ?? ""} /></label>
       <label>프로모 주소<input name="url" type="url" placeholder="https://" required defaultValue={promo?.promo_url ?? ""} /></label>
       <label>만료일 (선택 · 기기 현지 시간)<input name="expires" type="datetime-local" step="1"
-        defaultValue={localDate(promo?.promo_expires_at)} /></label>
+        defaultValue={promo?.promo_expires_at ? eventDate(false, promo.promo_expires_at, null, "localInput") : ""} /></label>
       <label><input type="checkbox" name="active" defaultChecked={promo?.promo_active} /> 활성화</label>
       <button>{busy ? "저장 중…" : "프로모 저장"}</button>
     </fieldset>
@@ -154,7 +149,7 @@ function Reports({ db, events }: { db: SupabaseClient; events: Festival[] }) {
     {!summary.recent.length && <p>등록된 판매 보고가 없습니다.</p>}
     <ol>{summary.recent.map(row => <li key={row.id} className="border-t border-line py-3">
       <strong>{names.get(row.event_id) ?? row.event_id} · {row.reported_count}건</strong>
-      <p>{new Date(row.reported_at).toLocaleString("ko-KR")}</p>
+      <p>{eventDate(false, row.reported_at, null, "timestamp")}</p>
       {row.note && <p>{row.note}</p>}
     </li>)}</ol>
   </section>;

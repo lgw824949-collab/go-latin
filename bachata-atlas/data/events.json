@@ -1670,7 +1670,7 @@
       "city_en": "Da Nang",
       "country_en": "Vietnam",
       "social_url": "https://www.facebook.com/latin.escape.danang/",
-      "source_checked_at": "2026-12-14"
+      "source_checked_at": null
     },
     {
       "id": "ab-international-congress-2027",
@@ -2249,11 +2249,11 @@
       "lng": 77.2,
       "official_url": null,
       "is_verified": false,
-      "needs_check": true,
+      "needs_check": false,
       "city_en": "New Delhi",
       "country_en": "India",
-      "social_url": null,
-      "source_checked_at": null
+      "social_url": "https://www.instagram.com/bailarconmigo_2027/",
+      "source_checked_at": "2026-12-20"
     },
     {
       "id": "marrakech-bailaimos-festival-2027",
@@ -2988,7 +2988,7 @@
       "needs_check": true,
       "city_en": "Jeju",
       "country_en": "South Korea",
-      "social_url": "https://www.instagram.com/p/DRzW9VSEibi/",
+      "social_url": null,
       "source_checked_at": null
     },
     {

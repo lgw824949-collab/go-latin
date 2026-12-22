@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { datesVerified } from "./EventSource";
 import type { PublicEvent, getEventStats } from "../lib/events";
 import { festivalCopy, metadataDescription } from "../lib/i18n";
 import EventExplorer from "./EventExplorer";
@@ -25,18 +26,17 @@ type Props = {
   listings: ListingLink[];
   events: PublicEvent[];
   stats: ReturnType<typeof getEventStats>;
-  countries: number;
   contactEmail?: string;
 };
 
-export default function AtlasHome({ events, stats, countries, contactEmail, listings, promoIds }: Props) {
+export default function AtlasHome({ events, stats, contactEmail, listings, promoIds }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
   const en = lang !== "ko";
   const language = en ? "en" : "ko";
   const copy = festivalCopy[en ? "en" : "ko"];
-  const checked = events.filter(event => event.status !== "ended" && event.source_checked_at).length;
+  const checked = events.filter(event => event.status !== "ended" && datesVerified(event)).length;
 
   useEffect(() => {
     const language = en ? "en" : "ko";
@@ -65,10 +65,7 @@ export default function AtlasHome({ events, stats, countries, contactEmail, list
       </>}
       <SiteHeader lang={language} home onLanguage={selectLanguage} />
       <EventExplorer contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
-        <div className="stats"><div className="w">
-          {copy.summary(stats.events, countries)}{" "}
-          <span className="dates-verified">{copy.dates(checked)}</span>
-        </div></div>
+        <p className="hero-summary">{copy.summary(stats.events, stats.countries)} · <span>{copy.dates(checked)}</span></p>
       </EventExplorer>
       {(["cities", "months"] as const).map(kind => {
         const links = listings.filter(item => item.path.startsWith("/" + kind + "/"));

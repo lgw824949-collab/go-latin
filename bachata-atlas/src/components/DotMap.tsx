@@ -1,4 +1,4 @@
-import { festivalCopy } from "../lib/i18n";
+import { festivalCopy, koreanPlace } from "../lib/i18n";
 import { getCityPins, type PublicEvent } from "../lib/events";
 import { LAND } from "./land";
 
@@ -24,11 +24,12 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const pins = getCityPins(events);
   return (
-    <div className="map" id="world">
+    <div className="map" id="world-pins">
       <svg viewBox="0 0 500 200" role="img" aria-label={copy.mapLabel}>
         {land}
         {pins.map(pin => {
           const key = cityKey(pin);
+          const label = en ? pin.city : koreanPlace(pin.city);
           const match = matches.find(event => cityKey(event) === key);
           const target = match ?? events.find(event => cityKey(event) === key);
           if (!target) return null;
@@ -37,7 +38,7 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
           const fill = pin.live ? "var(--pink)" : "var(--gold)";
           return (
             <g key={key} id={"pin-" + key} className={match ? "pin" : "pin dim"}
-              tabIndex={0} role="button" aria-label={copy.count(pin.city, pin.count)}
+              tabIndex={0} role="button" aria-label={copy.count(label, pin.count)}
               onClick={() => onSelect(target)}
               onKeyDown={e => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -45,7 +46,7 @@ export default function DotMap({ en, events, matches, onSelect }: Props) {
                   onSelect(target);
                 }
               }}>
-              <title>{copy.pin(pin.city, pin.count, target.name)}</title>
+              <title>{copy.pin(label, pin.count, target.name)}</title>
               {pin.live && <circle className="ring" cx={x} cy={y} r="5" fill={fill} />}
               <circle cx={x} cy={y} r="4.6" fill={fill} stroke="#17081f" strokeWidth="1.5" />
             </g>

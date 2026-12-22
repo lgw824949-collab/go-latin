@@ -1,0 +1,69 @@
+.festival-detail {
+  width:100%; background:#120d18; color:#fff; overflow-wrap:anywhere;
+  padding:clamp(24px,5vw,76px) max(28px,calc((100% - 1100px)/2)) 72px;
+}
+.festival-split { display:grid; grid-template-columns:min(39vw,420px) minmax(0,1fr); gap:clamp(36px,5vw,76px); align-items:center }
+.festival-split figure { align-self:start; min-width:0 }
+.festival-art {
+  position:relative; isolation:isolate; overflow:hidden; width:100%; aspect-ratio:3/4;
+  border-radius:16px; background:#1f1729; --tone:#cbbfff;
+}
+.festival-art[data-genre^="bachata"] { --tone:#ff79aa }
+.festival-art[data-genre^="salsa"] { --tone:#ffa962 }
+.festival-art[data-genre^="zouk"] { --tone:#55e0bf }
+.festival-art[data-genre^="kizomba"] { --tone:#b99bff }
+.festival-type {
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; padding:20px; text-align:center; color:var(--tone); font-weight:800;
+  background:radial-gradient(circle at 95% 0%,color-mix(in srgb,var(--tone) 28%,transparent),transparent 72%);
+}
+.festival-type::before {
+  content:""; position:absolute; inset:0; opacity:.22;
+  background:repeating-radial-gradient(circle at 8% 91%,transparent 0 14px,var(--tone) 15px,transparent 16px);
+  mask-image:linear-gradient(45deg,black,transparent 65%);
+}
+.festival-type strong { font:clamp(60px,14vw,124px)/1.16 Anton,sans-serif; letter-spacing:-.04em }
+.festival-type span:first-child { font-size:clamp(24px,4vw,46px); text-transform:uppercase }
+.festival-split figcaption,.festival-notice { color:#c4b8ce; font-size:14px; margin-top:12px }
+.festival-info h1 { font-size:48px; letter-spacing:-.035em; line-height:1.12; font-weight:900; margin:16px 0 22px }
+.festival-state,.festival-genres span { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; border-radius:24px; padding:5px 13px }
+.festival-state { color:#ff9dc2; background:#361c30 }
+.festival-state::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
+.festival-state[data-status=live] { color:#71f0c6; background:#17352f }
+.festival-state[data-status=ended] { color:#ddd2e6; background:#30263b }
+.festival-date { font-weight:800; color:var(--gold); font-size:clamp(21px,2vw,27px); line-height:1.35 }
+.festival-place { margin-top:6px; font-size:19px; color:#ede4f3 }
+.festival-genres,.festival-more { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px }
+.festival-genres span { color:#ebdff5; background:#2b2136 }
+.festival-actions { margin-top:24px; border-top:1px solid #403448; padding-top:18px }
+.festival-actions .event-source { margin:0; display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+.festival-actions .source-badges { display:flex; flex-wrap:wrap }
+.festival-actions .source-badges:empty { display:none }
+.festival-actions .source-badges span { font-size:14px }
+.festival-actions .source-badges .no-link,.festival-actions .event-source time { color:#d6cadf; font-size:14px }
+.festival-actions .event-source a[href^="/go/"],.festival-calendar,.festival-promo a {
+  display:flex; justify-content:center; align-items:center; gap:10px; text-align:center;
+  min-height:54px; padding:12px 16px; border-radius:30px; font-size:17px; font-weight:800;
+  background:var(--pink); color:#160e1b; width:100%; order:1;
+}
+.festival-actions .event-source a[href^="/go/"]::before { content:"↗"; font-size:21px }
+.festival-actions .event-source a[href^="/go/"]:hover,.festival-promo a:hover { background:#ff8db7 }
+.festival-actions .organizer-contact { color:#e2d5ed; order:2; min-height:44px }
+.festival-actions .organizer-contact:hover { color:white }
+.festival-calendar { margin-top:12px; background:transparent; border:1px solid #806990; color:white; font-size:16px }
+.festival-calendar:hover { background:#30233b }
+.festival-promo { margin-top:20px; padding:20px; border:1px solid #544365; border-radius:16px; background:#241b2f; display:grid; gap:12px }
+.festival-promo button { color:#120d18; min-height:44px }
+.festival-promo a { order:0 }
+.festival-more a { min-height:44px; padding:9px 14px; border-radius:24px; background:#2b2136; color:#f5eafb }
+.festival-more a:hover { background:#463452 }
+.festival-related { margin-top:48px; border-top:1px solid #403448; padding-top:32px }
+.festival-related h2 { font-size:clamp(23px,3vw,32px); font-weight:800; margin-bottom:18px }
+.festival-related .rows:has(.poster) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media(max-width:767px) {
+  .festival-detail { padding:20px 16px 44px }
+  .festival-split { grid-template-columns:minmax(0,1fr); gap:22px }
+  .festival-split figure { width:min(100%,45vh); margin-inline:auto }
+  .festival-info h1 { font-size:30px; margin:12px 0 16px }
+  .festival-related .rows:has(.poster) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+}

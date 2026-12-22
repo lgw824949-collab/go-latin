@@ -20,6 +20,8 @@ export const festivalCopy = {
     cards: "The number is how many events are in that region. Tap a photo to see them.",
     showing: "Showing",
     title: "Upcoming & live events",
+    dateVerified: "Dates verified",
+    datePending: "Dates to be confirmed",
     confirmation: "✓ Confirmed = checked against the organizer's own site or social account. For other events, please check with the organizer.",
     search: "Search events, cities, countries",
     linked: "Show only events with links",
@@ -67,6 +69,7 @@ export const festivalCopy = {
     lead: "Events are listed by date. Check official websites or social pages for details.",
     ended: "Ended",
     go: "View on map",
+    mapTitle: "On the map",
     mapLabel: "World map of events",
     social: "Social",
     body: "Please share the correct event dates (including the year) and the official website or social links to add or update.",
@@ -81,10 +84,10 @@ export const festivalCopy = {
     alt: {
       asia: "Asia: Han River and Namsan Tower in Seoul",
       europe: "Europe: Eiffel Tower and the Seine",
-      africa: "Africa: Giza pyramids and the Sphinx",
+      africa: "Africa: sand dunes",
       north_america: "North & Central America: Statue of Liberty and Manhattan",
-      south_america: "South America: Christ the Redeemer in Rio de Janeiro",
-      oceania: "Oceania: Sydney Opera House",
+      south_america: "South America: waterfalls",
+      oceania: "Oceania: beach and high-rise skyline",
     },
     genres: {
       bachata: "Bachata",
@@ -97,8 +100,8 @@ export const festivalCopy = {
       latin_mix: "Latin Mix",
       afro_latin: "Afro-Latin",
     } as Record<string, string>,
-    summary: (n: number, c: number) => `${n} upcoming & live events · ${c} countries`,
-    dates: (v: number) => `${v} dates verified`,
+    summary: (n: number, c: number) => `${n} upcoming & live ${n === 1 ? "event" : "events"} · ${c} ${c === 1 ? "country" : "countries"}`,
+    dates: (v: number) => `${v} ${v === 1 ? "date" : "dates"} verified`,
     happening: (live: number) => `${live} ${live === 1 ? "event" : "events"} happening now`,
     count: (place: string, count: number) => `${place}: ${count} ${count === 1 ? "event" : "events"}`,
     pin: (city: string, count: number, name: string) => `${city} · ${count} · ${name}`,
@@ -119,7 +122,9 @@ export const festivalCopy = {
     cards: "사진 아래 숫자는 그 대륙의 행사 수예요. 사진을 누르면 행사 목록이 나와요.",
     showing: "보는 중",
     title: "예정·진행 행사",
-    confirmation: "✓ 확인됨 = 주최자 공식 사이트·SNS로 확인한 일정이에요. 그 외는 주최자에게 확인해 주세요.",
+    dateVerified: "일정 확인됨",
+    datePending: "일정 확인 중",
+    confirmation: "✓ 확인됨 = 주최자 공식 사이트·소셜 미디어로 확인한 일정이에요. 그 외는 주최자에게 확인해 주세요.",
     search: "행사, 도시, 나라 검색",
     linked: "링크 있는 행사만 보기",
     filters: "필터",
@@ -163,9 +168,10 @@ export const festivalCopy = {
     all: "전체",
     past: "지난 행사 보기",
     searchLabel: "행사명, 도시, 나라 검색",
-    lead: "전 세계 행사를 날짜순으로 모았어요. 공식 사이트나 SNS에서 행사 정보를 확인하세요.",
+    lead: "전 세계 행사를 날짜순으로 모았어요. 공식 사이트나 소셜 미디어에서 행사 정보를 확인하세요.",
     ended: "종료",
     go: "지도에서 보기",
+    mapTitle: "지도로 보기",
     mapLabel: "행사 위치 세계지도",
     social: "SNS",
     body: "등록하거나 정정할 행사 날짜(연도 포함)와 공식 사이트 또는 SNS 링크를 적어 주세요.",
@@ -180,10 +186,10 @@ export const festivalCopy = {
     alt: {
       asia: "아시아 한강과 서울타워",
       europe: "유럽 센강과 에펠탑",
-      africa: "아프리카 기자 피라미드와 스핑크스",
+      africa: "아프리카 모래언덕",
       north_america: "북중미 자유의 여신상과 맨해튼",
-      south_america: "남미 리우데자네이루 예수상",
-      oceania: "오세아니아 시드니 오페라하우스",
+      south_america: "남미 폭포",
+      oceania: "오세아니아 해변과 고층 건물",
     },
     genres: {
       bachata: "바차타",
@@ -302,3 +308,19 @@ export const diagnostics = {
   rpc: "Click RPC failed",
   unavailable: "Click RPC unavailable",
 };
+
+// Some Korean place fields in the public feed still contain the English label.
+const placeNames: Record<string, string> = {
+  China: "중국", Cyprus: "키프로스", Israel: "이스라엘", "New Zealand": "뉴질랜드",
+  Türkiye: "튀르키예", UAE: "아랍에미리트", India: "인도", Australia: "호주",
+  Philippines: "필리핀", Japan: "일본", Vietnam: "베트남",
+  Mumbai: "뭄바이", "Port Macquarie": "포트매쿼리", Istanbul: "이스탄불", Makati: "마카티",
+  Perth: "퍼스", "Urayasu (Tokyo)": "우라야스(도쿄)", Auckland: "오클랜드", Shenzhen: "선전",
+  Paphos: "파포스", Goa: "고아", Boracay: "보라카이", Eilat: "에일라트",
+  "Ho Chi Minh City": "호찌민", Fethiye: "페티예", "Lower Hutt (Wellington)": "로어헛(웰링턴)",
+  Melbourne: "멜버른",
+};
+
+export function koreanPlace(place: string) {
+  return placeNames[place] ?? place;
+}

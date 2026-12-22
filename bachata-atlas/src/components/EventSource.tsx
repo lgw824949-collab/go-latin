@@ -1,6 +1,21 @@
 import type { PublicEvent } from "../lib/events";
 import { contactLink, festivalCopy } from "../lib/i18n";
-import { englishDate } from "../lib/eventDates";
+import { eventDate } from "../lib/eventDates";
+
+export function datesVerified(event: PublicEvent) {
+  return Boolean(event.source_checked_at) && event.needs_check === false;
+}
+
+export function DateStatus({ event, en }: { event: PublicEvent; en: boolean }) {
+  const copy = festivalCopy[en ? "en" : "ko"];
+  const verified = datesVerified(event);
+  return (
+    <span className="date-status" data-verified={verified}>
+      {verified && <span aria-hidden="true">✓ </span>}
+      {verified ? copy.dateVerified : copy.datePending}
+    </span>
+  );
+}
 
 function httpLink(value: string | null) {
   if (!value || !/^https?:\/\//i.test(value) || !URL.canParse(value)) return null;
@@ -32,7 +47,7 @@ export default function EventSource({ event, en, contactEmail }: { event: Public
         {event.is_verified && <span className="verified">{copy.verified}</span>}
       </div>
       {event.source_checked_at && <time dateTime={event.source_checked_at}>
-        {copy.checked} {en ? englishDate(event.source_checked_at) : event.source_checked_at.replaceAll("-", ".")}
+        {copy.checked} {eventDate(en, event.source_checked_at, null, "full")}
       </time>}
       {contactEmail && <a className="organizer-contact" href={contactLink(contactEmail, event, copy.body)}>{copy.organizer}</a>}
     </div>

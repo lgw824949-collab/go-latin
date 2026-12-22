@@ -1,5 +1,8 @@
 import { cache } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
+import { festivalPhoto } from "../../../lib/cityPhotos";
+import "@fontsource/anton/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { festivalUrl } from "../../../lib/site";
@@ -7,14 +10,15 @@ import { canSaveCalendar } from "../../../lib/calendar";
 import { getPromos } from "../../../lib/promos";
 import CopyPromo from "../../../components/CopyPromo";
 import { getListings } from "../../../lib/listings";
-import EventSource, { eventLink } from "../../../components/EventSource";
-import { englishDate, koreanDate } from "../../../lib/eventDates";
-import { getEvents, type PublicEvent } from "../../../lib/events";
-import { brand, festivalCopy } from "../../../lib/i18n";
+import EventSource, { DateStatus, eventLink } from "../../../components/EventSource";
+import { eventDate } from "../../../lib/eventDates";
+import { getEvents } from "../../../lib/events";
+import { brand, festivalCopy, koreanPlace } from "../../../lib/i18n";
 import { requestLanguage } from "../../../lib/requestLanguage";
 import SiteHeader from "../../../components/SiteHeader";
 import SiteFooter from "../../../components/SiteFooter";
 import "../../home.css";
+import "./detail.css";
 
 type Props = PageProps<"/festivals/[id]">;
 
@@ -28,8 +32,7 @@ const loadFestival = cache(async (id: string) => {
   const copy = festivalCopy[lang];
   const city = (en && event.city_en) || event.city;
   const country = (en && event.country_en) || event.country;
-  const format = en ? englishDate : koreanDate;
-  const dates = (item: PublicEvent) => format(item.start_date, item.end_date);
+  const dates = eventDate(en, event.start_date, event.end_date);
   const canonical = festivalUrl(event.slug);
   const others = events.filter(item => item.continent === event.continent && item.id !== event.id);
   const related = [...others.filter(item => item.status !== "ended"),
@@ -40,12 +43,12 @@ const loadFestival = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { event, en, copy, city, country, dates, canonical } = await loadFestival((await params).id);
-  const year = event.start_date.slice(0, 4);
+  const year = eventDate(en, event.start_date, null, "year");
   const name = event.name.includes(year) ? event.name : event.name + " " + year;
   const title = name + " · " + city + ", " + country + " | " + brand;
   const checked = event.source_checked_at;
-  const last = checked ? copy.checked + " " + (en ? englishDate(checked) : checked.replaceAll("-", ".")) : copy.unchecked;
-  const description = [event.name, city + ", " + country, dates(event), last, event.needs_check && copy.needs]
+  const last = checked ? copy.checked + " " + (eventDate(en, checked, null, "full")) : copy.unchecked;
+  const description = [event.name, city + ", " + country, dates, last, event.needs_check && copy.needs]
     .filter(Boolean).join(" · ");
   return { title, description, alternates: { canonical },
     openGraph: { title, description, url: canonical, siteName: brand, type: "website" },
@@ -56,6 +59,10 @@ export default async function FestivalPage({ params }: Props) {
   const { event, lang, en, copy, city, country, dates, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
   const promo = (await getPromos(event.id)).get(event.id);
+  const photo = festivalPhoto(event);
+  const cityPhoto = photo?.startsWith("/cities/");
+  const place = en ? city : koreanPlace(city);
+  const genres = event.dance_types.map(g => copy.genres[g] ?? g);
   const schema = {
     "@context": "https://schema.org", "@type": "Event", "@id": canonical + "#event",
     name: event.name,
@@ -70,45 +77,82 @@ export default async function FestivalPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <SiteHeader lang={en ? "en" : "ko"} />
-      <main className="mx-auto max-w-4xl px-5 py-10 [overflow-wrap:anywhere]">
-        <article className="grid gap-5 rounded-3xl border border-line bg-white p-6 sm:p-10">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className={"badge b-" + event.status}>{copy[event.status]}</span>
-            <strong>{dates(event)}</strong>
+      <main className="festival-detail">
+        <article className="festival-split">
+          <figure>
+            <div className="festival-art" data-genre={event.dance_types[0]}>
+              {photo ? <Image src={photo} alt="" fill unoptimized loading="eager"
+                style={{ objectFit: cityPhoto ? "cover" : "contain" }} /> :
+                <div className="festival-type" aria-hidden="true">
+                  <span>{eventDate(en, event.start_date, null, "month")}</span>
+                  <strong>{eventDate(en, event.start_date, null, "day")}</strong>
+                  <span>{genres.join(" · ")}</span>
+                </div>}
+            </div>
+            {cityPhoto && <figcaption>{en ? "City photo" : "도시 사진"} · {place}</figcaption>}
+          </figure>
+          <div className="festival-info">
+            <span className="festival-state" data-status={event.status}>{copy[event.status]}</span>
+            <h1>{event.name}</h1>
+            <p className="festival-date date-line">
+              <span>{dates}</span>
+              <DateStatus event={event} en={en} />
+            </p>
+            <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
+            <div className="festival-genres">{genres.map(genre => <span key={genre}>{genre}</span>)}</div>
+            <div className="festival-actions">
+              <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+              {canSaveCalendar(event) && <a className="festival-calendar"
+                href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 2v6m10-6v6M3 10h18m-9 2v7m-3.5-3.5h7" />
+                </svg>{copy.calendar}
+              </a>}
+            </div>
+            {promo && <section aria-labelledby="promo-title" className="festival-promo">
+              <h2 id="promo-title">{copy.promo}</h2>
+              {promo.promo_discount_text && <p>{promo.promo_discount_text}</p>}
+              {promo.promo_code && <CopyPromo code={promo.promo_code} en={en} />}
+              <a href={`/go/${event.id}?t=promo&lang=${lang}`} rel="sponsored nofollow noopener" target="_blank">
+                {copy.redeem} ↗
+              </a>
+              <p>{copy.commission}</p>
+            </section>}
+            {listings.length > 0 && <div className="festival-more">
+              {listings.map(item => <Link key={item.path} prefetch={false}
+                href={item.path + "?lang=" + lang}>{en ? item.en : koreanPlace(item.ko)} ↗</Link>)}
+            </div>}
+            <p className="festival-notice">{copy.footer}</p>
           </div>
-          <h1 className="text-3xl leading-tight sm:text-5xl">{event.name}</h1>
-          <p className="text-lg">{city}, {country}</p>
-          {listings.length > 0 && <div className="flex flex-wrap gap-3">
-            {listings.map(item => <Link key={item.path} prefetch={false} className="tab"
-              href={item.path + "?lang=" + lang}>{en ? item.en : item.ko}</Link>)}
-          </div>}
-          <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
-          {promo && <section aria-labelledby="promo-title" className="grid min-w-0 gap-3 rounded-2xl border border-line bg-paper p-5">
-            <h2 id="promo-title" className="text-xl">{copy.promo}</h2>
-            {promo.promo_discount_text && <p>{promo.promo_discount_text}</p>}
-            {promo.promo_code && <CopyPromo code={promo.promo_code} en={en} />}
-            <a className="w-fit rounded-full bg-ink px-5 py-3 text-sm font-bold text-white hover:bg-ink2"
-              href={`/go/${event.id}?t=promo&lang=${lang}`} rel="sponsored nofollow noopener" target="_blank">
-              {copy.redeem}
-            </a>
-            <p className="text-sm text-mut">{copy.commission}</p>
-          </section>}
-          {canSaveCalendar(event) && <div className="event-source">
-            <a href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>{copy.calendar}</a>
-          </div>}
-          <p className="text-sm text-mut">{copy.footer}</p>
         </article>
-        <section className="pt-10">
-          <h2 className="pb-4 text-xl">{en ? copy.related + " " + region : region + " " + copy.related}</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {related.map(item => <Link key={item.id} prefetch={false}
-              className="rounded-2xl bg-ink p-5 text-white hover:bg-ink2"
-              href={`/festivals/${encodeURIComponent(item.slug)}?lang=${lang}`}>
-              <small className="block pb-2 text-gold">{dates(item)}</small>
-              <strong>{item.name}</strong>
-            </Link>)}
+        {related.length > 0 && <section className="festival-related">
+          <h2>{en ? copy.related + " " + region : "관련 행사 · " + region}</h2>
+          <div className="rows">
+            {related.map(item => {
+              const image = festivalPhoto(item);
+              const itemCity = en ? item.city_en || item.city : koreanPlace(item.city);
+              return <article key={item.id} className="r poster" data-genre={item.dance_types[0]} data-status={item.status}
+                data-instagram={eventLink(item, copy)?.label === copy.instagram || undefined}>
+                {image && <Image className="poster-photo" src={image} alt="" fill loading="lazy" unoptimized />}
+                <Link className="poster-detail" prefetch={false} title={item.name}
+                  href={`/festivals/${encodeURIComponent(item.slug)}?lang=${lang}`}>
+                  <div className="date-line">
+                    <div className="poster-date">{eventDate(en, item.start_date, item.end_date)}</div>
+                    <DateStatus event={item} en={en} />
+                  </div>
+                  <div className="poster-tags">
+                    {item.status !== "upcoming" && <strong>{copy[item.status]}</strong>}
+                    {item.is_verified && <span aria-label={copy.verified}>★</span>}
+                  </div>
+                  <b className="poster-name title-clamp">{item.name}</b>
+                  <span className="poster-city" title={itemCity}>{itemCity}</span>
+                  <span className="poster-genres">{item.dance_types.map(g => copy.genres[g] ?? g).join(" · ")}</span>
+                </Link>
+                <EventSource event={item} en={en} />
+              </article>;
+            })}
           </div>
-        </section>
+        </section>}
       </main>
       <SiteFooter lang={en ? "en" : "ko"} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
     </>

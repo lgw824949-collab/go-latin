@@ -177,6 +177,23 @@ const eventPhotos = new Map<string, string>([
   ["bailar-conmigo-2027", "/cities/new-delhi.webp"],
   ["manila-sbkz-overdose-festival-2027", "/cities/manila.webp"],
   ["indonesian-international-latin-festival", "/cities/bali.webp"],
+  ["latinfest-port-macquarie-2027", "/cities/events/latinfest-port-macquarie-2027.webp"],
+  ["perth-summer-sensual-2027", "/cities/events/perth-summer-sensual-2027.webp"],
+  ["bachata-sensual-festival-japan-2027", "/cities/events/bachata-sensual-festival-japan-2027.webp"],
+  ["auckland-salsa-bachata-series-2027", "/cities/events/auckland-salsa-bachata-series-2027.webp"],
+  ["aphrodite-bachata-experience-2027", "/cities/events/aphrodite-bachata-experience-2027.webp"],
+  ["israeli-salsa-bachata-congress-2027", "/cities/events/israeli-salsa-bachata-congress-2027.webp"],
+  ["salsaotearoa-festival-2027", "/cities/events/salsaotearoa-festival-2027.webp"],
+  ["mumbai-ritmo-2027", "/cities/events/mumbai-ritmo-2027.webp"],
+  ["la-luz-dance-festival-istanbul-2027", "/cities/events/la-luz-dance-festival-istanbul-2027.webp"],
+  ["sbkz-manila-latin-weekender-2027", "/cities/events/sbkz-manila-latin-weekender-2027.webp"],
+  ["istanbul-world-dance-congress-2027", "/cities/events/istanbul-world-dance-congress-2027.webp"],
+  ["china-bachata-experience-2027", "/cities/events/china-bachata-experience-2027.webp"],
+  ["goa-international-dance-congress-2027", "/cities/events/goa-international-dance-congress-2027.webp"],
+  ["boracay-sbkz-world-fiesta-2027", "/cities/events/boracay-sbkz-world-fiesta-2027.webp"],
+  ["paradise-saigon-latin-festival-2027", "/cities/events/paradise-saigon-latin-festival-2027.webp"],
+  ["fethiye-corazon-dance-festival-2027", "/cities/events/fethiye-corazon-dance-festival-2027.webp"],
+  ["rumbia-festival-of-latin-dance-2027", "/cities/events/rumbia-festival-of-latin-dance-2027.webp"],
 ]);
 
 export function festivalPhoto(event: {
