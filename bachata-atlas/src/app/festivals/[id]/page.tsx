@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FestivalPage({ params }: Props) {
-  const { event, lang, en, copy, city, country, dates, canonical, related, listings } = await loadFestival((await params).id);
+  const { event, lang, en, copy, city, country, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
   const promo = (await getPromos(event.id)).get(event.id);
   const photo = festivalPhoto(event);
@@ -95,13 +95,13 @@ export default async function FestivalPage({ params }: Props) {
             <span className="festival-state" data-status={event.status}>{copy[event.status]}</span>
             <h1>{event.name}</h1>
             <p className="festival-date date-line">
-              <span>{dates}</span>
-              <DateStatus event={event} en={en} />
+              <span className="basis-full">{eventDate(en, event.start_date, event.end_date, "detail")}</span>
+              <DateStatus event={event} en={en} detail />
             </p>
             <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
             <div className="festival-genres">{genres.map(genre => <span key={genre}>{genre}</span>)}</div>
             <div className="festival-actions">
-              <EventSource event={event} en={en} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+              <EventSource event={event} en={en} detail contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
               {canSaveCalendar(event) && <a className="festival-calendar"
                 href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -120,9 +120,12 @@ export default async function FestivalPage({ params }: Props) {
             </section>}
             {listings.length > 0 && <div className="festival-more">
               {listings.map(item => <Link key={item.path} prefetch={false}
-                href={item.path + "?lang=" + lang}>{en ? item.en : koreanPlace(item.ko)} ↗</Link>)}
+                href={item.path + "?lang=" + lang}>
+                {item.path.startsWith("/months/") ? copy.monthEvents(en ? item.en : item.ko)
+                  : (en ? item.en : koreanPlace(item.ko)) + " ↗"}
+              </Link>)}
             </div>}
-            <p className="festival-notice">{copy.footer}</p>
+            <p className="festival-notice">{source?.type === "official" ? copy.bookingSite : copy.bookingOrganizer}</p>
           </div>
         </article>
         {related.length > 0 && <section className="festival-related">

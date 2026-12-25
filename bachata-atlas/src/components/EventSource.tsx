@@ -6,13 +6,16 @@ export function datesVerified(event: PublicEvent) {
   return Boolean(event.source_checked_at) && event.needs_check === false;
 }
 
-export function DateStatus({ event, en }: { event: PublicEvent; en: boolean }) {
+export function DateStatus({ event, en, detail = false }: { event: PublicEvent; en: boolean; detail?: boolean }) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const verified = datesVerified(event);
   return (
     <span className="date-status" data-verified={verified}>
       {verified && <span aria-hidden="true">✓ </span>}
       {verified ? copy.dateVerified : copy.datePending}
+      {detail && verified && event.source_checked_at && <time dateTime={event.source_checked_at}>
+        {" · " + copy.checkedOn(eventDate(en, event.source_checked_at, null, "full"))}
+      </time>}
     </span>
   );
 }
@@ -35,7 +38,9 @@ export function eventLink(event: PublicEvent, copy: typeof festivalCopy.en) {
   return { type: "social", url: social.href, label };
 }
 
-export default function EventSource({ event, en, contactEmail }: { event: PublicEvent; en: boolean; contactEmail?: string }) {
+export default function EventSource({ event, en, contactEmail, detail = false }: {
+  event: PublicEvent; en: boolean; contactEmail?: string; detail?: boolean;
+}) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const link = eventLink(event, copy);
   return (
@@ -46,7 +51,7 @@ export default function EventSource({ event, en, contactEmail }: { event: Public
         {!link && <span className="no-link">{copy.missing}</span>}
         {event.is_verified && <span className="verified">{copy.verified}</span>}
       </div>
-      {event.source_checked_at && <time dateTime={event.source_checked_at}>
+      {!detail && event.source_checked_at && <time dateTime={event.source_checked_at}>
         {copy.checked} {eventDate(en, event.source_checked_at, null, "full")}
       </time>}
       {contactEmail && <a className="organizer-contact" href={contactLink(contactEmail, event, copy.body)}>{copy.organizer}</a>}

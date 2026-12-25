@@ -1,6 +1,6 @@
 import { months, units } from "./i18n";
 
-type DateStyle = "range" | "full" | "heading" | "month" | "day" | "year" | "timestamp" | "localInput";
+type DateStyle = "detail" | "range" | "full" | "heading" | "month" | "day" | "year" | "timestamp" | "localInput";
 
 export function eventDate(
   en: boolean, start: string, end?: string | null, style: DateStyle = "range",
@@ -25,6 +25,25 @@ export function eventDate(
   if (style === "month") return monthText;
   if (style === "day") return dayText;
   const first = monthText + " " + dayText;
+  if (style === "detail") {
+    const weekday = new Intl.DateTimeFormat(en ? "en-US" : "ko-KR", {
+      weekday: "short", timeZone: "UTC",
+    });
+    const from = weekday.format(Date.UTC(year, month - 1, day));
+    const single = !end || end === start;
+    const [y, m, d] = (end || start).split("-").map(Number);
+    const to = weekday.format(Date.UTC(y, m - 1, d));
+    if (en) {
+      const left = from + ", " + first;
+      if (single) return left + ", " + year;
+      return left + (year === y ? "" : ", " + year) + " – " + to + ", " + months[m - 1] + " " + d + ", " + y;
+    }
+    const left = year + units.year + " " + first + "(" + from + ")";
+    if (single) return left;
+    const lastYear = year === y ? "" : y + units.year + " ";
+    const lastMonth = year === y && month === m ? "" : m + units.month + " ";
+    return left + "–" + lastYear + lastMonth + d + units.day + "(" + to + ")";
+  }
   if (style === "full") return en ? first + ", " + year : year + units.year + " " + first;
   if (!end || start === end) return first;
   if (start.slice(0, 4) !== end.slice(0, 4)) {
