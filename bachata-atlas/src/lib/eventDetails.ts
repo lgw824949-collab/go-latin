@@ -158,6 +158,7 @@ const details = new Map<string, EventDetails>([
     venue: "Fort de Mons",
     address: "4 rue de Normandie, Mons-en-Barœul",
     sourceUrl: "https://www.dancart.fr/wend-bachata/",
+    ticketUrl: "https://www.helloasso.com/associations/danc-art-lille/evenements/wend-bachata-lille-festival-22-au-24-janvier-2027",
     checkedAt: "2026-12-29",
   }],
   ["bachazouk-world-congress-madrid-2027", {
@@ -275,6 +276,7 @@ const details = new Map<string, EventDetails>([
     venue: "Hotel HMB Guadalajara",
     address: null,
     sourceUrl: "https://www.instagram.com/elementsbachata/p/DhEex07gJAi/",
+    ticketUrl: "https://buy.stripe.com/aFa00leAufd46PPcIEa3u0g",
     checkedAt: "2026-12-29",
   }],
   ["big3-festival-2027", {
@@ -372,6 +374,7 @@ const details = new Map<string, EventDetails>([
     venue: "Chateau Star River Guangzhou",
     address: null,
     sourceUrl: "https://www.instagram.com/guangzhoudancecongress/p/DdEE-2AEWYP/",
+    ticketUrl: "https://yoopay.cn/event/GDC202603",
     checkedAt: "2026-12-29",
   }],
   ["danzapura-season-10", {
