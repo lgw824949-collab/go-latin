@@ -24,9 +24,17 @@ nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff
 .sp{flex:1}
 .btn{display:inline-block;padding:12px 20px;border-radius:99px;font-weight:700;font-size:14.5px;text-decoration:none;border:1px solid transparent;cursor:pointer}
 .btn.p{background:var(--pink);color:var(--ink)}.btn.g{border-color:#6b4a80;color:#fff}.btn.g:hover{border-color:#fff}
-/* Home only: match the event list's 1240px content width. */
 @media (min-width:901px) {
-  nav:has(+ .hero) > .w, .hero > .w, #continents > .w { max-width:1296px; padding-inline:28px }
+  body:has(> .hero) {
+    --home-content-width:1240px;
+  }
+  body:has(> .hero) :is(.w, .events-content) {
+    width:100%;
+    max-width:calc(var(--home-content-width) + 56px);
+    margin-inline:auto;
+    padding-inline:28px;
+  }
+  body:has(> .hero) #continents + #events { padding-inline:0 }
 }
 .hero { position:relative; isolation:isolate; overflow:hidden; background:#120d18; color:white }
 .hero-copy { position:relative; width:56%; padding-block:72px 80px }
@@ -312,7 +320,6 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   padding:32px 14px 48px;
   color-scheme:dark;
 }
-.events-content { max-width:1240px; margin:auto }
 #events :is(.tab,.q,.mobile-clear,select,option) {
   background:#241c2e; border:1px solid #43364f; color:white;
 }
