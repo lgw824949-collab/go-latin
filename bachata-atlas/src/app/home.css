@@ -43,6 +43,10 @@ nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff
 .hero-summary span { color:var(--gold); white-space:nowrap }
 .hero .cta { margin-top:28px }
 .hero-art { position:absolute; overflow:hidden; z-index:-1; inset:0 0 0 46%; pointer-events:none }
+@media (min-width:901px) {
+  .hero > .w { position:relative }
+  .hero .hero-art { right:28px }
+}
 .hero-art::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#120d18,transparent 45%),linear-gradient(0deg,#120d18,transparent 40%) }
 .hero-grid { position:absolute; inset:0 -6%; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; align-items:start; transform:rotate(6deg) }
 .hero-track { position:relative; top:-10%; animation:hero-roll 70s linear infinite }
