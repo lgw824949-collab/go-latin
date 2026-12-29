@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FestivalPage({ params }: Props) {
   const { event, lang, en, copy, city, country, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
-  const { venue, address, ticketUrl } = eventDetails(event.slug, source?.type === "official" ? source.url : undefined);
+  const { venue, address, ticketUrl } = eventDetails(event.slug);
   const promo = (await getPromos(event.id)).get(event.id);
   const photo = festivalPhoto(event);
   const cityPhoto = photo?.startsWith("/cities/");
@@ -72,7 +72,7 @@ export default async function FestivalPage({ params }: Props) {
     url: source?.type === "official" ? source.url : canonical,
     sameAs: source?.type === "social" ? source.url : undefined,
     location: { "@type": "Place", name: venue ?? city,
-      address: { "@type": "PostalAddress", streetAddress: address, addressLocality: city, addressCountry: country } },
+      address: { "@type": "PostalAddress", streetAddress: address ?? undefined, addressLocality: city, addressCountry: country } },
   };
   const region = copy.regionsByCode[event.continent];
   return (
@@ -102,8 +102,13 @@ export default async function FestivalPage({ params }: Props) {
             </p>
             <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
             <p className="festival-venue mt-1 text-base text-[#d6cadf]">
-              {venue || address ? (
-                <>{venue}{venue && address && <br />}{address}</>
+              {venue === null ? (
+                en ? "Venue: not announced yet" : "장소: 공식 미공개"
+              ) : venue || address ? (
+                <>
+                  {venue}{venue && address !== undefined && <br />}
+                  {address === null ? (en ? "Address: not announced yet" : "주소: 공식 미공개") : address}
+                </>
               ) : source?.type === "official" ? (
                 en ? "Check the official website for the venue" : "장소는 공식 사이트에서 확인하세요"
               ) : (
@@ -113,6 +118,9 @@ export default async function FestivalPage({ params }: Props) {
             <div className="festival-genres">{genres.map(genre => <span key={genre}>{genre}</span>)}</div>
             <div className="festival-actions">
               <EventSource event={event} en={en} detail contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+              {ticketUrl === null && <p className="mt-3 text-base text-[#d6cadf]">
+                {en ? "Tickets: not announced yet" : "티켓: 공식 미공개"}
+              </p>}
               {ticketUrl && <a className="festival-calendar" href={ticketUrl} target="_blank" rel="noopener noreferrer">
                 {en ? "Official tickets" : "공식 티켓"}
               </a>}
