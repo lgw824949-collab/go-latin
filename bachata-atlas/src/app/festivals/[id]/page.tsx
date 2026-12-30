@@ -281,8 +281,7 @@ export default async function FestivalPage({ params }: Props) {
               {actionUrl ? (
                 <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
               ) : (
-                <p>{en ? "We have not found an official channel yet. We will add it here once confirmed."
-                  : "공식 채널을 아직 찾지 못했어요. 확인되면 여기에 올릴게요."}</p>
+                <p style={{ fontSize: 16, fontWeight: 800, color: "var(--gold)" }}>{copy.missing}</p>
               )}
               {!ticketFirst && ticket}
               {canSaveCalendar(event) && <a className="festival-calendar"
