@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { eventDetails } from "../../../lib/eventDetails";
+import { eventGuides } from "../../../lib/eventGuides";
 import { festivalPhoto } from "../../../lib/cityPhotos";
 import "@fontsource/anton/latin-400.css";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { getListings } from "../../../lib/listings";
 import EventSource, { DateStatus, eventLink } from "../../../components/EventSource";
 import { eventDate } from "../../../lib/eventDates";
 import { getEvents } from "../../../lib/events";
-import { brand, festivalCopy, koreanPlace } from "../../../lib/i18n";
+import { brand, contactLink, festivalCopy, koreanPlace } from "../../../lib/i18n";
 import { requestLanguage } from "../../../lib/requestLanguage";
 import SiteHeader from "../../../components/SiteHeader";
 import SiteFooter from "../../../components/SiteFooter";
@@ -22,6 +23,92 @@ import "../../home.css";
 import "./detail.css";
 
 type Props = PageProps<"/festivals/[id]">;
+
+function countdown(start: string) {
+  const today = new Date().toISOString().slice(0, 10);
+  const days = (Date.parse(start + "T00:00:00Z") - Date.parse(today + "T00:00:00Z")) / 86_400_000;
+  return days === 0 ? "D-DAY" : days > 0 ? `D-${days}` : null;
+}
+
+function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
+  const guide = eventGuides.get(slug);
+  if (!guide) return null;
+  const en = lang === "en";
+  const { passes, artists, photoCredit, refund, checkedAt } = guide;
+  const instagramLabel = (name: string) => en ? `${name} on Instagram (new tab)` : `${name} 인스타그램 (새 탭)`;
+  const checked = checkedAt && eventDate(en, checkedAt, null, "full");
+  return (
+    <div className="festival-guide">
+      {!!passes?.length && <section>
+        <h2>{en ? "Pass details" : "패스 안내"}</h2>
+        <div className="guide-passes">
+          {passes.map(pass => <div className="guide-pass" key={pass.name.en}>
+            <h3>{pass.name[lang]}</h3>
+            <p>{pass.includes[lang]}{pass.duration && ` · ${pass.duration[lang]}`}</p>
+            <strong>{pass.price[lang]}</strong>
+          </div>)}
+        </div>
+        {guide.priceNote && <p className="guide-price-note">{guide.priceNote[lang]}</p>}
+      </section>}
+      {!!artists?.length && <section>
+        <h2>{en ? "Artists" : "아티스트"}</h2>
+        <ul className="guide-artists" tabIndex={0} aria-label={en ? "Artist lineup" : "아티스트 목록"}>
+          {artists.map(artist => {
+            const name = artist[lang];
+            const accounts = artist.instagram ?? [];
+            const profile = <>
+              <Image className="guide-artist-photo" src={artist.photo || "/go-latin-mark.webp"}
+                alt={artist.photo ? name : ""} width={112} height={112} />
+              <span>{name}</span>
+            </>;
+            return <li key={artist.en}>
+              {accounts.length === 1 ? (
+                <a className="guide-artist-link" href={`https://www.instagram.com/${accounts[0].handle}/`}
+                  target="_blank" rel="noopener noreferrer" aria-label={instagramLabel(name)}>
+                  {profile}
+                  <span className="guide-instagram">Instagram</span>
+                </a>
+              ) : <>
+                {profile}
+                {accounts.length > 0 && <div className="guide-accounts">
+                  {accounts.map(({ label, handle }) => (
+                    <a key={handle} href={`https://www.instagram.com/${handle}/`} target="_blank"
+                      rel="noopener noreferrer" aria-label={instagramLabel(label ?? handle)}>
+                      {label ?? handle}
+                    </a>
+                  ))}
+                </div>}
+              </>}
+            </li>;
+          })}
+          {guide.lineupUrl && <li>
+            <a className="guide-artist-link" href={guide.lineupUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={en ? "View full lineup (new tab)" : "전체 라인업 보기 (새 탭)"}>
+              <span className="guide-artist-photo guide-plus" aria-hidden="true">+</span>
+              <span>{en ? "& others" : "외 다수"}</span>
+            </a>
+          </li>}
+        </ul>
+        {photoCredit && artists.some(artist => artist.photo) && <p className="guide-note">
+          <a href={photoCredit.url} target="_blank" rel="noopener noreferrer">
+            {en ? "Photos: " : "사진: "}{photoCredit.name}
+          </a>
+        </p>}
+        {guide.artistNote && <p className="guide-note">{guide.artistNote[lang]}</p>}
+      </section>}
+      {(refund || checked) && <section>
+        <h2>{en ? "Before you book" : "예매 전 확인"}</h2>
+        {refund && <p>{refund[lang]}</p>}
+        {refund && guide.refundUrl && <a href={guide.refundUrl} target="_blank" rel="noopener noreferrer">
+          {en ? "Refund policy" : "환불 규정"}
+        </a>}
+        {checked && <p className="guide-note">
+          {en ? `Checked on the official website on ${checked}` : `${checked} 공식 사이트에서 확인`}
+        </p>}
+      </section>}
+    </div>
+  );
+}
 
 const loadFestival = cache(async (id: string) => {
   const lang = await requestLanguage();
@@ -60,6 +147,15 @@ export default async function FestivalPage({ params }: Props) {
   const { event, lang, en, copy, city, country, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
   const { venue, address, ticketUrl } = eventDetails(event.slug);
+  const guide = eventGuides.get(event.slug);
+  const guideLang = en ? "en" : "ko";
+  const ticketFirst = Boolean(guide && ticketUrl);
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+  const ticket = ticketUrl && <a className={ticketFirst ? "guide-ticket" : "festival-calendar"}
+    href={ticketUrl} target="_blank" rel="noopener noreferrer">
+    {en ? "Official tickets" : "공식 티켓"}
+  </a>;
+  const remaining = event.status === "upcoming" && !event.needs_check && countdown(event.start_date);
   const promo = (await getPromos(event.id)).get(event.id);
   const photo = festivalPhoto(event);
   const cityPhoto = photo?.startsWith("/cities/");
@@ -80,7 +176,7 @@ export default async function FestivalPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
       <SiteHeader lang={en ? "en" : "ko"} />
       <main className="festival-detail">
-        <article className="festival-split">
+        <article className="festival-split" data-guide={guide ? true : undefined}>
           <figure>
             <div className="festival-art" data-genre={event.dance_types[0]}>
               {photo ? <Image src={photo} alt="" fill unoptimized loading="eager"
@@ -94,8 +190,11 @@ export default async function FestivalPage({ params }: Props) {
             {cityPhoto && <figcaption>{en ? "City photo" : "도시 사진"} · {place}</figcaption>}
           </figure>
           <div className="festival-info">
-            <span className="festival-state" data-status={event.status}>{copy[event.status]}</span>
+            <span className="festival-state" data-status={event.status}>
+              {copy[event.status]}{remaining && <span>{remaining}</span>}
+            </span>
             <h1>{event.name}</h1>
+            {guide?.intro && <p className="guide-intro">{guide.intro[guideLang]}</p>}
             <p className="festival-date date-line">
               <span className="basis-full">{eventDate(en, event.start_date, event.end_date, "detail")}</span>
               <DateStatus event={event} en={en} detail />
@@ -115,21 +214,33 @@ export default async function FestivalPage({ params }: Props) {
                 en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요"
               )}
             </p>
+            {venue?.trim() && address?.trim() && <a className="festival-map"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue + ", " + address)}`}
+              target="_blank" rel="noopener noreferrer">
+              {en ? "Open map" : "지도에서 보기"}
+            </a>}
             <div className="festival-genres">{genres.map(genre => <span key={genre}>{genre}</span>)}</div>
+            {!!guide?.passes?.length && <dl className="festival-prices">
+              {guide.passes.slice(0, 2).map(pass => <div key={pass.name.en}>
+                <dt>{pass.name[guideLang]}</dt>
+                <dd>{pass.price[guideLang]}</dd>
+              </div>)}
+            </dl>}
             <div className="festival-actions">
-              <EventSource event={event} en={en} detail contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+              {ticketFirst && ticket}
+              <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
               {ticketUrl === null && <p className="mt-3 text-base text-[#d6cadf]">
                 {en ? "Tickets: not announced yet" : "티켓: 공식 미공개"}
               </p>}
-              {ticketUrl && <a className="festival-calendar" href={ticketUrl} target="_blank" rel="noopener noreferrer">
-                {en ? "Official tickets" : "공식 티켓"}
-              </a>}
+              {!ticketFirst && ticket}
               {canSaveCalendar(event) && <a className="festival-calendar"
                 href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 2v6m10-6v6M3 10h18m-9 2v7m-3.5-3.5h7" />
                 </svg>{copy.calendar}
               </a>}
+              {ticketFirst && contactEmail && <a className="organizer-contact"
+                href={contactLink(contactEmail, event, copy.body)}>{copy.organizer}</a>}
             </div>
             {promo && <section aria-labelledby="promo-title" className="festival-promo">
               <h2 id="promo-title">{copy.promo}</h2>
@@ -149,7 +260,21 @@ export default async function FestivalPage({ params }: Props) {
             </div>}
             <p className="festival-notice">{source?.type === "official" ? copy.bookingSite : copy.bookingOrganizer}</p>
           </div>
+          {!!guide?.program?.length && <section className="festival-guide guide-schedule">
+            <h2>{en ? "Program" : "프로그램"}</h2>
+            <ol className="guide-program">
+              {guide.program.map(item => <li key={item.period.en}>
+                <h3>{item.period[guideLang]}</h3>
+                <p>{item.description[guideLang]}</p>
+              </li>)}
+            </ol>
+            {guide.programNote && <p className="guide-note">{guide.programNote[guideLang]}</p>}
+            {guide.scheduleUrl && <a href={guide.scheduleUrl} target="_blank" rel="noopener noreferrer">
+              {en ? "View timetable" : "시간표 보기"}
+            </a>}
+          </section>}
         </article>
+        <FestivalGuide slug={event.slug} lang={guideLang} />
         {related.length > 0 && <section className="festival-related">
           <h2>{en ? copy.related + " " + region : "관련 행사 · " + region}</h2>
           <div className="rows">
@@ -179,7 +304,7 @@ export default async function FestivalPage({ params }: Props) {
           </div>
         </section>}
       </main>
-      <SiteFooter lang={en ? "en" : "ko"} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
+      <SiteFooter lang={en ? "en" : "ko"} contactEmail={contactEmail} />
     </>
   );
 }
