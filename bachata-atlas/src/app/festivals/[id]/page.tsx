@@ -4,6 +4,7 @@ import Image from "next/image";
 import { eventDetails } from "../../../lib/eventDetails";
 import { eventGuides } from "../../../lib/eventGuides";
 import { festivalPhoto } from "../../../lib/cityPhotos";
+import { eventPosters } from "../../../lib/eventPosters";
 import "@fontsource/anton/latin-400.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -176,6 +177,7 @@ export default async function FestivalPage({ params }: Props) {
   </a>;
   const remaining = event.status === "upcoming" && !event.needs_check && countdown(event.start_date);
   const promo = (await getPromos(event.id)).get(event.id);
+  const poster = eventPosters.get(event.slug);
   const photo = festivalPhoto(event);
   const cityPhoto = photo?.startsWith("/cities/");
   const place = en ? city : koreanPlace(city);
@@ -197,8 +199,10 @@ export default async function FestivalPage({ params }: Props) {
       <main className="festival-detail">
         <article className="festival-split" data-guide={guide ? true : undefined}>
           <figure>
-            <div className="festival-art" data-genre={event.dance_types[0]}>
-              {photo ? <Image src={photo} alt="" fill unoptimized loading="eager"
+            <div className="festival-art" data-poster={poster ? true : undefined} data-genre={event.dance_types[0]}>
+              {poster ? <Image src={poster.src} width={poster.width} height={poster.height}
+                alt={`${event.name} ${en ? "official poster" : "공식 포스터"}`} unoptimized loading="eager" /> :
+                photo ? <Image src={photo} alt="" fill unoptimized loading="eager"
                 style={{ objectFit: cityPhoto ? "cover" : "contain" }} /> :
                 <div className="festival-type" aria-hidden="true">
                   <span>{eventDate(en, event.start_date, null, "month")}</span>
@@ -206,7 +210,11 @@ export default async function FestivalPage({ params }: Props) {
                   <span>{genres.join(" · ")}</span>
                 </div>}
             </div>
-            {cityPhoto && <figcaption>{en ? "City photo" : "도시 사진"} · {place}</figcaption>}
+            {poster ? <figcaption>
+              <a href={poster.url} target="_blank" rel="noopener noreferrer">
+                {en ? "Poster: " : "포스터: "}{poster.credit}
+              </a>
+            </figcaption> : cityPhoto && <figcaption>{en ? "City photo" : "도시 사진"} · {place}</figcaption>}
           </figure>
           <div className="festival-info">
             <span className="festival-state" data-status={event.status}>

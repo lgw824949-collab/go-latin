@@ -8,6 +8,9 @@
   position:relative; isolation:isolate; overflow:hidden; width:100%; aspect-ratio:3/4;
   border-radius:16px; background:#1f1729; --tone:#cbbfff;
 }
+.festival-art[data-poster] { aspect-ratio:auto }
+.festival-art[data-poster] img { display:block; width:100%; height:auto }
+.festival-split figcaption a { display:inline-flex; align-items:center; min-height:44px; color:inherit }
 .festival-art[data-genre^="bachata"] { --tone:#ff79aa }
 .festival-art[data-genre^="salsa"] { --tone:#ffa962 }
 .festival-art[data-genre^="zouk"] { --tone:#55e0bf }
