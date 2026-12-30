@@ -76,7 +76,7 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
             const accounts = artist.instagram ?? [];
             const profile = <>
               <Image className="guide-artist-photo" src={artist.photo || "/go-latin-mark.webp"}
-                alt={artist.photo ? name : ""} width={112} height={112} />
+                alt={artist.photo ? name : ""} width={112} height={112} unoptimized />
               <span>{name}</span>
             </>;
             return <li key={artist.en}>
