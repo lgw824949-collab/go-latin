@@ -204,6 +204,8 @@ nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff
 .org .btn{background:#fff;color:var(--ink);white-space:nowrap}
 footer{background:var(--ink);color:#bba9c9;padding:36px 0;font-size:16px}
 footer .w{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-rights { flex-basis:100%; font-size:14px; line-height:1.6 }
+.footer-rights p { max-width:760px; margin:0 }
 @media (max-width:900px){.r{grid-template-columns:56px 1fr 80px;gap:8px}.r .fl,.r .ty,.r .go{display:none}.org{flex-direction:column;align-items:flex-start;padding:32px}nav a{display:none}.q{width:100%}}
 
 .past { font-size:14px; color:var(--mut); cursor:pointer; accent-color:var(--pink) }
@@ -289,7 +291,7 @@ footer a { color:inherit; text-decoration:underline }
 
 /* C-15d: 터치 영역 44px (지도핀 제외) */
 .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px }
-.service-links a, .languages button, footer a { display:inline-flex; align-items:center; min-height:44px }
+.service-links a, .languages button, footer .w > a { display:inline-flex; align-items:center; min-height:44px }
 .tab, .q, .go { min-height:44px }
 a.tab { display:inline-flex; align-items:center }
 .past { display:inline-flex; align-items:center; min-height:44px }

@@ -59,6 +59,10 @@ export const festivalCopy = {
     show: "Show map",
     hide: "Hide map",
     footer: "Dates can change. Please confirm with the organizer before you go.",
+    rights: {
+      before: "GO LATIN Festivals is an event guide, not the organizer of the events listed. Event names and trademarks belong to their respective owners. To request a change or removal, contact ",
+      after: ".",
+    },
     add: "Add your festival",
     language: "Language",
     hostTitle: "Put your event on the map",
@@ -165,6 +169,10 @@ export const festivalCopy = {
     show: "지도 보기",
     hide: "지도 접기",
     footer: "일정은 바뀔 수 있어요. 참가 전에 꼭 주최자에게 확인해 주세요.",
+    rights: {
+      before: "GO LATIN Festivals는 행사 정보를 안내하는 사이트이며, 각 행사의 주최자가 아닙니다. 행사 이름과 상표의 권리는 각 주최자에게 있습니다. 수정이나 삭제를 원하시면 ",
+      after: "로 알려 주세요.",
+    },
     add: "행사 등록 문의",
     language: "언어",
     hostTitle: "우리 행사도 지도에 올리고 싶다면",
