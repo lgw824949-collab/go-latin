@@ -14,4 +14,9 @@ export const eventPosters = new Map([
     credit: "Latin Notion Thailand @latinnotion.thailand",
     url: "https://www.instagram.com/latinnotion.thailand/",
   }],
+  ["thailand-latin-extravaganza-2027", {
+    src: "/posters/tle-2027.webp", width: 1080, height: 1440,
+    credit: "Thailand Latin Extravaganza @thailand.latin.extravaganza",
+    url: "https://www.instagram.com/thailand.latin.extravaganza/",
+  }],
 ]);

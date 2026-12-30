@@ -211,3 +211,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## 행사 이미지 기준
+
+- 사진 사용에 동의한 행사는 공식 포스터를 상세 페이지 대표 이미지로 쓴다. 자르지 않고 원래 비율로 전체를 보여준다. 크레딧과 계정 링크를 표시한다.
+- 동의 전인 행사는 도시 랜드마크 사진을 쓴다.
+- 댄서 사진은 320x320 원형. 이름에 적힌 사람 모두의 머리(머리카락부터 턱까지)가 원 안에 들어와야 한다. 커플은 두 사람 모두.
+- 넣기 전에 얼굴 자동 검사를 하고, 얼굴 수가 맞지 않는 사진은 눈으로 확인하기 전까지 넣지 않는다.
+- 맞는 사진이 없으면 GO LATIN 로고를 쓴다.
