@@ -10,6 +10,13 @@ type EventDetails = {
 };
 
 const details = new Map<string, EventDetails>([
+  ["latin-notion-dance-festival-thailand-2027", {
+    venue: "Eastern Grand Palace Hotel",
+    address: null,
+    ticketUrl: "https://thb.latinnotion.com/tickets-pricing/",
+    sourceUrl: "https://thb.latinnotion.com/venuehotel/",
+    checkedAt: "2026-12-30",
+  }],
   ["thailand-latin-extravaganza-2027", {
     venue: "Hilton Bangkok Grande Asoke",
     address: "30 Sukhumvit 21 Road, Watthana, Bangkok 10110, Thailand",

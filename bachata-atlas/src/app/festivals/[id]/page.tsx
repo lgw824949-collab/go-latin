@@ -115,7 +115,7 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
         {guide.artistNote && <p className="guide-note">{guide.artistNote[lang]}</p>}
       </section>}
       {(refund || checked) && <section>
-        <h2>{en ? "Before you book" : "예매 전 확인"}</h2>
+        {refund && <h2>{en ? "Before you book" : "예매 전 확인"}</h2>}
         {refund && <p>{refund[lang]}</p>}
         {refund && guide.refundUrl && <a href={guide.refundUrl} target="_blank" rel="noopener noreferrer">
           {en ? "Refund policy" : "환불 규정"}
@@ -227,8 +227,10 @@ export default async function FestivalPage({ params }: Props) {
               <DateStatus event={event} en={en} detail />
             </p>
             <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
-            <p className="festival-venue mt-1 text-base text-[#d6cadf]">
-              {venue === null ? (
+            {(!guide || venue || address) && <p className="festival-venue mt-1 text-base text-[#d6cadf]">
+              {guide ? (
+                <>{venue}{venue && address && <br />}{address}</>
+              ) : venue === null ? (
                 en ? "Venue: not announced yet" : "장소: 공식 미공개"
               ) : venue || address ? (
                 <>
@@ -240,7 +242,7 @@ export default async function FestivalPage({ params }: Props) {
               ) : (
                 en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요"
               )}
-            </p>
+            </p>}
             {mapVenue?.trim() && mapAddress?.trim() && <a className="festival-map"
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapVenue + ", " + mapAddress)}`}
               target="_blank" rel="noopener noreferrer">
@@ -256,7 +258,7 @@ export default async function FestivalPage({ params }: Props) {
             <div className="festival-actions">
               {ticketFirst && ticket}
               <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
-              {ticketUrl === null && <p className="mt-3 text-base text-[#d6cadf]">
+              {!guide && ticketUrl === null && <p className="mt-3 text-base text-[#d6cadf]">
                 {en ? "Tickets: not announced yet" : "티켓: 공식 미공개"}
               </p>}
               {!ticketFirst && ticket}

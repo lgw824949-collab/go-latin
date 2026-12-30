@@ -256,4 +256,211 @@ export const eventGuides = new Map<string, EventGuide>([
     ],
     checkedAt: "2026-12-30",
   }],
+  ["thailand-latin-extravaganza-2027", {
+    intro: { ko: "방콕에서 7일 밤 이어지는 살사·바차타·키좀바 축제. 크루즈 파티와 새벽 5시까지 소셜.", en: "Seven nights of salsa, bachata and kizomba in Bangkok, with a cruise party and socials until 5 a.m." },
+    passes: [
+      {
+        name: { ko: "파티 패스", en: "Party pass" },
+        price: { ko: "฿6,800", en: "฿6,800" },
+        includes: { ko: "1월 15~17일 파티", en: "Parties January 15–17" },
+        duration: { ko: "3일 밤", en: "3 nights" },
+      },
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "฿7,820", en: "฿7,820" },
+        includes: { ko: "워크숍, 공연, 파티, 풀 파티", en: "Workshops, shows, parties and pool party" },
+        duration: { ko: "3일", en: "3 days" },
+      },
+      {
+        name: { ko: "VIP 패스", en: "VIP pass" },
+        price: { ko: "฿12,240", en: "฿12,240" },
+        includes: { ko: "풀 패스에 크루즈와 전야·마무리 파티 포함", en: "Full pass plus the cruise, opening and closing parties" },
+        duration: { ko: "7일", en: "7 days" },
+      },
+      {
+        name: { ko: "주말 패스", en: "Weekend pass" },
+        price: { ko: "฿6,120", en: "฿6,120" },
+        includes: { ko: "토·일", en: "Saturday and Sunday" },
+        duration: { ko: "2일", en: "2 days" },
+      },
+      {
+        name: { ko: "1일 패스", en: "1-day pass" },
+        price: { ko: "฿3,060", en: "฿3,060" },
+        includes: { ko: "하루 이용", en: "One day" },
+        duration: { ko: "1일", en: "1 day" },
+      },
+    ],
+    program: [
+      {
+        period: { ko: "13일 (수)", en: "Wed 13" },
+        description: { ko: "전야 워크숍과 소셜 파티", en: "Pre-party workshops and social" },
+      },
+      {
+        period: { ko: "14일 (목)", en: "Thu 14" },
+        description: { ko: "ICONSIAM에서 출발하는 크루즈 파티(별도 티켓, VIP 포함)", en: "Cruise party from ICONSIAM (separate ticket, included with VIP)" },
+      },
+      {
+        period: { ko: "15~17일 (금~일)", en: "Fri–Sun 15–17" },
+        description: { ko: "오전 11시부터 워크숍, 저녁 공연, 새벽 5시까지 소셜. 일요일 풀 파티", en: "Workshops from 11 a.m., evening shows, socials until 5 a.m. Pool party on Sunday" },
+      },
+      {
+        period: { ko: "18~19일 (월~화)", en: "Mon–Tue 18–19" },
+        description: { ko: "워크숍과 마무리 파티", en: "Workshops and closing parties" },
+      },
+    ],
+    scheduleUrl: "https://thailandlatinextravaganza.com/agenda",
+    artists: [
+      { ko: "Adolfo Indacochea", en: "Adolfo Indacochea", photo: "/artists/tle-2027/adolfo-indacochea.webp" },
+      { ko: "Tania Cannarsa", en: "Tania Cannarsa", photo: "/artists/tle-2027/tania-cannarsa.webp" },
+      { ko: "Maria & Vincen", en: "Maria & Vincen", photo: "/artists/tle-2027/maria-vincen.webp" },
+      { ko: "Bersy Cortez", en: "Bersy Cortez", photo: "/artists/tle-2027/bersy-cortez.webp" },
+      { ko: "Antoni & Belen", en: "Antoni & Belen", photo: "/artists/tle-2027/antoni-belen.webp" },
+      { ko: "York & Lisa", en: "York & Lisa", photo: "/artists/tle-2027/york-lisa.webp" },
+      { ko: "Audi & Laura", en: "Audi & Laura", photo: "/artists/tle-2027/audi-laura.webp" },
+      { ko: "Jojo & Jenny", en: "Jojo & Jenny", photo: "/artists/tle-2027/jojo-jenny.webp" },
+    ],
+    lineupUrl: "https://thailandlatinextravaganza.com/artists",
+    photoCredit: {
+      name: "Thailand Latin Extravaganza @thailand.latin.extravaganza",
+      url: "https://www.instagram.com/thailand.latin.extravaganza/",
+    },
+    checkedAt: "2026-12-30",
+  }],
+  ["boracay-dance-escape-2027", {
+    intro: { ko: "화이트 비치 바로 앞에서 5일간 춤추는 섬 축제. 키좀바, 어반키즈, 바차타, 살사.", en: "A five-day island festival right on White Beach. Kizomba, urban kiz, bachata and salsa." },
+    passes: [
+      {
+        name: { ko: "파티 패스", en: "Party pass" },
+        price: { ko: "$70", en: "$70" },
+        includes: { ko: "소셜과 밤 파티", en: "Socials and night parties" },
+      },
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$110부터", en: "From $110" },
+        includes: { ko: "금~월 워크숍과 파티, 보트 파티 제외", en: "Workshops and parties Friday–Monday, boat party not included" },
+      },
+      {
+        name: { ko: "숙박+풀 패스 (2인실)", en: "Shared room + full pass" },
+        price: { ko: "$649", en: "$649" },
+        includes: { ko: "숙박, 풀 패스, 보트 파티", en: "Room, full pass and boat party" },
+      },
+      {
+        name: { ko: "숙박+풀 패스 (1인실)", en: "Single room + full pass" },
+        price: { ko: "$799", en: "$799" },
+        includes: { ko: "숙박, 풀 패스, 보트 파티", en: "Room, full pass and boat party" },
+      },
+    ],
+    priceNote: { ko: "풀 패스는 티켓 페이지에 $110, 공식 사이트에 $150로 나와 있어요. 결제 전에 확인하세요.", en: "The full pass is listed at $110 on the ticket page and $150 on the official site. Check before you pay." },
+    program: [
+      {
+        period: { ko: "4일 (목)", en: "Thu 4" },
+        description: { ko: "화이트 비치 웰컴 파티", en: "Welcome party by White Beach" },
+      },
+      {
+        period: { ko: "5일 (금)", en: "Fri 5" },
+        description: { ko: "워크숍, 선셋 비치 소셜", en: "Workshops, sunset beach social" },
+      },
+      {
+        period: { ko: "6일 (토)", en: "Sat 6" },
+        description: { ko: "그랜드 페스티벌 나이트", en: "Grand Festival Night" },
+      },
+      {
+        period: { ko: "7일 (일)", en: "Sun 7" },
+        description: { ko: "바닷가 워크숍", en: "Oceanfront workshops" },
+      },
+      {
+        period: { ko: "8일 (월)", en: "Mon 8" },
+        description: { ko: "마무리 비치 파티", en: "Farewell beach party" },
+      },
+    ],
+    programNote: { ko: "선셋 보트 파티도 열려요. 날짜는 공식 안내마다 달라 주최자에게 확인하세요.", en: "There is also a sunset boat party. Official pages give different days, so check with the organizer." },
+    scheduleUrl: "https://boracaydanceescape.com/",
+    artists: [
+      { ko: "Sensei", en: "Sensei", photo: "/artists/boracay-2027/sensei.webp" },
+      { ko: "Nien", en: "Nien", photo: "/artists/boracay-2027/nien.webp" },
+      { ko: "Allan", en: "Allan", photo: "/artists/boracay-2027/allan.webp" },
+      { ko: "Theo", en: "Theo", photo: "/artists/boracay-2027/theo.webp" },
+      { ko: "Rubén & Jana", en: "Rubén & Jana", photo: "/artists/boracay-2027/ruben-jana.webp" },
+      { ko: "Anika Elena", en: "Anika Elena", photo: "/artists/boracay-2027/anika-elena.webp" },
+      { ko: "Tamba", en: "Tamba", photo: "/artists/boracay-2027/tamba.webp" },
+      { ko: "Norien", en: "Norien", photo: "/artists/boracay-2027/norien.webp" },
+    ],
+    lineupUrl: "https://boracaydanceescape.com/",
+    photoCredit: {
+      name: "Boracay Dance Escape @boracaydanceescape",
+      url: "https://www.instagram.com/boracaydanceescape/",
+    },
+    refund: { ko: "패스는 환불되지 않아요.", en: "Passes are non-refundable." },
+    refundUrl: "https://boracaydanceescape.com/",
+    checkedAt: "2026-12-30",
+  }],
+  ["latin-notion-dance-festival-thailand-2027", {
+    intro: { ko: "파타야에서 6일간 즐기는 바차타와 키좀바. 송끄란 파티와 풀 파티까지.", en: "Six days of bachata and kizomba in Pattaya, with Songkran and pool parties." },
+    passes: [
+      {
+        name: { ko: "파티 패스", en: "Party pass" },
+        price: { ko: "฿4,600", en: "฿4,600" },
+        includes: { ko: "모든 파티, 송끄란·풀 파티, 티셔츠 1장", en: "All parties, Songkran and pool parties, one T-shirt" },
+        duration: { ko: "6일 밤", en: "6 nights" },
+      },
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "฿5,200", en: "฿5,200" },
+        includes: { ko: "워크숍, 모든 파티, 티셔츠 1장", en: "Workshops, all parties, one T-shirt" },
+        duration: { ko: "6일 밤", en: "6 nights" },
+      },
+      {
+        name: { ko: "VIP 패스", en: "VIP pass" },
+        price: { ko: "฿8,200", en: "฿8,200" },
+        includes: { ko: "풀 패스에 마스터클래스 전체와 티셔츠 2장", en: "Full pass plus all masterclasses and two T-shirts" },
+        duration: { ko: "6일 밤", en: "6 nights" },
+      },
+    ],
+    priceNote: { ko: "세금과 수수료 별도", en: "Taxes and fees not included" },
+    program: [
+      {
+        period: { ko: "14일 (수)", en: "Wed 14" },
+        description: { ko: "커피 하우스 파티", en: "Coffee House Party" },
+      },
+      {
+        period: { ko: "15일 (목)", en: "Thu 15" },
+        description: { ko: "송끄란 파티, 오프닝 파티", en: "Songkran party, opening party" },
+      },
+      {
+        period: { ko: "16일 (금)", en: "Fri 16" },
+        description: { ko: "워크숍, 마스터클래스, 노션컵 아마추어, 파티", en: "Workshops, masterclasses, Notion Cup Amateur, party" },
+      },
+      {
+        period: { ko: "17일 (토)", en: "Sat 17" },
+        description: { ko: "워크숍, 마스터클래스, 키좀바 배틀, 바차타 월드 챔피언십 예선, 파티", en: "Workshops, masterclasses, kizomba battle, Bachata World Championship qualifier, party" },
+      },
+      {
+        period: { ko: "18일 (일)", en: "Sun 18" },
+        description: { ko: "워크숍, 풀 파티, 백 투 스쿨 파티", en: "Workshops, pool party, Back to School Party" },
+      },
+      {
+        period: { ko: "19일 (월)", en: "Mon 19" },
+        description: { ko: "하와이 클로징 파티", en: "Hawaii closing party" },
+      },
+    ],
+    scheduleUrl: "https://thb.latinnotion.com/festival-schedule",
+    artists: [
+      { ko: "Jah J'a", en: "Jah J'a", photo: "/artists/latin-notion-2027/jah-ja.webp" },
+      { ko: "Carlos & Paz", en: "Carlos & Paz", photo: "/artists/latin-notion-2027/carlos-paz.webp" },
+      { ko: "David Cohen", en: "David Cohen", photo: "/artists/latin-notion-2027/david-cohen.webp" },
+      { ko: "Melvin & Gatica", en: "Melvin & Gatica", photo: "/artists/latin-notion-2027/melvin-gatica.webp" },
+      { ko: "Adham", en: "Adham", photo: "/artists/latin-notion-2027/adham.webp" },
+      { ko: "Adrian & Carol", en: "Adrian & Carol", photo: "/artists/latin-notion-2027/adrian-carol.webp" },
+      { ko: "Adrian & Sheri", en: "Adrian & Sheri", photo: "/artists/latin-notion-2027/adrian-sheri.webp" },
+      { ko: "Alton Lee", en: "Alton Lee", photo: "/artists/latin-notion-2027/alton-lee.webp" },
+    ],
+    lineupUrl: "https://thb.latinnotion.com/artists/",
+    photoCredit: {
+      name: "Latin Notion Thailand @latinnotion.thailand",
+      url: "https://www.instagram.com/latinnotion.thailand/",
+    },
+    refund: { ko: "티켓은 환불과 양도가 안 돼요. 행사가 취소되면 환불해요.", en: "Tickets are non-refundable and non-transferable. They are refunded if the festival is cancelled." },
+    refundUrl: "https://thb.latinnotion.com/terms-conditions/",
+    checkedAt: "2026-12-30",
+  }],
 ]);
