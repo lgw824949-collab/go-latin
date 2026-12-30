@@ -35,24 +35,32 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
   if (!guide) return null;
   const en = lang === "en";
   const { passes, artists, photoCredit, refund, checkedAt } = guide;
+  const hasPhotos = artists?.some(artist => artist.photo);
   const instagramLabel = (name: string) => en ? `${name} on Instagram (new tab)` : `${name} 인스타그램 (새 탭)`;
   const checked = checkedAt && eventDate(en, checkedAt, null, "full");
   return (
     <div className="festival-guide">
-      {!!passes?.length && <section>
+      {(!!passes?.length || guide.priceNote) && <section>
         <h2>{en ? "Pass details" : "패스 안내"}</h2>
-        <div className="guide-passes">
+        {!!passes?.length && <div className="guide-passes">
           {passes.map(pass => <div className="guide-pass" key={pass.name.en}>
             <h3>{pass.name[lang]}</h3>
             <p>{pass.includes[lang]}{pass.duration && ` · ${pass.duration[lang]}`}</p>
             <strong>{pass.price[lang]}</strong>
           </div>)}
-        </div>
+        </div>}
         {guide.priceNote && <p className="guide-price-note">{guide.priceNote[lang]}</p>}
       </section>}
       {!!artists?.length && <section>
         <h2>{en ? "Artists" : "아티스트"}</h2>
-        <ul className="guide-artists" tabIndex={0} aria-label={en ? "Artist lineup" : "아티스트 목록"}>
+        {!hasPhotos ? <ul className="guide-artist-names">
+          {artists.map(artist => <li key={artist.en}>{artist[lang]}</li>)}
+          {guide.lineupUrl && <li>
+            <a href={guide.lineupUrl} target="_blank" rel="noopener noreferrer">
+              {en ? "& others" : "+ 외 다수"}
+            </a>
+          </li>}
+        </ul> : <ul className="guide-artists" tabIndex={0} aria-label={en ? "Artist lineup" : "아티스트 목록"}>
           {artists.map(artist => {
             const name = artist[lang];
             const accounts = artist.instagram ?? [];
@@ -88,8 +96,8 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
               <span>{en ? "& others" : "외 다수"}</span>
             </a>
           </li>}
-        </ul>
-        {photoCredit && artists.some(artist => artist.photo) && <p className="guide-note">
+        </ul>}
+        {photoCredit && hasPhotos && <p className="guide-note">
           <a href={photoCredit.url} target="_blank" rel="noopener noreferrer">
             {en ? "Photos: " : "사진: "}{photoCredit.name}
           </a>

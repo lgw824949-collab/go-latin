@@ -74,6 +74,7 @@
 .festival-guide:empty { display:none }
 .guide-intro { margin-bottom:16px; color:#d6cadf; font-size:18px; line-height:1.5; font-weight:400; word-break:keep-all }
 .festival-prices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0 0 }
+.festival-prices > div:only-child { grid-column:1 / -1 }
 .festival-prices dt { color:#d6cadf; font-size:14px }
 .festival-prices dd { margin:4px 0 0; color:var(--gold); font-size:22px; font-weight:800; line-height:1.25 }
 .festival-guide h2 { margin-bottom:16px; font-size:clamp(22px,2.3vw,28px); font-weight:800; letter-spacing:-.03em }
@@ -93,6 +94,12 @@
 .guide-program { display:grid; gap:12px }
 .guide-program li { display:grid; grid-template-columns:4.5em minmax(0,1fr); gap:10px; align-items:baseline }
 .guide-program h3 { color:#ff9dc2 }
+.guide-artist-names { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.guide-artist-names li {
+  padding:0 13px; line-height:44px; border-radius:24px; font-size:16px; font-weight:700;
+  color:#ebdff5; background:#2b2136; overflow-wrap:anywhere;
+}
+.guide-artist-names a { height:44px; vertical-align:top }
 .guide-artists { --portrait:96px; display:flex; flex-wrap:wrap; gap:24px 16px }
 .guide-artists:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
 .guide-artists li {
