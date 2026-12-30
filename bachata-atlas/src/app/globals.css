@@ -39,3 +39,38 @@ h1, h2, h3, h4, h5, h6 {
 :focus-visible {
   outline: 2px solid var(--pink);
 }
+
+@media (max-width:767px) {
+  :root {
+    --mobile-edge:16px;
+    --mobile-inset:20px;
+    --mobile-radius:16px;
+    --mobile-gap:12px;
+    --mobile-section:40px;
+    --mobile-columns:repeat(2,minmax(0,1fr));
+    --mobile-card:5/8;
+    --mobile-card-min:260px;
+    --mobile-continent:156px;
+    --mobile-landscape:6/5;
+    --mobile-city:3/4;
+    --mobile-portrait:88px;
+    --mobile-title:30px;
+    --mobile-heading:22px;
+    --mobile-emphasis:20px;
+    --mobile-card-name:19px;
+    --mobile-intro:18px;
+    --mobile-body:16px;
+    --mobile-small:14px;
+    --mobile-badge:12px;
+    --mobile-button:44px;
+    --mobile-action:52px;
+  }
+  .info-page, main.w, .festival-detail { font-size:var(--mobile-body) }
+  .info-page h1 {
+    font-size:var(--mobile-title);
+    font-weight:900;
+  }
+  .info-page h2 { font-size:var(--mobile-heading); font-weight:800 }
+  .info-page { max-width:none; padding-inline:var(--mobile-edge) }
+  .info-page > article { padding:var(--mobile-inset); border-radius:var(--mobile-radius) }
+}

@@ -133,7 +133,7 @@
 }
 @media(max-width:767px) {
   .guide-artists {
-    --portrait:88px; flex-wrap:nowrap; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory;
+    --portrait:var(--mobile-portrait); flex-wrap:nowrap; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory;
     scrollbar-width:none; padding-bottom:12px;
   }
   .guide-artists::-webkit-scrollbar { display:none }
@@ -142,9 +142,34 @@
   .guide-pass { row-gap:6px }
   .guide-pass p { grid-column:1 / -1; grid-row:2 }
   .guide-pass strong { grid-column:2; grid-row:1 }
-  .festival-detail { padding:20px 16px 44px }
-  .festival-split { grid-template-columns:minmax(0,1fr); gap:22px }
-  .festival-split figure { width:min(100%,45vh); margin-inline:auto }
-  .festival-info h1 { font-size:30px; margin:12px 0 16px }
-  .festival-related .rows:has(.poster) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .festival-detail { padding:20px var(--mobile-edge) 44px }
+  .festival-split { grid-template-columns:minmax(0,1fr); gap:var(--mobile-inset); overflow-wrap:anywhere }
+  .festival-split figure { width:100% }
+  .festival-info h1 { font-size:var(--mobile-title); margin:var(--mobile-gap) 0 }
+  .festival-detail h2 { font-size:var(--mobile-heading); font-weight:800 }
+  .festival-date, .festival-prices dd, .guide-pass strong { font-size:var(--mobile-emphasis); font-weight:800 }
+  .festival-place, .guide-intro { font-size:var(--mobile-intro); font-weight:400 }
+  .festival-actions .event-source { gap:var(--mobile-gap) }
+  .festival-calendar, .guide-ticket + .event-source { margin-top:var(--mobile-gap) }
+  .festival-actions .event-source a[href^="/go/"], .festival-actions .guide-ticket,
+  .festival-actions .festival-calendar {
+    height:var(--mobile-action); min-height:var(--mobile-action); padding-block:0;
+    font-size:var(--mobile-body); font-weight:800; line-height:1.25;
+  }
+  .festival-actions .event-source .organizer-contact, .festival-promo :is(a,button),
+  .festival-map, .festival-more a, .guide-accounts a {
+    min-height:var(--mobile-button); font-size:var(--mobile-small); font-weight:700;
+  }
+  .festival-art:not([data-poster]) { aspect-ratio:var(--mobile-city) }
+  .festival-art, .festival-promo { border-radius:var(--mobile-radius) }
+  .festival-promo { margin-top:var(--mobile-section); gap:var(--mobile-gap) }
+  .festival-guide, .festival-related {
+    margin-top:calc(var(--mobile-section) / 2);
+    padding-top:calc(var(--mobile-section) / 2 - 1px);
+  }
+  .festival-guide { gap:var(--mobile-section) }
+  .guide-schedule { margin-top:0; padding-top:var(--mobile-inset) }
+  .festival-guide h2, .festival-related h2 { margin-bottom:var(--mobile-gap) }
+  .guide-pass:first-child { padding-top:0 }
+  .festival-related .rows:has(.poster) { grid-template-columns:var(--mobile-columns) }
 }

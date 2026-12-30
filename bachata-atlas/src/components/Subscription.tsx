@@ -61,7 +61,7 @@ export function MailPage({ lang, page, contact }: {
       .catch(() => setState("error"));
   }, [page]);
 
-  return <main className="mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
+  return <main className="info-page mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap justify-between gap-3">
       <a className="font-black" href={"/?lang=" + lang}>{brand}</a>
       <a href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>

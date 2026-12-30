@@ -19,7 +19,7 @@ export default async function AdvertisePage() {
 
   return <>
     <SiteHeader lang={lang} />
-    <main className="mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
+    <main className="info-page mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
     <article className="grid gap-5 rounded-3xl border border-line bg-white p-6 leading-relaxed sm:p-10">
       <h1 className="text-3xl">{copy.title}</h1>
       <p>{copy.description}</p>
