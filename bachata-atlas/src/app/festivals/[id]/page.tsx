@@ -55,16 +55,32 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
       {!!artists?.length && <section>
         <h2>{en ? "Artists" : "아티스트"}</h2>
         {!hasPhotos ? <ul className="guide-artist-names">
-          {artists.map(artist => (
-            <li key={artist.en}>
-              {artist.instagram?.length === 1 ? (
-                <a className="guide-artist-profile" href={`https://www.instagram.com/${artist.instagram[0].handle}/`}
-                  target="_blank" rel="noopener noreferrer" aria-label={instagramLabel(artist[lang])}>
-                  {artist[lang]}
-                </a>
-              ) : artist[lang]}
-            </li>
-          ))}
+          {artists.map(artist => {
+            const name = artist[lang];
+            const accounts = artist.instagram ?? [];
+            const profileLink = (label: string, handle: string) => (
+              <a className="guide-artist-profile" href={`https://www.instagram.com/${handle}/`}
+                target="_blank" rel="noopener noreferrer" aria-label={instagramLabel(label)}>
+                {label}
+              </a>
+            );
+            if (accounts.length <= 1) {
+              return <li key={artist.en}>{accounts.length ? profileLink(name, accounts[0].handle) : name}</li>;
+            }
+            const names = name.split(" & ");
+            const handles = new Map(accounts.map(account => [account.label, account.handle]));
+            if (names.length !== accounts.length || new Set(names).size !== names.length || names.some(part => !handles.get(part))) {
+              return <li key={artist.en}>{name}</li>;
+            }
+            return <li key={artist.en}>
+              {names.map((part, index) => (
+                <span key={part}>
+                  {index > 0 && " & "}
+                  {profileLink(part, handles.get(part)!)}
+                </span>
+              ))}
+            </li>;
+          })}
           {guide.lineupUrl && <li>
             <a href={guide.lineupUrl} target="_blank" rel="noopener noreferrer">
               {en ? "& others" : "+ 외 다수"}

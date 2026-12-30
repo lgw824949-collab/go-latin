@@ -104,6 +104,7 @@
 }
 .guide-artist-names a { height:44px; vertical-align:top }
 .guide-artist-names .guide-artist-profile { display:block; margin:0 -13px; padding:0 13px; color:inherit; text-decoration:none }
+.guide-artist-names span .guide-artist-profile { display:inline-block; margin:0; padding:0 }
 .guide-artists { --portrait:96px; display:flex; flex-wrap:wrap; gap:24px 16px }
 .guide-artists:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
 .guide-artists li {
