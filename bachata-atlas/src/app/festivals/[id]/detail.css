@@ -171,5 +171,29 @@
   .guide-schedule { margin-top:0; padding-top:var(--mobile-inset) }
   .festival-guide h2, .festival-related h2 { margin-bottom:var(--mobile-gap) }
   .guide-pass:first-child { padding-top:0 }
-  .festival-related .rows:has(.poster) { grid-template-columns:var(--mobile-columns) }
+
+}
+
+.fold-heading button { display:none }
+.fold-content { display:contents }
+@media (max-width:767px) {
+  .fold-heading > span, .fold-content[data-open=false] { display:none }
+  .fold-heading button {
+    display:flex; align-items:center; justify-content:space-between; width:100%;
+    min-height:44px; font:inherit; letter-spacing:inherit; text-align:left;
+  }
+  .festival-guide .fold-heading:has([aria-expanded=false]) { margin-bottom:0 }
+  .festival-split:has(.guide-schedule [aria-expanded=false])
+    + .festival-guide:has(> section:first-child [aria-expanded=false]) {
+    margin-top:var(--mobile-gap); padding-top:0; border-top:0;
+  }
+  .festival-guide > section:has([aria-expanded=false]) + section:has([aria-expanded=false]) {
+    margin-top:calc(var(--mobile-gap) - var(--mobile-section));
+  }
+  .festival-related { min-width:0 }
+  .festival-related .rows:has(.poster) {
+    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:156px;
+    gap:var(--mobile-gap); overflow-x:auto; scroll-snap-type:x mandatory;
+  }
+  .festival-related .rows .poster { scroll-snap-align:start; min-height:0; aspect-ratio:5/8 }
 }

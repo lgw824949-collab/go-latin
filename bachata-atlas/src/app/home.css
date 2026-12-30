@@ -104,9 +104,9 @@ nav a{color:#d9cbe3;text-decoration:none;font-size:14.5px}nav a:hover{color:#fff
 .filter-tools .reset-filters { text-decoration:underline; text-underline-offset:3px }
 .filter-tools select { cursor:pointer; min-width:0; max-width:100% }
 .filter-toggle { display:none }
-@media (max-width:639px) {
+@media (max-width:767px) {
   .filter-tools { gap:8px; font-size:13px; margin-bottom:8px }
-  .filter-tools .filter-toggle { display:block; padding:8px 12px; font-size:13px }
+  .bar .filter-toggle { display:block; padding:8px 12px; font-size:13px }
   .extra-filters { display:none; order:1; width:100%; gap:8px }
   .extra-filters[data-open=true] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
   .extra-filters .tab { padding:8px; font-size:14px }
@@ -256,8 +256,11 @@ footer a { color:inherit; text-decoration:underline }
 
 .mobile-map, .mobile-clear { display:none }
 @media (max-width:639px) {
-  #events .tabs, #events .lead { display:none }
   .mobile-map { display:inline-block; text-decoration:underline; text-underline-offset:4px }
+}
+@media (max-width:767px) {
+  #events .tabs, #events .lead { display:none }
+
   .ct-name { font-size:16px }
   .ct-count { font-size:13px }
   #continents h2 { font-size:19px }
@@ -429,7 +432,7 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   }
   .hero-summary span, .org .btn { white-space:normal; overflow-wrap:anywhere }
   .hero .cta .btn, .btn, nav a:not(.logo), .languages button, .menu-toggle,
-  .tab, .extra-filters .tab, .filter-tools .filter-toggle, .reset-filters, .mobile-clear,
+  .tab, .extra-filters .tab, .bar .filter-toggle, .reset-filters, .mobile-clear,
   .mobile-map, .go, .r:not(.poster) .event-source a {
     min-height:var(--mobile-button);
     font-size:var(--mobile-small);
@@ -439,7 +442,7 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   }
   #events .q { font-size:var(--mobile-body); min-width:0 }
   .poster-month { margin-block:0 }
-  .poster-month ~ .poster-month { margin-top:calc(var(--mobile-section) - var(--mobile-gap)) }
+  .poster-month:not([data-mobile-hidden]) ~ .poster-month { margin-top:calc(var(--mobile-section) - var(--mobile-gap)) }
   .rows:has(.poster) { grid-template-columns:var(--mobile-columns); gap:var(--mobile-gap) }
   /* Keep the card ratio as a minimum so wrapped text can grow the row. */
   .rows .poster {
@@ -491,3 +494,20 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   .skeleton i, .skeleton-title { animation:skeleton 1.2s ease-in-out infinite alternate }
 }
 @keyframes skeleton { to { opacity:.45 } }
+
+.month-tabs, .mobile-more { display:none }
+@media (max-width:767px) {
+  nav .languages a:last-child { padding-right:0 }
+  #events .rows [data-mobile-hidden], #events .bar[data-open=false] .past { display:none }
+  #events .bar { display:grid; grid-template-columns:minmax(0,1fr) auto }
+  #events .bar .q { grid-area:1/1 }
+  #events .bar .filter-toggle { grid-area:1/2; font-size:14px; font-weight:700 }
+  #events .bar .past { grid-column:1/-1 }
+  .month-tabs {
+    display:flex; gap:8px; overflow-x:auto; max-width:100%; min-width:0;
+    margin-bottom:var(--mobile-gap); scrollbar-width:none;
+  }
+  .month-tabs .tab { flex:none; height:44px; font-size:14px; font-weight:700 }
+  #events .month-tabs .tab:focus-visible { outline-offset:-3px }
+  .mobile-more { display:block; width:100%; margin-top:var(--mobile-gap); font-size:14px; font-weight:700 }
+}

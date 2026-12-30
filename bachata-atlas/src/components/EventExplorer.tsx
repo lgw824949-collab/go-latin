@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { festivalCopy, koreanPlace } from "../lib/i18n";
 import EventSource, { DateStatus, datesVerified, eventLink } from "./EventSource";
@@ -22,10 +22,10 @@ import africa from "../../public/continents/africa.webp";
 
 const photos = { asia, europe, north_america, south_america, oceania, africa };
 const codes = Object.keys(continents) as Continent[];
-const filterKeys = ["continent", "month", "country", "confirmed", "linked", "past", "q"] as const;
+const filterKeys = ["continent", "month", "country", "confirmed", "linked", "past", "q", "m"] as const;
 type FilterKey = typeof filterKeys[number];
 
-function changeFilters(changes: Partial<Record<FilterKey, string>>) {
+function updateUrl(changes: Partial<Record<FilterKey, string>>) {
   const url = new URL(window.location.href);
   for (const [key, value] of Object.entries(changes)) {
     if (value) url.searchParams.set(key, value);
@@ -63,8 +63,8 @@ function highlight(id: string) {
   });
 }
 
-export function EventItem({ event, en, contactEmail, hasPromo = false }: {
-  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; hasPromo?: boolean;
+export function EventItem({ event, en, contactEmail, mobileHidden, hasPromo = false }: {
+  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; mobileHidden?: boolean; hasPromo?: boolean;
 }) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const city = en ? event.city : koreanPlace(event.city);
@@ -73,7 +73,7 @@ export function EventItem({ event, en, contactEmail, hasPromo = false }: {
   const genres = event.dance_types.map(code => copy.genres[code] ?? code).join(" · ");
   const genre = event.dance_types[0] || "other";
   return (
-    <article className="r poster" id={event.id} data-genre={genre} data-status={event.status}
+    <article data-mobile-hidden={mobileHidden || undefined} className="r poster" id={event.id} data-genre={genre} data-status={event.status}
       data-instagram={eventLink(event, copy)?.label === copy.instagram || undefined}>
       {photo && <Image className="poster-photo" src={photo} alt=""
         fill loading="lazy" unoptimized />}
@@ -96,9 +96,9 @@ export function EventItem({ event, en, contactEmail, hasPromo = false }: {
   );
 }
 
-function MonthHeading({ month, count, en }: { month: string; count: number; en: boolean }) {
+function MonthHeading({ month, count, en, mobileHidden }: { mobileHidden: boolean; month: string; count: number; en: boolean }) {
   return (
-    <h3 className="poster-month" data-month={month}>
+    <h3 className="poster-month" data-month={month} data-mobile-hidden={mobileHidden || undefined}>
       {eventDate(en, month, null, "heading")}
       <span data-count={count}>{count}{en ? (count === 1 ? " event" : " events") : "개 행사"}</span>
     </h3>
@@ -165,17 +165,56 @@ export default function EventExplorer({ contactEmail, en, events, live, children
     monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
   }
 
+  const months = Array.from(monthCounts.keys()).sort();
+  const requested = params.get("m") ?? "";
+  const selected = monthCounts.has(requested) ? requested :
+    matches.find(event => event.status !== "ended")?.start_date.slice(0, 7) ?? months[0];
+  const useTabs = !search && !month && months.length > 0;
+  const offset = useTabs ? matches.findIndex(event => event.start_date.startsWith(selected)) : 0;
+  const remaining = (useTabs ? monthCounts.get(selected)! : matches.length) - 6;
+  const [expanded, setExpanded] = useState(false);
+  const pendingRow = useRef("");
+  const year = String(new Date().getFullYear());
+
+  function changeFilters(changes: Partial<Record<FilterKey, string>>) {
+    setExpanded(false);
+    pendingRow.current = "";
+    updateUrl(changes);
+  }
+
+  useEffect(() => {
+    const id = pendingRow.current;
+    if (id && document.getElementById(id)?.offsetWidth) {
+      pendingRow.current = "";
+      highlight(id);
+    }
+  });
+
+  useEffect(() => {
+    const tab = document.querySelector<HTMLElement>(".month-tabs [aria-pressed=true]");
+    if (tab?.parentElement) {
+      tab.parentElement.scrollLeft += tab.getBoundingClientRect().left -
+        tab.parentElement.getBoundingClientRect().left - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
+    }
+  }, [selected, useTabs, past]);
+
   function reset() {
     setSearch("");
     changeFilters(Object.fromEntries(filterKeys.map(key => [key, ""])));
   }
 
   function showRow(event: PublicEvent) {
-    if (!matches.includes(event)) {
-      setSearch("");
-      changeFilters({ continent: "", q: "" });
+    const clear = !matchedIds.has(event.id);
+    if (clear) setSearch("");
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      updateUrl({ ...(clear ? { continent: "", q: "" } : {}), m: event.start_date.slice(0, 7) });
+      setExpanded(true);
+      if (document.getElementById(event.id)?.offsetWidth) highlight(event.id);
+      else pendingRow.current = event.id;
+    } else {
+      if (clear) changeFilters({ continent: "", q: "" });
+      highlight(event.id);
     }
-    highlight(event.id);
   }
 
   return (
@@ -197,22 +236,16 @@ export default function EventExplorer({ contactEmail, en, events, live, children
           <div className="w">
           <h2>{copy.regionTitle}</h2>
           <div className="cont">{cards.map(({ code, count }) => {
-            return <button key={code} className="ct" aria-label={copy.count(copy.regionsByCode[code], count)} aria-pressed={continent === code} onClick={(event) => {
-              const compact = window.matchMedia("(max-width: 639px)").matches;
-              changeFilters({ continent: compact && continent === code ? "" : code, q: "" });
+            return <button key={code} className="ct" aria-label={copy.count(copy.regionsByCode[code], count)} aria-pressed={continent === code} onClick={() => {
+              const compact = window.matchMedia("(max-width: 767px)").matches;
+              const clear = compact && continent === code;
+              changeFilters({ continent: clear ? "" : code, q: "" });
               setSearch("");
-              if (compact) {
-                const card = event.currentTarget;
-                requestAnimationFrame(() => card.scrollIntoView({
-                  inline: "center", block: "nearest", behavior: "smooth",
-                }));
-              } else {
-                document.getElementById("events")?.scrollIntoView();
-              }
+              if (!clear) document.getElementById("events")?.scrollIntoView();
             }}>
               <span className="ct-photo" data-region={code}>
                 <Image src={photos[code]} alt={copy.alt[code]}
-                  sizes="(max-width: 639px) 156px, (max-width: 1024px) 33vw, 180px" />
+                  sizes="(max-width: 767px) 156px, (max-width: 1024px) 33vw, 180px" />
               </span>
               <span className="ct-caption">
                 <span className="ct-name">{copy.regionsByCode[code]}</span>
@@ -230,7 +263,7 @@ export default function EventExplorer({ contactEmail, en, events, live, children
               onClick={() => changeFilters({ continent: "" })}>
               {copy.showing}: {copy.regionsByCode[continent]} ✕
             </button>}
-            <div className="bar">
+            <div className="bar" data-open={filtersOpen}>
               <div className="tabs" role="group" aria-label={copy.choose}>
                 <button className="tab" aria-pressed={!continent} onClick={() => changeFilters({ continent: "" })}>{copy.all}</button>
                 {codes.map(code => <button key={code} className="tab" aria-pressed={continent === code}
@@ -245,10 +278,10 @@ export default function EventExplorer({ contactEmail, en, events, live, children
                   setSearch(e.target.value);
                   changeFilters({ q: e.target.value });
                 }} />
-            </div>
-            <div className="filter-tools">
               <button className="tab filter-toggle" aria-controls="extra-filters" aria-expanded={filtersOpen}
                 onClick={() => setFiltersOpen(open => !open)}>{copy.filters} {filtersOpen ? "−" : "+"}</button>
+            </div>
+            <div className="filter-tools">
               <div className="extra-filters" id="extra-filters" data-open={filtersOpen}>
                 <select name="month" className="tab" aria-label={copy.monthFilter} value={month}
                   onChange={e => changeFilters({ month: e.target.value })}>
@@ -269,19 +302,34 @@ export default function EventExplorer({ contactEmail, en, events, live, children
               </>}
             </div>
             <p className="confirmation-note">{copy.confirmation}</p>
+            {useTabs && <div className="month-tabs" role="group" aria-label={copy.monthFilter}>
+              {months.map((value, index) => {
+                const y = value.slice(0, 4);
+                const showYear = y !== (months[index - 1]?.slice(0, 4) ?? year);
+                const label = eventDate(en, value, null, "month");
+                return <button key={value} className="tab" aria-pressed={selected === value}
+                  onClick={() => changeFilters({ m: value })}>
+                  {!showYear ? label : en ? label + " " + y : y + "년 " + label}
+                </button>;
+              })}
+            </div>}
             <div className="rows">
               {matches.map((event, index) => {
                 const key = event.start_date.slice(0, 7);
+                const mobileHidden = (useTabs && key !== selected) || (!expanded && index - offset >= 6);
                 const first = matches[index - 1]?.start_date.slice(0, 7) !== key;
                 return (
                   <Fragment key={event.id}>
-                    {first && <MonthHeading month={key} count={monthCounts.get(key)!} en={en} />}
-                    <EventItem contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
+                    {first && <MonthHeading mobileHidden={mobileHidden} month={key} count={monthCounts.get(key)!} en={en} />}
+                    <EventItem mobileHidden={mobileHidden} contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
                   </Fragment>
                 );
               })}
               {!matches.length && <div className="none">{copy.empty}</div>}
             </div>
+            {!expanded && remaining > 0 && <button className="tab mobile-more" onClick={() => setExpanded(true)}>
+              {en ? "Show more (" + remaining + " left)" : "더 보기 (남은 " + remaining + "개)"}
+            </button>}
           </div>
         </section>
         <section id="world" className="map-section" data-map-open={mapOpen}>

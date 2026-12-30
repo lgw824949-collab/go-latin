@@ -1312,4 +1312,524 @@ export const eventGuides = new Map<string, EventGuide>([
     refundUrl: "https://www.bigsalsafestival.com/international",
     checkedAt: "2026-12-30",
   }],
+  ["aphrodite-bachata-experience-2027", {
+    intro: { ko: "지중해 휴양지 키프로스에서 숙소, 워크숍, 파티를 한 리조트에서.", en: "Stay, workshops and parties in one resort on the Mediterranean island of Cyprus." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "€150", en: "€150" },
+        includes: { ko: "포함 내용은 구매 페이지에서 확인", en: "See the ticket page for what is included" },
+      },
+    ],
+    priceNote: { ko: "12월 말 가격. 이후 오를 수 있어요.", en: "Price in late December; it may go up." },
+    artists: [
+      { ko: "Gero & Migle", en: "Gero & Migle" },
+      { ko: "Masa & Polina", en: "Masa & Polina" },
+      { ko: "Klau & Ros", en: "Klau & Ros" },
+      {
+        ko: "Alonso & Noelia",
+        en: "Alonso & Noelia",
+        instagram: [
+          {
+            handle: "alonsoynoelia",
+          },
+        ],
+      },
+      { ko: "Xi & Alina", en: "Xi & Alina" },
+      { ko: "Chico & Lisa", en: "Chico & Lisa" },
+      { ko: "Giovana & Rafael", en: "Giovana & Rafael" },
+      { ko: "Klaudia Kundera", en: "Klaudia Kundera" },
+      { ko: "Manue Elarios", en: "Manue Elarios" },
+      { ko: "Amanda & Rishabh", en: "Amanda & Rishabh" },
+    ],
+    lineupUrl: "https://www.goandance.com/en/event/9642/aphrodite-bachata-experience-2027",
+    refund: { ko: "환불되지 않아요. 4월 1일까지 go&dance에서 재판매할 수 있어요 (수수료 €5).", en: "No refunds. You can resell your pass on go&dance until 1 April (€5 fee)." },
+    refundUrl: "https://www.goandance.com/en/event/9642/aphrodite-bachata-experience-2027",
+    checkedAt: "2026-12-30",
+  }],
+  ["china-bachata-experience-2027", {
+    intro: { ko: "선전에서 나흘 밤 파티와 Cornel & Rithika의 워크숍을.", en: "Four party nights in Shenzhen and workshops with Cornel & Rithika." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "€190", en: "€190" },
+        includes: { ko: "워크숍 전체, 공연, 파티 4번", en: "All workshops, shows and four night parties" },
+      },
+      {
+        name: { ko: "파티 패스", en: "Party pass" },
+        price: { ko: "€125", en: "€125" },
+        includes: { ko: "파티 4번, 워크숍 없음", en: "Four night parties, no workshops" },
+      },
+      {
+        name: { ko: "VIP 패스", en: "VIP pass" },
+        price: { ko: "€230", en: "€230" },
+        includes: { ko: "풀 패스에 금요일 오후 보트 파티", en: "Full pass plus the Friday afternoon boat party" },
+      },
+    ],
+    priceNote: { ko: "1월 31일까지 가격. 2인 할인 패스는 1월 5일까지예요.", en: "Prices until 31 January. Discounted passes for two end on 5 January." },
+    artists: [
+      {
+        ko: "Cornel & Rithika",
+        en: "Cornel & Rithika",
+        instagram: [
+          {
+            handle: "cornelrithika_official",
+          },
+        ],
+      },
+    ],
+    lineupUrl: "https://chinabachataexperience.com/",
+    checkedAt: "2026-12-30",
+  }],
+  ["linking-japan-bachata-festival-2027", {
+    intro: { ko: "도쿄에서 사흘 밤 파티와 국내외 아티스트 워크숍을.", en: "Three party nights in Tokyo with Japanese and international artists." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "¥18,000부터", en: "From ¥18,000" },
+        includes: { ko: "워크숍과 파티 3번", en: "Workshops and three party nights" },
+      },
+    ],
+    artists: [
+      { ko: "Mariangeles & Rafa", en: "Mariangeles & Rafa" },
+      {
+        ko: "Carlos Segura & Paz",
+        en: "Carlos Segura & Paz",
+        instagram: [
+          {
+            handle: "carlosypaz",
+          },
+        ],
+      },
+      {
+        ko: "Fran & Lacey",
+        en: "Fran & Lacey",
+        instagram: [
+          {
+            handle: "franylacey",
+          },
+        ],
+      },
+      { ko: "Oscar & Anna", en: "Oscar & Anna" },
+      { ko: "Yoni & Juan", en: "Yoni & Juan" },
+      { ko: "Son & Umi", en: "Son & Umi" },
+      { ko: "Kanae", en: "Kanae" },
+      { ko: "Cam", en: "Cam" },
+      { ko: "Shinichi & Mai", en: "Shinichi & Mai" },
+    ],
+    lineupUrl: "https://suru.dance/events/linking-japan-bachata-festival-2027-04-02",
+    checkedAt: "2026-12-30",
+  }],
+  ["cebu-sbkz-international-festival-2027", {
+    intro: { ko: "살사·바차타, 키좀바·주크 두 파티 룸과 세부 해변 파티.", en: "A salsa and bachata room, a kizomba and zouk room, and a beach party in Cebu." },
+    checkedAt: "2026-12-30",
+  }],
+  ["sydney-international-bachata-festival-2027", {
+    intro: { ko: "2008년에 시작한 바차타 축제의 20주년. 세 개의 파티 룸과 라이브 콘서트.", en: "The 20th anniversary of a festival running since 2008, with three party rooms and a live concert." },
+    checkedAt: "2026-12-30",
+  }],
+  ["boracay-sbkz-world-fiesta-2027", {
+    intro: { ko: "보라카이 해변 리조트에서 살사, 바차타, 키좀바, 주크를.", en: "Salsa, bachata, kizomba and zouk at a beach resort in Boracay." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$190", en: "$190" },
+        includes: { ko: "5월 7~9일 워크숍 전체, 공연, 파티", en: "All workshops, shows and parties, 7–9 May" },
+      },
+      {
+        name: { ko: "파티 패스", en: "Party pass" },
+        price: { ko: "$160", en: "$160" },
+        includes: { ko: "5월 7~9일 공연과 파티, 워크숍 없음", en: "Shows and parties, 7–9 May, no workshops" },
+      },
+    ],
+    priceNote: { ko: "1월 31일까지 가격. 2월부터 $210 / $180이에요.", en: "Prices until 31 January; $210 / $180 from February." },
+    program: [
+      {
+        period: { ko: "5일 (수)", en: "Wed 5" },
+        description: { ko: "환영 행사와 싱코 데 마요 파티", en: "Welcome and Cinco de Mayo party" },
+      },
+      {
+        period: { ko: "6일 (목)", en: "Thu 6" },
+        description: { ko: "아티스트·DJ 나이트", en: "Artists and DJs night" },
+      },
+      {
+        period: { ko: "7~8일 (금~토)", en: "Fri 7–Sat 8" },
+        description: { ko: "워크숍, 풀 파티, 공연, 소셜", en: "Workshops, pool party, shows and social dancing" },
+      },
+      {
+        period: { ko: "9일 (일)", en: "Sun 9" },
+        description: { ko: "워크숍, 보트 파티, 잭앤질, 공연", en: "Workshops, boat party, Jack & Jill and shows" },
+      },
+      {
+        period: { ko: "10일 (월)", en: "Mon 10" },
+        description: { ko: "작별 파티와 시상식", en: "Farewell party and awards" },
+      },
+    ],
+    artists: [
+      { ko: "Albir & Natalia", en: "Albir & Natalia" },
+      { ko: "Lawrence & Jewels", en: "Lawrence & Jewels" },
+      { ko: "Lera", en: "Lera" },
+      { ko: "Taras", en: "Taras" },
+      { ko: "Misaki", en: "Misaki" },
+      { ko: "Nelson", en: "Nelson" },
+    ],
+    lineupUrl: "https://boracaysbkzworldfiesta.com/fiesta.html",
+    checkedAt: "2026-12-30",
+  }],
+  ["paradise-saigon-latin-festival-2027", {
+    intro: { ko: "호치민 1군에서 살사와 바차타를. 잭앤질과 솔로 배틀도 열려요.", en: "Salsa and bachata in District 1, Ho Chi Minh City, with Jack & Jill and solo battles." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$220", en: "$220" },
+        includes: { ko: "워크숍 전체와 메인 파티 3번", en: "All workshops and three main nights" },
+      },
+      {
+        name: { ko: "풀 파티 패스 A", en: "Full party pass A" },
+        price: { ko: "$175", en: "$175" },
+        includes: { ko: "메인 파티 3번", en: "Three main nights" },
+      },
+      {
+        name: { ko: "풀 파티 패스 B", en: "Full party pass B" },
+        price: { ko: "$185", en: "$185" },
+        includes: { ko: "메인 파티 3번과 목요일 프리파티", en: "Three main nights and the Thursday pre-party" },
+      },
+      {
+        name: { ko: "슈퍼 패스", en: "Super pass" },
+        price: { ko: "$245", en: "$245" },
+        includes: { ko: "풀 패스에 프리파티와 애프터파티", en: "Full pass plus pre-party and after-party" },
+      },
+      {
+        name: { ko: "VIP 패스", en: "VIP pass" },
+        price: { ko: "$340", en: "$340" },
+        includes: { ko: "슈퍼 패스에 마스터 클래스와 기념품", en: "Super pass plus master classes and gifts" },
+      },
+    ],
+    priceNote: { ko: "1월 가격. 매달 1일에 올라요.", en: "January prices. They rise on the 1st of the month." },
+    artists: [
+      {
+        ko: "Jacopo & Linda",
+        en: "Jacopo & Linda",
+        instagram: [
+          {
+            handle: "jacopoylinda",
+          },
+        ],
+      },
+      { ko: "Luismi & Mariangela", en: "Luismi & Mariangela" },
+      { ko: "Eloy J Rojas", en: "Eloy J Rojas" },
+      { ko: "Chicky Cuba", en: "Chicky Cuba" },
+      { ko: "Misaki", en: "Misaki" },
+      { ko: "Suim", en: "Suim" },
+      { ko: "Jaelin", en: "Jaelin" },
+    ],
+    lineupUrl: "https://pslfvietnam.com/",
+    checkedAt: "2026-12-30",
+  }],
+  ["manila-sbkz-overdose-festival-2027", {
+    intro: { ko: "낮에는 워크숍, 저녁에는 공연, 밤에는 네 장르 소셜.", en: "Workshops by day, shows in the evening and socials in four styles at night." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$200", en: "$200" },
+        includes: { ko: "워크숍, 소셜, 파티, 공연 전체", en: "All workshops, socials, parties and shows" },
+      },
+    ],
+    priceNote: { ko: "얼리버드 가격, 수량 한정.", en: "Limited early bird price." },
+    refund: { ko: "환불되지 않아요. 다른 사람에게 양도할 수 있어요.", en: "No refunds. You can transfer your pass to someone else." },
+    refundUrl: "https://manila.sbkzoverdose.com/tickets",
+    checkedAt: "2026-12-30",
+  }],
+  ["salsaotearoa-festival-2027", {
+    intro: { ko: "뉴질랜드의 살사 축제. 1950년대 타운홀에서 사흘 밤 파티.", en: "New Zealand’s salsa festival, with three party nights in a 1950s town hall." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "NZ$299부터", en: "From NZ$299" },
+        includes: { ko: "워크숍 8시간, 소셜과 파티 전체. 중급 이상", en: "8 hours of workshops, all socials and parties. Intermediate and up" },
+      },
+      {
+        name: { ko: "파운데이션 패스", en: "Foundations pass" },
+        price: { ko: "NZ$219부터", en: "From NZ$219" },
+        includes: { ko: "입문 워크숍 6시간, 연습 2시간, 파티 전체", en: "6 hours of beginner workshops, 2 hours of practice, all parties" },
+      },
+      {
+        name: { ko: "쇼케이스·파티 패스", en: "Showcase and party pass" },
+        price: { ko: "NZ$69", en: "NZ$69" },
+        includes: { ko: "하루 저녁 공연과 파티", en: "Shows and party for one night" },
+      },
+    ],
+    priceNote: { ko: "먼저 살수록 저렴해요.", en: "The earlier you buy, the lower the price." },
+    program: [
+      {
+        period: { ko: "4일 (금)", en: "Fri 4" },
+        description: { ko: "뉴질랜드 라틴 쇼케이스 저녁 8시, 파티 새벽 1시까지", en: "NZ Latin Showcase at 8 p.m., party until 1 a.m." },
+      },
+    ],
+    programNote: { ko: "5~6일 상세 시간표는 행사 가까이에 나와요.", en: "The full timetable will follow closer to the festival." },
+    scheduleUrl: "https://salsaotearoa.nz/schedule",
+    artists: [
+      {
+        ko: "Mateo & Paula",
+        en: "Mateo & Paula",
+        instagram: [
+          {
+            label: "Mateo",
+            handle: "mateopopayancortes",
+          },
+          {
+            label: "Paula",
+            handle: "paulapopayancortes",
+          },
+        ],
+      },
+      {
+        ko: "Jacopo & Linda",
+        en: "Jacopo & Linda",
+        instagram: [
+          {
+            handle: "jacopoylinda",
+          },
+        ],
+      },
+      {
+        ko: "Yasim",
+        en: "Yasim",
+        instagram: [
+          {
+            handle: "yasim_ycv",
+          },
+        ],
+      },
+      {
+        ko: "Natasha",
+        en: "Natasha",
+        instagram: [
+          {
+            handle: "natashafrostt",
+          },
+        ],
+      },
+      {
+        ko: "Artia",
+        en: "Artia",
+        instagram: [
+          {
+            handle: "artiazandian",
+          },
+        ],
+      },
+      {
+        ko: "Georgi",
+        en: "Georgi",
+        instagram: [
+          {
+            handle: "georgi.woods",
+          },
+        ],
+      },
+      {
+        ko: "Ben Hammond",
+        en: "Ben Hammond",
+        instagram: [
+          {
+            handle: "benhdotcom",
+          },
+        ],
+      },
+    ],
+    lineupUrl: "https://salsaotearoa.nz/",
+    refund: { ko: "환불되지 않아요. NZ$25를 내면 6월 1일까지 양도할 수 있어요.", en: "No refunds. You can transfer your pass until 1 June for NZ$25." },
+    refundUrl: "https://salsaotearoa.nz/",
+    checkedAt: "2026-12-30",
+  }],
+  ["summer-bachata-festival-2027", {
+    intro: { ko: "아드리아해 도시 로빈에서 해변 파티와 워크숍을 즐기는 나흘.", en: "Four days of beach parties and workshops in Rovinj on the Adriatic coast." },
+    program: [
+      {
+        period: { ko: "4일 (금)", en: "Fri 4" },
+        description: { ko: "워크숍 13:00~17:30, 해변 파티 15:00~19:00, 파티 새벽 5:30까지", en: "Workshops 13:00–17:30, beach party 15:00–19:00, party until 5:30 a.m." },
+      },
+      {
+        period: { ko: "5일 (토)", en: "Sat 5" },
+        description: { ko: "워크숍 10:00~18:00, 해변 파티, 공연 23:00, 갈라 파티 새벽 6시까지", en: "Workshops 10:00–18:00, beach party, shows at 23:00, gala party until 6 a.m." },
+      },
+      {
+        period: { ko: "6일 (일)", en: "Sun 6" },
+        description: { ko: "워크숍 12:00~15:30, 풀 파티 14:00~20:00, 파티 새벽 5:30까지", en: "Workshops 12:00–15:30, pool party 14:00–20:00, party until 5:30 a.m." },
+      },
+      {
+        period: { ko: "7일 (월)", en: "Mon 7" },
+        description: { ko: "워크숍 12:00~16:30, 해변 파티, 파티 새벽 5시까지", en: "Workshops 12:00–16:30, beach party, party until 5 a.m." },
+      },
+    ],
+    programNote: { ko: "보트 파티와 섬 파티는 별도 티켓이에요. 패스 가격은 매달 1일에 올라요.", en: "Boat and island parties need an extra ticket. Pass prices rise on the 1st of each month." },
+    scheduleUrl: "https://www.summerbachatafestival.com/program",
+    checkedAt: "2026-12-30",
+  }],
+  ["miami-bachata-paradise-2027", {
+    intro: { ko: "마이애미 도심 호텔에서 즐기는 센슈얼 바차타 축제.", en: "A sensual bachata festival in a downtown Miami hotel." },
+    artists: [
+      {
+        ko: "Melvin & Gatica",
+        en: "Melvin & Gatica",
+        instagram: [
+          {
+            handle: "melvin_gatica_bachata",
+          },
+        ],
+      },
+      { ko: "Marco & Sara", en: "Marco & Sara" },
+      { ko: "Gero & Migle", en: "Gero & Migle" },
+      {
+        ko: "Miguel & Sunsire",
+        en: "Miguel & Sunsire",
+        instagram: [
+          {
+            handle: "miguelysunsire",
+          },
+        ],
+      },
+      { ko: "Cristian & Gabriela", en: "Cristian & Gabriela" },
+      { ko: "Maurizio & Serena", en: "Maurizio & Serena" },
+    ],
+    lineupUrl: "https://www.tickettailor.com/events/smdancesyndicateinc/2242926",
+    refund: { ko: "환불되지 않아요.", en: "No refunds." },
+    refundUrl: "https://www.tickettailor.com/events/smdancesyndicateinc/2242926",
+    checkedAt: "2026-12-30",
+  }],
+  ["rumbia-festival-of-latin-dance-2027", {
+    intro: { ko: "멜버른 국립 서커스 학교에서 배우고 추는 사흘. 수준별 7개 과정.", en: "Three days at Melbourne’s national circus school, with seven streams for every level." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "A$390", en: "A$390" },
+        includes: { ko: "워크숍, 소셜, 공연 전체. 오픈·고급, 기초 다지기, 쿠반 과정", en: "Workshops, socials and shows. Open/Advanced, Fundamentals or Cuban stream" },
+      },
+      {
+        name: { ko: "샤인 과정", en: "Shines stream" },
+        price: { ko: "A$260", en: "A$260" },
+        includes: { ko: "솔로 동작 워크숍 중심", en: "Focused on solo movement" },
+      },
+      {
+        name: { ko: "첫 페스티벌", en: "My First Festival" },
+        price: { ko: "A$260", en: "A$260" },
+        includes: { ko: "저녁 입문 수업과 소셜", en: "Evening beginner classes and socials" },
+      },
+    ],
+    priceNote: { ko: "나눠 내는 총액이에요. 오늘 A$30 또는 A$20를 내고 매달 6번 나눠 내요.", en: "Totals on the payment plan: A$30 or A$20 today, then six monthly payments." },
+    program: [
+      {
+        period: { ko: "25~26일 (금~토)", en: "Fri 25–Sat 26" },
+        description: { ko: "오전 10시부터 워크숍, 저녁 8:15 공연, 소셜 새벽 1시까지", en: "Workshops from 10 a.m., shows at 8:15 p.m., social until 1 a.m." },
+      },
+    ],
+    scheduleUrl: "https://rumbia.com.au/event-schedule",
+    artists: [
+      { ko: "Ariamna Aguilera & Cristian Sanchez", en: "Ariamna Aguilera & Cristian Sanchez" },
+      { ko: "Guggie & Ana", en: "Guggie & Ana" },
+      { ko: "Dimitris & Yolena", en: "Dimitris & Yolena" },
+      {
+        ko: "Mateo & Paula",
+        en: "Mateo & Paula",
+        instagram: [
+          {
+            label: "Mateo",
+            handle: "mateopopayancortes",
+          },
+          {
+            label: "Paula",
+            handle: "paulapopayancortes",
+          },
+        ],
+      },
+    ],
+    lineupUrl: "https://rumbia.com.au/artists",
+    refund: { ko: "환불되지 않아요. 양도는 가능해요.", en: "No refunds. Transfers are allowed." },
+    refundUrl: "https://rumbia.com.au/tickets",
+    checkedAt: "2026-12-30",
+  }],
+  ["bmj-sensual-festival-2027-tokyo", {
+    intro: { ko: "도쿄 다케시바에서 Gero & Migle와 함께하는 사흘.", en: "Three days with Gero & Migle in Takeshiba, Tokyo." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "¥34,000", en: "¥34,000" },
+        includes: { ko: "워크숍 전체와 금·토·일 파티. 마스터클래스 제외", en: "All workshops and the Friday to Sunday parties. Masterclass not included" },
+      },
+      {
+        name: { ko: "막차 전 풀 패스", en: "Before-last-train full pass" },
+        price: { ko: "¥30,000", en: "¥30,000" },
+        includes: { ko: "일본 거주자만, 자정까지", en: "Residents of Japan only, until midnight" },
+      },
+      {
+        name: { ko: "Gero & Migle 부트캠프", en: "Gero & Migle bootcamp" },
+        price: { ko: "¥22,000", en: "¥22,000" },
+        includes: { ko: "1인 가격, 커플만 참가. 연습 3시간과 토요일 공연", en: "Per person, couples only. 3 hours of practice and a Saturday performance" },
+      },
+    ],
+    priceNote: { ko: "풀 패스는 2월 1일부터 ¥36,000. 수수료 별도.", en: "The full pass is ¥36,000 from 1 February. Fees are extra." },
+    artists: [
+      { ko: "Gero & Migle", en: "Gero & Migle" },
+    ],
+    checkedAt: "2026-12-30",
+  }],
+  ["the-denver-bachata-festival-2027", {
+    intro: { ko: "덴버에서 워크숍, 풀 파티, 밤 파티를.", en: "Workshops, pool parties and night parties in Denver." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$169", en: "$169" },
+        includes: { ko: "워크숍, 풀 파티, 밤 파티 전체", en: "All workshops, pool parties and night parties" },
+      },
+    ],
+    priceNote: { ko: "수수료 별도. 전야 파티와 마스터클래스는 추가 요금이에요.", en: "Fees are extra. The pre-party and master classes cost more." },
+    checkedAt: "2026-12-30",
+  }],
+  ["los-angeles-bachata-and-salsa-festival-summer-edition-2027", {
+    intro: { ko: "할리우드 호텔에서 주말 내내 바차타와 살사를.", en: "A full weekend of bachata and salsa in a Hollywood hotel." },
+    passes: [
+      {
+        name: { ko: "풀 패스", en: "Full pass" },
+        price: { ko: "$240", en: "$240" },
+        includes: { ko: "워크숍, 공연, 소셜, 풀 파티, 잭앤질", en: "Workshops, shows, socials, pool party and Jack & Jill" },
+      },
+    ],
+    priceNote: { ko: "수수료 포함. 매달 20일에 오르고 현장은 $350이에요.", en: "Fees included. It rises on the 20th of each month; $350 at the door." },
+    checkedAt: "2026-12-30",
+  }],
+  ["cancun-salsa-bachata-fest-2027", {
+    intro: { ko: "카리브해 올인클루시브 호텔에서 묵으며 즐기는 축제. 호텔 패키지로만 참가할 수 있어요.", en: "A festival in an all-inclusive Caribbean hotel, open only to guests on the festival package." },
+    program: [
+      {
+        period: { ko: "3~4일 (금~토)", en: "Fri 3–Sat 4" },
+        description: { ko: "입문부터 중고급까지 살사·바차타 워크숍", en: "Salsa and bachata workshops, beginner to upper intermediate" },
+      },
+      {
+        period: { ko: "5일 (일)", en: "Sun 5" },
+        description: { ko: "해변에서 Jimmy Rodríguez 폐막 콘서트", en: "Closing beach concert by Jimmy Rodríguez" },
+      },
+    ],
+    programNote: { ko: "전체 시간표는 아직 나오지 않았어요.", en: "The full timetable is still to come." },
+    artists: [
+      { ko: "Jimmy Rodríguez", en: "Jimmy Rodríguez" },
+      { ko: "Anita Santos Rubín", en: "Anita Santos Rubín" },
+      { ko: "Adolfo Prado", en: "Adolfo Prado" },
+      { ko: "Joseph Vázquez", en: "Joseph Vázquez" },
+      { ko: "Francisco Vázquez", en: "Francisco Vázquez" },
+      { ko: "Rogelio Moreno", en: "Rogelio Moreno" },
+    ],
+    lineupUrl: "https://cancunsalsabachatafest.com/artistas.html",
+    checkedAt: "2026-12-30",
+  }],
+  ["vietnam-latin-xperience-2027", {
+    intro: { ko: "다낭 해변에서 살사, 바차타, 키좀바를. 공식 파티 6번과 해변 애프터파티 3번.", en: "Salsa, bachata and kizomba by the beach in Da Nang, with six official parties and three beach after-parties." },
+    checkedAt: "2026-12-30",
+  }],
+  ["canada-salsa-and-bachata-congress-2027", {
+    intro: { ko: "토론토의 살사·바차타 축제 23회. 매일 밤 파티와 캐나다 챔피언십.", en: "Toronto’s 23rd salsa and bachata congress, with nightly parties and the Canadian championships." },
+    refund: { ko: "환불되지 않아요.", en: "No refunds." },
+    refundUrl: "https://www.canadasalsacongress.com/tickets",
+    checkedAt: "2026-12-30",
+  }],
 ]);

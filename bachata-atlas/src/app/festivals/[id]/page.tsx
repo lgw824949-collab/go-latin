@@ -1,3 +1,4 @@
+import MobileFold from "../../../components/MobileFold";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -42,14 +43,15 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
   return (
     <div className="festival-guide">
       {(!!passes?.length || guide.priceNote) && <section>
-        <h2>{en ? "Pass details" : "패스 안내"}</h2>
-        {!!passes?.length && <div className="guide-passes">
-          {passes.map(pass => <div className="guide-pass" key={pass.name.en}>
-            <h3>{pass.name[lang]}</h3>
-            <p>{pass.includes[lang]}{pass.duration && ` · ${pass.duration[lang]}`}</p>
-            <strong>{pass.price[lang]}</strong>
-          </div>)}
-        </div>}
+        <MobileFold title={en ? "Pass details" : "패스 안내"}>
+          {!!passes?.length && <div className="guide-passes">
+            {passes.map(pass => <div className="guide-pass" key={pass.name.en}>
+              <h3>{pass.name[lang]}</h3>
+              <p>{pass.includes[lang]}{pass.duration && ` · ${pass.duration[lang]}`}</p>
+              <strong>{pass.price[lang]}</strong>
+            </div>)}
+          </div>}
+        </MobileFold>
         {guide.priceNote && <p className="guide-price-note">{guide.priceNote[lang]}</p>}
       </section>}
       {!!artists?.length && <section>
@@ -131,11 +133,12 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
         {guide.artistNote && <p className="guide-note">{guide.artistNote[lang]}</p>}
       </section>}
       {(refund || checked) && <section>
-        {refund && <h2>{en ? "Before you book" : "예매 전 확인"}</h2>}
-        {refund && <p>{refund[lang]}</p>}
-        {refund && guide.refundUrl && <a href={guide.refundUrl} target="_blank" rel="noopener noreferrer">
-          {en ? "Refund policy" : "환불 규정"}
-        </a>}
+        {refund && <MobileFold title={en ? "Before you book" : "예매 전 확인"}>
+          <p>{refund[lang]}</p>
+          {guide.refundUrl && <a href={guide.refundUrl} target="_blank" rel="noopener noreferrer">
+            {en ? "Refund policy" : "환불 규정"}
+          </a>}
+        </MobileFold>}
         {checked && <p className="guide-note">
           {en ? `Checked with official sources on ${checked}` : `${checked} 공식 채널에서 확인`}
         </p>}
@@ -306,17 +309,18 @@ export default async function FestivalPage({ params }: Props) {
             <p className="festival-notice">{source?.type === "official" ? copy.bookingSite : copy.bookingOrganizer}</p>
           </div>
           {!!guide?.program?.length && <section className="festival-guide guide-schedule">
-            <h2>{en ? "Program" : "프로그램"}</h2>
-            <ol className="guide-program">
-              {guide.program.map(item => <li key={item.period.en}>
-                <h3>{item.period[guideLang]}</h3>
-                <p>{item.description[guideLang]}</p>
-              </li>)}
-            </ol>
-            {guide.programNote && <p className="guide-note">{guide.programNote[guideLang]}</p>}
-            {guide.scheduleUrl && <a href={guide.scheduleUrl} target="_blank" rel="noopener noreferrer">
-              {en ? "View timetable" : "시간표 보기"}
-            </a>}
+            <MobileFold title={en ? "Program" : "프로그램"}>
+              <ol className="guide-program">
+                {guide.program.map(item => <li key={item.period.en}>
+                  <h3>{item.period[guideLang]}</h3>
+                  <p>{item.description[guideLang]}</p>
+                </li>)}
+              </ol>
+              {guide.programNote && <p className="guide-note">{guide.programNote[guideLang]}</p>}
+              {guide.scheduleUrl && <a href={guide.scheduleUrl} target="_blank" rel="noopener noreferrer">
+                {en ? "View timetable" : "시간표 보기"}
+              </a>}
+            </MobileFold>
           </section>}
         </article>
         <FestivalGuide slug={event.slug} lang={guideLang} />
