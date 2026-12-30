@@ -1,3 +1,6 @@
+import "server-only";
+import { hasConsent } from "./consent";
+
 type Text = { ko: string; en: string };
 
 type EventGuide = {
@@ -19,7 +22,7 @@ type EventGuide = {
   checkedAt?: string;
 };
 
-export const eventGuides = new Map<string, EventGuide>([
+const allEventGuides = new Map<string, EventGuide>([
   ["gangnam-latin-festival-2027-5", {
     intro: {
       ko: "국내외 아티스트와 함께하는 3일간의 바차타 워크숍과 소셜 파티.",
@@ -1833,3 +1836,7 @@ export const eventGuides = new Map<string, EventGuide>([
     checkedAt: "2026-12-30",
   }],
 ]);
+
+export const eventGuides = new Map(
+  Array.from(allEventGuides).filter(([slug]) => hasConsent(slug)),
+);

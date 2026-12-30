@@ -1,3 +1,6 @@
+import "server-only";
+import { hasConsent } from "./consent";
+
 // null = not officially announced. Omitted fields have no published status.
 type EventDetails = {
   venue?: string | null;
@@ -601,6 +604,7 @@ const details = new Map<string, EventDetails>([
 ]);
 
 export function eventDetails(slug: string): EventDetails {
+  if (!hasConsent(slug)) return {};
   const info = details.get(slug);
   if (!info) return {};
   const url = info.ticketUrl;

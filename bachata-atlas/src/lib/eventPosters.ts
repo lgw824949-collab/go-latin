@@ -1,4 +1,7 @@
-export const eventPosters = new Map([
+import "server-only";
+import { hasConsent } from "./consent";
+
+const allEventPosters = new Map([
   ["seoul-international-dance-festival-2027", {
     src: "/posters/sidf-2027.webp", width: 864, height: 1080,
     credit: "SIDF @sidf_official",
@@ -20,3 +23,7 @@ export const eventPosters = new Map([
     url: "https://www.instagram.com/thailand.latin.extravaganza/",
   }],
 ]);
+
+export const eventPosters = new Map(
+  Array.from(allEventPosters).filter(([slug]) => hasConsent(slug)),
+);
