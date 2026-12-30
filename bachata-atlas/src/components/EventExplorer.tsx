@@ -7,7 +7,8 @@ import EventSource, { DateStatus, datesVerified, eventLink } from "./EventSource
 import { eventDate } from "../lib/eventDates";
 import Image from "next/image";
 import { continents, type Continent } from "../lib/continents";
-import { filterByContinent, searchEvents, type PublicEvent } from "../lib/events";
+import { filterByContinent, searchEvents } from "../lib/eventUtils";
+import type { PublicEvent } from "../lib/events";
 import "@fontsource/anton/latin-400.css";
 import { festivalPhoto } from "../lib/cityPhotos";
 import HeroPhotos from "./HeroPhotos";

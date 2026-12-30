@@ -20,8 +20,8 @@ async function HomeContent() {
 
   const { NEXT_PUBLIC_CONTACT_EMAIL } = process.env;
   return <AtlasHome events={events} stats={stats}
-    guideSlugs={Array.from(eventGuides.keys())}
-    promoIds={Array.from(promos.keys())}
+    guideSlugs={events.map(event => event.slug).filter(slug => eventGuides.has(slug))}
+    promoIds={events.map(event => event.id).filter(id => promos.has(id))}
     listings={getListings(events).map(({ path, en, ko }) => ({ path, en, ko }))}
     contactEmail={NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />;
 }

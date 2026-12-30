@@ -1,5 +1,6 @@
 import { festivalCopy, koreanPlace } from "../lib/i18n";
-import { getCityPins, type PublicEvent } from "../lib/events";
+import { getCityPins } from "../lib/eventUtils";
+import type { PublicEvent } from "../lib/events";
 import { LAND } from "./land";
 
 const land = LAND.flatMap((row, y) => row.flatMap(([start, end]) =>

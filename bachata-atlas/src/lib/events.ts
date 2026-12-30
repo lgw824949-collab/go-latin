@@ -1,3 +1,5 @@
+import { isHidden } from "./hiddenEvents";
+import { searchEvents } from "./eventUtils";
 import { diagnostics as messages } from "./i18n";
 import type { Database } from "../types/db";
 import type { Continent } from "./continents";
@@ -14,17 +16,6 @@ type Options = {
   continent?: Continent;
   search?: string;
 };
-
-export function filterByContinent(events: readonly PublicEvent[], continent: Continent) {
-  return events.filter(event => event.continent === continent);
-}
-
-export function searchEvents(events: readonly PublicEvent[], search: string) {
-  const query = search.trim().normalize("NFC").toLowerCase();
-  return events.filter(({ name, city, country, city_en, country_en }) =>
-    [name, city, country, city_en, country_en].some(value => value?.normalize("NFC").toLowerCase().includes(query))
-  );
-}
 
 export async function getEvents(options: Options = {}): Promise<PublicEvent[]> {
   const diagnostics = messages[options.lang ?? "en"];
@@ -51,7 +42,8 @@ export async function getEvents(options: Options = {}): Promise<PublicEvent[]> {
     if (events.length >= total) break;
     if (!page.length) throw new Error(diagnostics.partial);
   }
-  return options.search ? searchEvents(events, options.search) : events;
+  const visible = events.filter(event => !isHidden(event.slug));
+  return options.search ? searchEvents(visible, options.search) : visible;
 }
 
 // 전체 등록 통계에는 getEvents({ includeEnded: true })의 결과를 사용합니다.
@@ -62,21 +54,4 @@ export function getEventStats(events: readonly PublicEvent[]) {
     continents: new Set(events.map(event => event.continent)).size,
     live: events.filter(event => event.status === "live").length,
   };
-}
-
-type CityPin = Pick<PublicEvent, "country_code" | "city" | "lat" | "lng"> & {
-  count: number;
-  live: boolean;
-};
-
-export function getCityPins(events: readonly PublicEvent[]): CityPin[] {
-  const pins = new Map<string, CityPin>();
-  for (const { city, country_code, lat, lng, status } of events) {
-    const key = country_code + ":" + city.trim().normalize("NFC").toLowerCase();
-    const pin = pins.get(key) ?? { city, country_code, lat, lng, count: 0, live: false };
-    pin.count++;
-    pin.live ||= status === "live";
-    pins.set(key, pin);
-  }
-  return [...pins.values()];
 }
