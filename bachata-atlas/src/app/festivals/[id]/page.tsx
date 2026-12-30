@@ -1,3 +1,4 @@
+import TicketBar from "../../../components/TicketBar";
 import MobileFold from "../../../components/MobileFold";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -160,8 +161,12 @@ const loadFestival = cache(async (id: string) => {
   const dates = eventDate(en, event.start_date, event.end_date);
   const canonical = festivalUrl(event.slug);
   const others = events.filter(item => item.continent === event.continent && item.id !== event.id);
-  const related = [...others.filter(item => item.status !== "ended"),
-    ...others.filter(item => item.status === "ended").reverse()].slice(0, 3);
+  const start = Date.parse(event.start_date);
+  const distance = (date: string) => Math.abs(Date.parse(date) - start);
+  const nearest = others.filter(item => item.status !== "ended").sort((a, b) =>
+    distance(a.start_date) - distance(b.start_date) || a.id.localeCompare(b.id));
+  const related = [...nearest, ...others.filter(item => item.status === "ended").reverse()]
+    .slice(0, 3).sort((a, b) => a.start_date.localeCompare(b.start_date) || a.id.localeCompare(b.id));
   const listings = getListings(events).filter(group => group.events.includes(event));
   return { event, lang, en, copy, city, country, dates, canonical, related, listings };
 });
@@ -181,18 +186,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FestivalPage({ params }: Props) {
-  const { event, lang, en, copy, city, country, canonical, related, listings } = await loadFestival((await params).id);
+  const { event, lang, en, copy, city, country, dates, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
   const { venue: mapVenue, address: mapAddress, venueEn, addressEn, ticketUrl } = eventDetails(event.slug);
   const venue = en ? venueEn ?? mapVenue : mapVenue;
   const address = en ? addressEn ?? mapAddress : mapAddress;
   const guide = eventGuides.get(event.slug);
   const guideLang = en ? "en" : "ko";
+  const pass = guide?.passes?.[0];
+  const actionUrl = ticketUrl || (source && `/go/${event.id}?t=${source.type}&lang=${lang}`);
+  const ticketLabel = en ? "Official tickets" : "공식 티켓";
+  const sourceLabel = source?.label === copy.instagram ? "Instagram"
+    : source?.label === copy.facebook ? "Facebook" : copy.official;
   const ticketFirst = Boolean(guide && ticketUrl);
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
-  const ticket = ticketUrl && <a className={ticketFirst ? "guide-ticket" : "festival-calendar"}
+  const ticket = ticketUrl && <a data-ticket-link className={ticketFirst ? "guide-ticket" : "festival-calendar"}
     href={ticketUrl} target="_blank" rel="noopener noreferrer">
-    {en ? "Official tickets" : "공식 티켓"}
+    {ticketLabel}
   </a>;
   const remaining = event.status === "upcoming" && !event.needs_check && countdown(event.start_date);
   const promo = (await getPromos(event.id)).get(event.id);
@@ -246,22 +256,14 @@ export default async function FestivalPage({ params }: Props) {
               <DateStatus event={event} en={en} detail />
             </p>
             <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
-            {(!guide || venue || address) && <p className="festival-venue mt-1 text-base text-[#d6cadf]">
-              {guide ? (
-                <>{venue}{venue && address && <br />}{address}</>
-              ) : venue === null ? (
-                en ? "Venue: not announced yet" : "장소: 공식 미공개"
-              ) : venue || address ? (
-                <>
-                  {venue}{venue && address !== undefined && <br />}
-                  {address === null ? (en ? "Address: not announced yet" : "주소: 공식 미공개") : address}
-                </>
-              ) : source?.type === "official" ? (
-                en ? "Check the official website for the venue" : "장소는 공식 사이트에서 확인하세요"
-              ) : (
-                en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요"
-              )}
-            </p>}
+            {(venue || address || (venue === undefined && !guide && actionUrl)) && (
+              <p className="festival-venue mt-1 text-base text-[#d6cadf]">
+                {venue || address ? <>{venue}{venue && address && <br />}{address}</>
+                  : source?.type === "official"
+                    ? (en ? "Check the official website for the venue" : "장소는 공식 사이트에서 확인하세요")
+                    : (en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요")}
+              </p>
+            )}
             {mapVenue?.trim() && mapAddress?.trim() && <a className="festival-map"
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapVenue + ", " + mapAddress)}`}
               target="_blank" rel="noopener noreferrer">
@@ -276,10 +278,12 @@ export default async function FestivalPage({ params }: Props) {
             </dl>}
             <div className="festival-actions">
               {ticketFirst && ticket}
-              <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
-              {!guide && ticketUrl === null && <p className="mt-3 text-base text-[#d6cadf]">
-                {en ? "Tickets: not announced yet" : "티켓: 공식 미공개"}
-              </p>}
+              {actionUrl ? (
+                <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
+              ) : (
+                <p>{en ? "We have not found an official channel yet. We will add it here once confirmed."
+                  : "공식 채널을 아직 찾지 못했어요. 확인되면 여기에 올릴게요."}</p>
+              )}
               {!ticketFirst && ticket}
               {canSaveCalendar(event) && <a className="festival-calendar"
                 href={`/festivals/${encodeURIComponent(event.slug)}/calendar.ics`} download>
@@ -306,7 +310,7 @@ export default async function FestivalPage({ params }: Props) {
                   : (en ? item.en : koreanPlace(item.ko)) + " ↗"}
               </Link>)}
             </div>}
-            <p className="festival-notice">{source?.type === "official" ? copy.bookingSite : copy.bookingOrganizer}</p>
+            {actionUrl && <p className="festival-notice">{source?.type === "official" ? copy.bookingSite : copy.bookingOrganizer}</p>}
           </div>
           {!!guide?.program?.length && <section className="festival-guide guide-schedule">
             <MobileFold title={en ? "Program" : "프로그램"}>
@@ -353,6 +357,10 @@ export default async function FestivalPage({ params }: Props) {
           </div>
         </section>}
       </main>
+      {actionUrl && event.status !== "ended" && (
+        <TicketBar href={actionUrl} label={ticketUrl ? ticketLabel : sourceLabel}
+          name={pass?.name[guideLang]} price={pass?.price[guideLang]} dates={dates} />
+      )}
       <SiteFooter lang={en ? "en" : "ko"} contactEmail={contactEmail} />
     </>
   );

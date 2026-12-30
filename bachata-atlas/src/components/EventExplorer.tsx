@@ -105,9 +105,9 @@ function MonthHeading({ month, count, en, mobileHidden }: { mobileHidden: boolea
   );
 }
 
-type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode; promoIds: string[] };
+type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode; guideSlugs: string[]; promoIds: string[] };
 
-export default function EventExplorer({ contactEmail, en, events, live, children, promoIds }: Props) {
+export default function EventExplorer({ contactEmail, en, events, live, children, guideSlugs, promoIds }: Props) {
   const promos = new Set(promoIds);
   const [mapOpen, setMapOpen] = useState(false);
   useEffect(() => {
@@ -159,6 +159,14 @@ export default function EventExplorer({ contactEmail, en, events, live, children
   const region = continent ? filterByContinent(available, continent) : available;
   const matchedIds = new Set(searchEvents(region, search).map(event => event.id));
   const matches = localized.filter(event => matchedIds.has(event.id));
+  const guides = new Set(guideSlugs);
+  const ranks = new Map(matches.map(event => [
+    event.id, event.status === "ended" ? 3 : guides.has(event.slug) ? 0 : eventLink(event, copy) ? 1 : 2,
+  ]));
+  const ordered = [...matches].sort((a, b) =>
+    a.start_date.slice(0, 7).localeCompare(b.start_date.slice(0, 7)) ||
+    ranks.get(a.id)! - ranks.get(b.id)! ||
+    a.start_date.localeCompare(b.start_date) || a.id.localeCompare(b.id));
   const monthCounts = new Map<string, number>();
   for (const event of matches) {
     const key = event.start_date.slice(0, 7);
@@ -170,7 +178,7 @@ export default function EventExplorer({ contactEmail, en, events, live, children
   const selected = monthCounts.has(requested) ? requested :
     matches.find(event => event.status !== "ended")?.start_date.slice(0, 7) ?? months[0];
   const useTabs = !search && !month && months.length > 0;
-  const offset = useTabs ? matches.findIndex(event => event.start_date.startsWith(selected)) : 0;
+  const offset = useTabs ? ordered.findIndex(event => event.start_date.startsWith(selected)) : 0;
   const remaining = (useTabs ? monthCounts.get(selected)! : matches.length) - 6;
   const [expanded, setExpanded] = useState(false);
   const pendingRow = useRef("");
@@ -221,7 +229,7 @@ export default function EventExplorer({ contactEmail, en, events, live, children
     <>
       <header className="hero"><div className="w">
         <div className="hero-copy">
-          <div className="live"><i />{copy.happening(live)}</div>
+          {live > 0 && <div className="live"><i />{copy.happening(live)}</div>}
           <h1>{copy.hero}</h1>
           {children}
           <div className="cta">
@@ -314,10 +322,10 @@ export default function EventExplorer({ contactEmail, en, events, live, children
               })}
             </div>}
             <div className="rows">
-              {matches.map((event, index) => {
+              {ordered.map((event, index) => {
                 const key = event.start_date.slice(0, 7);
                 const mobileHidden = (useTabs && key !== selected) || (!expanded && index - offset >= 6);
-                const first = matches[index - 1]?.start_date.slice(0, 7) !== key;
+                const first = ordered[index - 1]?.start_date.slice(0, 7) !== key;
                 return (
                   <Fragment key={event.id}>
                     {first && <MonthHeading mobileHidden={mobileHidden} month={key} count={monthCounts.get(key)!} en={en} />}

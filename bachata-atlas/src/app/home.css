@@ -235,12 +235,20 @@ html[lang=en] .hero h1 { overflow-wrap:anywhere }
   nav .btn { padding-inline:8px }
 }
 @media (max-width:767px) {
-  nav > .w { display:grid; grid-template-columns:1fr auto; height:auto; gap:0 8px; padding-block:4px 8px }
-  nav .sp { display:none }
-  nav .service-links { grid-row:2 }
-  nav .languages, nav .menu-toggle { justify-self:end }
-  nav .languages > * { padding-right:0 }
-  html { scroll-padding-top:104px }
+  nav > .w { height:60px; gap:0; white-space:nowrap }
+  nav .sp, nav .service-links { display:none }
+  nav .languages { margin-left:auto; margin-right:var(--mobile-gap) }
+  nav .languages :is(a,button) { padding-inline:0 }
+  nav .menu-toggle { padding-inline:10px }
+  html { scroll-padding-top:60px }
+  [data-listing="months"] { display:none }
+  [data-listing="cities"] { padding-block:0; background:#120d18; color:white }
+  [data-listing="cities"] h2 { margin-bottom:var(--mobile-gap); color:white }
+  [data-listing="cities"] .tab { background:#241c2e; border-color:#43364f; color:white }
+}
+@media (max-width:359px) {
+  nav .logo { font-size:17px; margin-right:8px }
+  nav .menu-toggle { padding-inline:6px }
 }
 
 .event-source a.organizer-contact {

@@ -22,6 +22,7 @@ function selectLanguage(lang: string) {
 }
 
 type Props = {
+  guideSlugs: string[];
   promoIds: string[];
   listings: ListingLink[];
   events: PublicEvent[];
@@ -29,7 +30,7 @@ type Props = {
   contactEmail?: string;
 };
 
-export default function AtlasHome({ events, stats, contactEmail, listings, promoIds }: Props) {
+export default function AtlasHome({ events, stats, contactEmail, listings, guideSlugs, promoIds }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
@@ -64,12 +65,12 @@ export default function AtlasHome({ events, stats, contactEmail, listings, promo
         <link rel="canonical" href={siteOrigin + "/"} />
       </>}
       <SiteHeader lang={language} home onLanguage={selectLanguage} />
-      <EventExplorer contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
+      <EventExplorer guideSlugs={guideSlugs} contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
         <p className="hero-summary">{copy.summary(stats.events, stats.countries)} · <span>{copy.dates(checked)}</span></p>
       </EventExplorer>
       {(["cities", "months"] as const).map(kind => {
         const links = listings.filter(item => item.path.startsWith("/" + kind + "/"));
-        return links.length > 0 && <section key={kind} className="w pt-8">
+        return links.length > 0 && <section key={kind} data-listing={kind} className="w pt-8">
           <h2 className="mb-3 text-xl font-bold">{listingCopy[language][kind]}</h2>
           <div className="flex flex-wrap gap-2">
             {links.map(item => <a className="tab" key={item.path} href={item.path + "?lang=" + language}>

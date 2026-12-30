@@ -1,3 +1,4 @@
+import { eventGuides } from "../lib/eventGuides";
 import { Suspense } from "react";
 import ListLoading from "./ListLoading";
 import { requestLanguage } from "../lib/requestLanguage";
@@ -19,6 +20,7 @@ async function HomeContent() {
 
   const { NEXT_PUBLIC_CONTACT_EMAIL } = process.env;
   return <AtlasHome events={events} stats={stats}
+    guideSlugs={Array.from(eventGuides.keys())}
     promoIds={Array.from(promos.keys())}
     listings={getListings(events).map(({ path, en, ko }) => ({ path, en, ko }))}
     contactEmail={NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />;

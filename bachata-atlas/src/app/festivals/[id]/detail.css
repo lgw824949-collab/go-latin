@@ -197,3 +197,28 @@
   }
   .festival-related .rows .poster { scroll-snap-align:start; min-height:0; aspect-ratio:5/8 }
 }
+
+.ticket-bar { display:none }
+@media (max-width:767px) {
+  html:has(.ticket-bar) {
+    --ticket-space:calc(var(--mobile-action) + 25px + env(safe-area-inset-bottom));
+    scroll-padding-bottom:calc(var(--ticket-space) + 8px);
+  }
+  .ticket-bar ~ footer { margin-bottom:var(--ticket-space) }
+  .ticket-bar {
+    position:fixed; inset:auto 0 0; z-index:15; display:flex; align-items:center;
+    gap:var(--mobile-gap); background:rgba(23,8,31,.96); color:white;
+    border-top:1px solid #43364f;
+    padding:var(--mobile-gap) var(--mobile-edge) calc(var(--mobile-gap) + env(safe-area-inset-bottom));
+  }
+  .ticket-bar[data-hidden=true] { visibility:hidden }
+  .ticket-bar > div { min-width:0; flex:1; line-height:1.3; font-size:var(--mobile-small) }
+  .ticket-bar :is(span,strong) { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+  .ticket-bar strong { font-size:var(--mobile-body); font-weight:700 }
+  .ticket-bar strong[data-price=true] { font-size:var(--mobile-emphasis); font-weight:800 }
+  .ticket-bar a {
+    flex:none; display:flex; align-items:center; justify-content:center; height:var(--mobile-action);
+    padding-inline:var(--mobile-edge); border-radius:30px; background:var(--pink); color:#160e1b;
+    font-size:var(--mobile-body); font-weight:800;
+  }
+}
