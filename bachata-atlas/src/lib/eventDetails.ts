@@ -1,7 +1,9 @@
 // null = not officially announced. Omitted fields have no published status.
 type EventDetails = {
   venue?: string | null;
+  venueEn?: string;
   address?: string | null;
+  addressEn?: string;
   ticketUrl?: string | null;
   sourceUrl?: string;
   checkedAt?: string;
@@ -455,6 +457,8 @@ const details = new Map<string, EventDetails>([
     checkedAt: "2026-12-29",
   }],
   ["bloom-ensueno-bachata", {
+    venueEn: "Gangnam Latin Club",
+    addressEn: "9 Teheran-ro 6-gil, Gangnam-gu, Seoul",
     venue: "강남 라틴",
     address: "서울 강남구 테헤란로6길 9",
     ticketUrl: "https://litt.ly/bloomkorea",
@@ -462,6 +466,8 @@ const details = new Map<string, EventDetails>([
     checkedAt: "2026-12-29",
   }],
   ["seoul-international-dance-festival-2027", {
+    venueEn: "Cube Convention Center",
+    addressEn: "3F Digital Cube, 34 Sangamsan-ro, Mapo-gu, Seoul",
     venue: "큐브컨벤션센터",
     address: "서울 마포구 상암산로 34 디지털큐브 3층",
     ticketUrl: "https://sidf.kr/2027sidf/tickets",
@@ -469,6 +475,8 @@ const details = new Map<string, EventDetails>([
     checkedAt: "2026-12-29",
   }],
   ["gangnam-latin-festival-2027-5", {
+    venueEn: "Club Latin",
+    addressEn: "B2, 9 Teheran-ro 6-gil, Gangnam-gu, Seoul",
     venue: "클럽라틴 (Club Latin)",
     address: "서울 강남구 테헤란로6길 9, 지하 2층",
     ticketUrl: "https://godancefestival.com/event/gangnam-latin-festival-2027/",

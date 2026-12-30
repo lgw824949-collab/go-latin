@@ -100,6 +100,7 @@
   color:#ebdff5; background:#2b2136; overflow-wrap:anywhere;
 }
 .guide-artist-names a { height:44px; vertical-align:top }
+.guide-artist-names .guide-artist-profile { display:block; margin:0 -13px; padding:0 13px; color:inherit; text-decoration:none }
 .guide-artists { --portrait:96px; display:flex; flex-wrap:wrap; gap:24px 16px }
 .guide-artists:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
 .guide-artists li {

@@ -20,6 +20,46 @@ type EventGuide = {
 };
 
 export const eventGuides = new Map<string, EventGuide>([
+  ["gangnam-latin-festival-2027-5", {
+    intro: {
+      ko: "국내외 아티스트와 함께하는 3일간의 바차타 워크숍과 소셜 파티.",
+      en: "Three days of bachata workshops and social parties with Korean and international artists.",
+    },
+    passes: [
+      {
+        name: { ko: "얼리버드 풀 패스", en: "Early bird full pass" },
+        price: { ko: "$110", en: "$110" },
+        includes: { ko: "워크숍, 공연, 파티 전체", en: "Full access to workshops, shows and parties" },
+      },
+    ],
+    priceNote: { ko: "얼리버드는 수량 한정", en: "Limited early bird tickets." },
+    artists: [
+      { ko: "Pablo y Raquel", en: "Pablo y Raquel", instagram: [{ handle: "pabloyraquelbachata" }] },
+      { ko: "Roger & Rosimar", en: "Roger & Rosimar", instagram: [{ handle: "rogeryrosimar" }] },
+      { ko: "Fran & Lacey", en: "Fran & Lacey", instagram: [{ handle: "franylacey" }] },
+      { ko: "Emilio & Serap", en: "Emilio & Serap", instagram: [{ handle: "emilio_serap_bachata" }] },
+      { ko: "Sora y Dalkong", en: "Sora y Dalkong", instagram: [{ handle: "soraydalkongbachata" }] },
+      { ko: "Klui & Dalla", en: "Klui & Dalla", instagram: [{ handle: "kluidallaofficial" }] },
+      { ko: "Narion", en: "Narion", instagram: [{ handle: "narionbachata" }] },
+      { ko: "Clooney y Jeony", en: "Clooney y Jeony", instagram: [{ handle: "clooney_jeony_bachata" }] },
+    ],
+    lineupUrl: "https://www.instagram.com/gangnamlatinfestival/p/DhCxxhAqqvR/",
+    checkedAt: "2026-12-30",
+  }],
+  ["bloom-ensueno-bachata", {
+    intro: {
+      ko: "서울에서 열리는 3일간의 바차타 소셜 페스티벌.",
+      en: "A three-day bachata social festival in Seoul.",
+    },
+    passes: [
+      {
+        name: { ko: "얼리버드 패스", en: "Early bird pass" },
+        price: { ko: "₩150,000", en: "$130" },
+        includes: { ko: "포함 내용은 구매 페이지에서 확인", en: "See the ticket page for what is included" },
+      },
+    ],
+    checkedAt: "2026-12-30",
+  }],
   ["seoul-international-dance-festival-2027", {
     intro: {
       ko: "낮에는 워크숍, 저녁에는 갈라쇼, 밤에는 새벽 6시까지 소셜.",

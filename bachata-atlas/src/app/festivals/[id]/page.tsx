@@ -54,7 +54,16 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
       {!!artists?.length && <section>
         <h2>{en ? "Artists" : "아티스트"}</h2>
         {!hasPhotos ? <ul className="guide-artist-names">
-          {artists.map(artist => <li key={artist.en}>{artist[lang]}</li>)}
+          {artists.map(artist => (
+            <li key={artist.en}>
+              {artist.instagram?.length === 1 ? (
+                <a className="guide-artist-profile" href={`https://www.instagram.com/${artist.instagram[0].handle}/`}
+                  target="_blank" rel="noopener noreferrer" aria-label={instagramLabel(artist[lang])}>
+                  {artist[lang]}
+                </a>
+              ) : artist[lang]}
+            </li>
+          ))}
           {guide.lineupUrl && <li>
             <a href={guide.lineupUrl} target="_blank" rel="noopener noreferrer">
               {en ? "& others" : "+ 외 다수"}
@@ -111,7 +120,7 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
           {en ? "Refund policy" : "환불 규정"}
         </a>}
         {checked && <p className="guide-note">
-          {en ? `Checked on the official website on ${checked}` : `${checked} 공식 사이트에서 확인`}
+          {en ? `Checked with official sources on ${checked}` : `${checked} 공식 채널에서 확인`}
         </p>}
       </section>}
     </div>
@@ -154,7 +163,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function FestivalPage({ params }: Props) {
   const { event, lang, en, copy, city, country, canonical, related, listings } = await loadFestival((await params).id);
   const source = eventLink(event, copy);
-  const { venue, address, ticketUrl } = eventDetails(event.slug);
+  const { venue: mapVenue, address: mapAddress, venueEn, addressEn, ticketUrl } = eventDetails(event.slug);
+  const venue = en ? venueEn ?? mapVenue : mapVenue;
+  const address = en ? addressEn ?? mapAddress : mapAddress;
   const guide = eventGuides.get(event.slug);
   const guideLang = en ? "en" : "ko";
   const ticketFirst = Boolean(guide && ticketUrl);
@@ -222,8 +233,8 @@ export default async function FestivalPage({ params }: Props) {
                 en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요"
               )}
             </p>
-            {venue?.trim() && address?.trim() && <a className="festival-map"
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue + ", " + address)}`}
+            {mapVenue?.trim() && mapAddress?.trim() && <a className="festival-map"
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapVenue + ", " + mapAddress)}`}
               target="_blank" rel="noopener noreferrer">
               {en ? "Open map" : "지도에서 보기"}
             </a>}
