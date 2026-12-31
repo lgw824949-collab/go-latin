@@ -1,3 +1,4 @@
+import { eventPosters } from "../lib/eventPosters";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { getEvents } from "../lib/events";
@@ -48,7 +49,7 @@ export async function ListingPage({ path }: { path: string }) {
       <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{title}</h1>
       <p className="mt-3 mb-6 text-mut">{description}</p>
       <div className="rows">
-        {group.events.map(event => <EventItem listing key={event.id} en={en}
+        {group.events.map(event => <EventItem poster={eventPosters.get(event.slug)} listing key={event.id} en={en}
           contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()}
           event={en ? { ...event, city: event.city_en || event.city, country: event.country_en || event.country } : event} />)}
       </div>

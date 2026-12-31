@@ -1,3 +1,4 @@
+import { eventPosters } from "../lib/eventPosters";
 import { eventGuides } from "../lib/eventGuides";
 import { Suspense } from "react";
 import ListLoading from "./ListLoading";
@@ -19,7 +20,9 @@ async function HomeContent() {
   const stats = getEventStats(current);
 
   const { NEXT_PUBLIC_CONTACT_EMAIL } = process.env;
-  return <AtlasHome events={events} stats={stats}
+  const publicSlugs = new Set(events.map(event => event.slug));
+  const posters = new Map([...eventPosters].filter(([slug]) => publicSlugs.has(slug)));
+  return <AtlasHome posters={posters} events={events} stats={stats}
     guideSlugs={events.map(event => event.slug).filter(slug => eventGuides.has(slug))}
     promoIds={events.map(event => event.id).filter(id => promos.has(id))}
     listings={getListings(events).map(({ path, en, ko }) => ({ path, en, ko }))}

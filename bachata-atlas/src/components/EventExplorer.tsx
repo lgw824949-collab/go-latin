@@ -54,34 +54,53 @@ function filterOptions(events: PublicEvent[], en: boolean) {
   };
 }
 
-export function EventItem({ event, en, contactEmail, mobileHidden, hasPromo = false }: {
-  event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; mobileHidden?: boolean; hasPromo?: boolean;
+type CardPoster = { src: string; width: number; height: number; credit: string; url: string };
+export type CardPosters = ReadonlyMap<string, CardPoster>;
+
+export function EventItem({ poster, event, en, contactEmail, mobileHidden, hasPromo = false }: {
+  poster?: CardPoster; event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; mobileHidden?: boolean; hasPromo?: boolean;
 }) {
   const copy = festivalCopy[en ? "en" : "ko"];
   const city = en ? event.city : koreanPlace(event.city);
   const href = `/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`;
-  const photo = festivalPhoto(event);
+  const photo = poster ? null : festivalPhoto(event);
   const genres = event.dance_types.map(code => copy.genres[code] ?? code).join(" · ");
   const genre = event.dance_types[0] || "other";
+  const details = <>
+    <div className="date-line">
+      <div className="poster-date">{eventDate(en, event.start_date, event.end_date)}</div>
+      <DateStatus event={event} en={en} />
+    </div>
+    <div className="poster-tags">
+      {event.status !== "upcoming" && <strong>{event.status === "live" ? "LIVE" : copy.ended}</strong>}
+      {hasPromo && <strong>CODE</strong>}
+      {event.is_verified && <span aria-label={copy.verified} title={copy.verified}>★</span>}
+    </div>
+    <b className="poster-name title-clamp">{event.name}</b>
+    <span className="poster-city" title={city}>{city}</span>
+    {genres && <span className="poster-genres" title={genres}>{genres}</span>}
+  </>;
   return (
-    <article data-mobile-hidden={mobileHidden || undefined} className="r poster" id={event.id} data-genre={genre} data-status={event.status}
+    <article data-official-poster={poster ? true : undefined} data-mobile-hidden={mobileHidden || undefined} className="r poster" id={event.id} data-genre={genre} data-status={event.status}
+      data-poster-shape={poster && (poster.height > poster.width ? "portrait" : "landscape")}
       data-instagram={eventLink(event, copy)?.label === copy.instagram || undefined}>
+      {poster && <>
+        <Image className="poster-backdrop" src={poster.src} alt="" aria-hidden="true" fill unoptimized />
+        <Image className="poster-photo poster-art" src={poster.src} alt=""
+          width={poster.width} height={poster.height} unoptimized />
+      </>}
       {photo && <Image className="poster-photo" src={photo} alt=""
         fill loading="lazy" unoptimized />}
       <a className="poster-detail" href={href} title={event.name}>
-        <div className="date-line">
-          <div className="poster-date">{eventDate(en, event.start_date, event.end_date)}</div>
-          <DateStatus event={event} en={en} />
-        </div>
-        <div className="poster-tags">
-          {event.status !== "upcoming" && <strong>{event.status === "live" ? "LIVE" : copy.ended}</strong>}
-          {hasPromo && <strong>CODE</strong>}
-          {event.is_verified && <span aria-label={copy.verified} title={copy.verified}>★</span>}
-        </div>
-        <b className="poster-name title-clamp">{event.name}</b>
-        <span className="poster-city" title={city}>{city}</span>
-        {genres && <span className="poster-genres" title={genres}>{genres}</span>}
+        {poster ? <div className="poster-copy">{details}</div> : details}
       </a>
+      {poster && <a className="poster-credit" href={poster.url} target="_blank"
+        rel="noopener noreferrer" aria-label={poster.credit}>
+        {en ? "Photo: " : "사진: "}
+        {poster.credit.match(/@[\w.]+/)?.[0].split(".").map((part, index) => (
+          <Fragment key={index}>{index > 0 && <>.<wbr /></>}{part}</Fragment>
+        ))}
+      </a>}
       <EventSource event={event} en={en} contactEmail={contactEmail} />
     </article>
   );
@@ -96,9 +115,9 @@ function MonthHeading({ month, count, en, mobileHidden }: { mobileHidden: boolea
   );
 }
 
-type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode; guideSlugs: string[]; promoIds: string[] };
+type Props = { posters: CardPosters; contactEmail?: string; en: boolean; events: PublicEvent[]; live: number; children: ReactNode; guideSlugs: string[]; promoIds: string[] };
 
-export default function EventExplorer({ contactEmail, en, events, live, children, guideSlugs, promoIds }: Props) {
+export default function EventExplorer({ posters, contactEmail, en, events, live, children, guideSlugs, promoIds }: Props) {
   const promos = new Set(promoIds);
   const copy = festivalCopy[en ? "en" : "ko"];
   const params = useSearchParams();
@@ -137,19 +156,20 @@ export default function EventExplorer({ contactEmail, en, events, live, children
     a.start_date.slice(0, 7).localeCompare(b.start_date.slice(0, 7)) ||
     ranks.get(a.id)! - ranks.get(b.id)! ||
     a.start_date.localeCompare(b.start_date) || a.id.localeCompare(b.id));
-  const monthCounts = new Map<string, number>();
-  for (const event of matches) {
+  const groups = new Map<string, { start: number; events: PublicEvent[] }>();
+  ordered.forEach((event, index) => {
     const key = event.start_date.slice(0, 7);
-    monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
-  }
+    const group = groups.get(key);
+    if (group) group.events.push(event);
+    else groups.set(key, { start: index, events: [event] });
+  });
 
-  const months = Array.from(monthCounts.keys()).sort();
+  const months = Array.from(groups.keys());
   const requested = params.get("m") ?? "";
-  const selected = monthCounts.has(requested) ? requested :
+  const selected = groups.has(requested) ? requested :
     matches.find(event => event.status !== "ended")?.start_date.slice(0, 7) ?? months[0];
   const useTabs = !search && !month && months.length > 0;
-  const offset = useTabs ? ordered.findIndex(event => event.start_date.startsWith(selected)) : 0;
-  const remaining = (useTabs ? monthCounts.get(selected)! : matches.length) - 6;
+  const remaining = (useTabs ? groups.get(selected)!.events.length : matches.length) - 6;
   const [expanded, setExpanded] = useState(false);
   const year = String(new Date().getFullYear());
 
@@ -269,14 +289,19 @@ export default function EventExplorer({ contactEmail, en, events, live, children
               })}
             </div>}
             <div className="rows">
-              {ordered.map((event, index) => {
-                const key = event.start_date.slice(0, 7);
-                const mobileHidden = (useTabs && key !== selected) || (!expanded && index - offset >= 6);
-                const first = ordered[index - 1]?.start_date.slice(0, 7) !== key;
+              {months.map(key => {
+                const { start, events } = groups.get(key)!;
+                const limit = expanded ? Infinity : useTabs ? 6 : 6 - start;
+                const mobileHidden = (useTabs && key !== selected) || limit <= 0;
                 return (
-                  <Fragment key={event.id}>
-                    {first && <MonthHeading mobileHidden={mobileHidden} month={key} count={monthCounts.get(key)!} en={en} />}
-                    <EventItem mobileHidden={mobileHidden} contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
+                  <Fragment key={key}>
+                    <MonthHeading mobileHidden={mobileHidden} month={key} count={events.length} en={en} />
+                    <div className="poster-group" data-mobile-hidden={mobileHidden || undefined}>
+                      {events.map((event, index) => (
+                        <EventItem key={event.id} poster={posters.get(event.slug)} mobileHidden={index >= limit}
+                          contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
+                      ))}
+                    </div>
                   </Fragment>
                 );
               })}

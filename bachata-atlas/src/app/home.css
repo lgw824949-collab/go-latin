@@ -327,6 +327,7 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
   border:0; border-radius:0; background:transparent;
 }
+.poster-group { display:contents }
 .poster-month {
   grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px; align-items:baseline;
   margin:18px 0 4px; font-size:32px; font-weight:900; line-height:1.2;
@@ -345,7 +346,29 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 .poster[data-genre^="zouk"] { --accent:#55e0bf }
 .rows .poster:has(.poster-photo) { border:0 }
 .poster-photo { object-fit:cover; transition:transform .5s }
-.poster:hover .poster-photo { transform:scale(1.05) }
+.poster:hover .poster-photo:not(.poster-art) { transform:scale(1.05) }
+.poster-backdrop { object-fit:cover; filter:blur(18px); transform:scale(1.15) }
+.poster-art { position:absolute; inset:0 0 auto; width:100%; height:auto; transition:none }
+.poster[data-official-poster] { --poster-inset:12px }
+@media (min-width:768px) {
+  .poster[data-official-poster] { --poster-inset:18px }
+}
+.poster[data-official-poster]:has(.poster-photo)::after { content:none }
+.poster[data-official-poster] .poster-detail { padding:0; min-width:0 }
+.poster-copy {
+  display:flex; flex-direction:column; padding:36px var(--poster-inset) 44px;
+  background:linear-gradient(transparent,rgba(12,8,18,.94) 36px,rgba(12,8,18,.98));
+}
+.poster-copy > * { flex:none; margin-top:0 }
+.poster-copy .poster-city:last-child { margin-bottom:0 }
+.poster-credit {
+  position:absolute; z-index:2; left:var(--poster-inset); bottom:0;
+  max-width:calc(100% - var(--poster-inset) - 62px);
+  font-size:12px; line-height:44px; color:#dedbe3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.poster-credit:hover { text-decoration:underline }
+.poster-credit:focus-visible { outline:3px solid #ffc04d; outline-offset:-3px }
 .poster:has(.poster-photo)::after {
   z-index:0;
   content:""; position:absolute; inset:0; pointer-events:none;
@@ -442,6 +465,38 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   }
   .rows .poster::before { content:""; grid-area:1/1; width:100%; aspect-ratio:var(--mobile-card) }
   .poster-detail { grid-area:1/1; height:auto; overflow-wrap:anywhere }
+  /* Keep dense placement inside each month or a heading-free listing. */
+  .rows:not(:has(.poster-month)):has([data-official-poster]),
+  .poster-group:has([data-official-poster]) { grid-auto-flow:dense }
+  .poster-group:has([data-official-poster]) {
+    display:grid; grid-column:1/-1; grid-template-columns:var(--mobile-columns); gap:var(--mobile-gap);
+  }
+  .rows .poster[data-official-poster] {
+    grid-column:1/-1; min-height:0; background:#17101f;
+  }
+  .rows .poster[data-official-poster]::before { content:none }
+  .poster[data-official-poster] .poster-backdrop { display:none }
+  .poster[data-official-poster] .poster-art { position:static; align-self:center; min-width:0 }
+  .poster[data-official-poster] .poster-detail {
+    position:static; grid-area:auto; justify-content:center;
+  }
+  .poster[data-official-poster] .poster-detail::after { content:""; position:absolute; inset:0 }
+  .poster[data-official-poster] .poster-copy { background:none; padding:12px 12px 0 }
+  .poster[data-official-poster]:has(.event-source a) :is(.poster-city,.poster-genres) { margin-right:0 }
+  .poster[data-official-poster] .poster-credit {
+    position:relative; inset:auto; align-self:start; justify-self:start;
+    margin:0 12px; max-width:calc(100% - 24px); min-width:0; min-height:44px;
+    padding-block:6px; line-height:16px; white-space:normal; overflow-wrap:anywhere;
+  }
+  .poster[data-official-poster]:has(.event-source a) .poster-credit {
+    margin-bottom:10px; max-width:calc(100% - var(--poster-inset) - 62px);
+  }
+  .rows .poster[data-poster-shape="portrait"] {
+    grid-template-columns:44% minmax(0,1fr); grid-template-rows:1fr auto;
+  }
+  .poster[data-poster-shape="portrait"] .poster-art { grid-area:1/1/3/2; align-self:start }
+  .poster[data-poster-shape="portrait"] .poster-detail { grid-area:1/2 }
+  .poster[data-poster-shape="portrait"] .poster-credit { grid-area:2/2 }
   .poster .poster-date, .poster .poster-date:lang(ko), .poster:not(:has(.poster-photo)) .poster-date {
     font-size:var(--mobile-intro); font-weight:700;
   }

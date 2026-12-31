@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { datesVerified } from "./EventSource";
 import type { PublicEvent, getEventStats } from "../lib/events";
 import { festivalCopy, koreanEnabled, metadataDescription } from "../lib/i18n";
-import EventExplorer from "./EventExplorer";
+import EventExplorer, { type CardPosters } from "./EventExplorer";
 import { SubscribeForm } from "./Subscription";
 import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
@@ -25,6 +25,7 @@ function selectLanguage(lang: string) {
 }
 
 type Props = {
+  posters: CardPosters;
   guideSlugs: string[];
   promoIds: string[];
   listings: ListingLink[];
@@ -33,7 +34,7 @@ type Props = {
   contactEmail?: string;
 };
 
-export default function AtlasHome({ events, stats, contactEmail, listings, guideSlugs, promoIds }: Props) {
+export default function AtlasHome({ posters, events, stats, contactEmail, listings, guideSlugs, promoIds }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
@@ -69,7 +70,7 @@ export default function AtlasHome({ events, stats, contactEmail, listings, guide
         <link rel="canonical" href={siteOrigin + "/"} />
       </>}
       <SiteHeader lang={language} home onLanguage={selectLanguage} />
-      <EventExplorer guideSlugs={guideSlugs} contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
+      <EventExplorer posters={posters} guideSlugs={guideSlugs} contactEmail={contactEmail} en={en} events={events} live={stats.live} promoIds={promoIds}>
         <p className="hero-summary">{copy.summary(stats.events, stats.countries)} · <span>{copy.dates(checked)}</span></p>
       </EventExplorer>
       {(["cities", "months"] as const).map(kind => {
