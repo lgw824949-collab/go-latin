@@ -14,6 +14,8 @@ import { listingCopy } from "../lib/i18n";
 import { siteOrigin } from "../lib/site";
 
 const storageKey = "bachata-atlas-language";
+// 도시 링크가 이 개수 이상일 때만 홈에 도시 탐색 구역을 표시한다.
+const MIN_CITY_LINKS = 5;
 
 function selectLanguage(lang: string) {
   if (!koreanEnabled) return;
@@ -72,6 +74,7 @@ export default function AtlasHome({ events, stats, contactEmail, listings, guide
       </EventExplorer>
       {(["cities", "months"] as const).map(kind => {
         const links = listings.filter(item => item.path.startsWith("/" + kind + "/"));
+        if (kind === "cities" && links.length < MIN_CITY_LINKS) return null;
         return links.length > 0 && <section key={kind} data-listing={kind} className="w pt-8">
           <h2 className="mb-3 text-xl font-bold">{listingCopy[language][kind]}</h2>
           <div className="flex flex-wrap gap-2">

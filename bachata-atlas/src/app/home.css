@@ -453,6 +453,8 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   .org { margin-block:var(--mobile-section) }
 }
 @media(min-width:768px) {
+  [data-listing="months"]:not([data-listing="cities"] + *) { padding-top:40px }
+  [data-listing="months"] > h2 { margin-bottom:12px }
   #continents + #events { padding-inline:28px }
   .rows:has(.poster) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
   .rows .poster { height:400px }
