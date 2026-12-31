@@ -10,7 +10,6 @@ export const festivalCopy = {
   en: {
     festivals: "Festivals",
     find: "Find events",
-    map: "Map",
     regions: "Regions",
     host: "For organizers",
     list: "List your festival",
@@ -59,8 +58,6 @@ export const festivalCopy = {
     facebook: "Facebook",
     advertise: "For organizers",
     organizer: "Organizer? Add or correct",
-    show: "Show map",
-    hide: "Hide map",
     footer: "Dates can change. Please confirm with the organizer before you go.",
     rights: {
       before: "GO LATIN Festivals is an event guide, not the organizer of the events listed. Event names and trademarks belong to their respective owners. To request a change or removal, contact ",
@@ -68,8 +65,8 @@ export const festivalCopy = {
     },
     add: "Add your festival",
     language: "Language",
-    hostTitle: "Put your event on the map",
-    hostDetail: "Send us your event details. Once reviewed, your event will appear in the listings and on the map.",
+    hostTitle: "List your festival",
+    hostDetail: "Send us your event details. Once reviewed, your event will appear in the listings.",
     submit: "Submit an event",
     regionLabel: "Events by continent",
     clear: "Clear continent",
@@ -79,9 +76,6 @@ export const festivalCopy = {
     searchLabel: "Search events, cities or countries",
     lead: "Events are listed by month. Check official websites or social pages for details.",
     ended: "Ended",
-    go: "View on map",
-    mapTitle: "On the map",
-    mapLabel: "World map of events",
     social: "Social",
     body: "Please share the correct event dates (including the year) and the official website or social links to add or update.",
     regionsByCode: {
@@ -115,12 +109,10 @@ export const festivalCopy = {
     dates: (v: number) => `${v} ${v === 1 ? "date" : "dates"} verified`,
     happening: (live: number) => `${live} ${live === 1 ? "event" : "events"} happening now`,
     count: (place: string, count: number) => `${place}: ${count} ${count === 1 ? "event" : "events"}`,
-    pin: (city: string, count: number, name: string) => `${city} · ${count} · ${name}`,
   },
   ko: {
     festivals: "페스티벌",
     find: "페스티벌 찾기",
-    map: "지도",
     regions: "대륙별",
     host: "주최자 안내",
     list: "페스티벌 등록",
@@ -169,8 +161,6 @@ export const festivalCopy = {
     facebook: "페이스북",
     advertise: "주최자",
     organizer: "주최자이신가요? 수정·등록 요청",
-    show: "지도 보기",
-    hide: "지도 접기",
     footer: "일정은 바뀔 수 있어요. 참가 전에 꼭 주최자에게 확인해 주세요.",
     rights: {
       before: "GO LATIN Festivals는 페스티벌 정보를 안내하는 사이트이며, 각 페스티벌의 주최자가 아닙니다. 페스티벌 이름과 상표의 권리는 각 주최자에게 있습니다. 수정이나 삭제를 원하시면 ",
@@ -178,8 +168,8 @@ export const festivalCopy = {
     },
     add: "페스티벌 등록 문의",
     language: "언어",
-    hostTitle: "내 페스티벌도 지도에 올리고 싶다면",
-    hostDetail: "주최자라면 페스티벌 정보를 보내주세요. 확인 후 대륙별 목록과 지도에 올라가요.",
+    hostTitle: "페스티벌 등록",
+    hostDetail: "주최자라면 페스티벌 정보를 보내주세요. 확인 후 대륙별 목록에 올라가요.",
     submit: "페스티벌 등록",
     regionLabel: "대륙별 페스티벌",
     clear: "대륙 선택 해제",
@@ -189,9 +179,6 @@ export const festivalCopy = {
     searchLabel: "페스티벌명, 도시, 국가 검색",
     lead: "월별로 모았어요. 자세한 내용은 공식 사이트에서 확인하세요.",
     ended: "종료",
-    go: "지도에서 보기",
-    mapTitle: "지도로 보기",
-    mapLabel: "페스티벌 위치 세계지도",
     social: "SNS",
     body: "등록하거나 정정할 페스티벌 날짜(연도 포함)와 공식 사이트 또는 SNS 링크를 적어 주세요.",
     regionsByCode: {
@@ -225,7 +212,6 @@ export const festivalCopy = {
     dates: (v: number) => `일정 확인 완료 ${v}개`,
     happening: (live: number) => `지금 페스티벌 ${live}개 진행 중`,
     count: (place: string, count: number) => `${place} 페스티벌 ${count}개`,
-    pin: (city: string, count: number, name: string) => `${city} · ${count}개 · ${name}`,
   },
 };
 

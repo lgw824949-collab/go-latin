@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { festivalCopy, koreanPlace } from "../lib/i18n";
 import EventSource, { DateStatus, datesVerified, eventLink } from "./EventSource";
@@ -12,7 +12,6 @@ import type { PublicEvent } from "../lib/events";
 import "@fontsource/anton/latin-400.css";
 import { festivalPhoto } from "../lib/cityPhotos";
 import HeroPhotos from "./HeroPhotos";
-import DotMap from "./DotMap";
 
 import asia from "../../public/continents/asia.webp";
 import europe from "../../public/continents/europe.webp";
@@ -53,15 +52,6 @@ function filterOptions(events: PublicEvent[], en: boolean) {
     months: Array.from(months).sort(),
     countries: Array.from(countries).sort((a, b) => a[1].localeCompare(b[1], en ? "en" : "ko")),
   };
-}
-
-function highlight(id: string) {
-  requestAnimationFrame(() => {
-    const target = document.getElementById(id);
-    target?.scrollIntoView({ block: "center", behavior: "instant" });
-    target?.classList.add("flash");
-    setTimeout(() => target?.classList.remove("flash"), 1800);
-  });
 }
 
 export function EventItem({ event, en, contactEmail, mobileHidden, hasPromo = false }: {
@@ -110,27 +100,6 @@ type Props = { contactEmail?: string; en: boolean; events: PublicEvent[]; live: 
 
 export default function EventExplorer({ contactEmail, en, events, live, children, guideSlugs, promoIds }: Props) {
   const promos = new Set(promoIds);
-  const [mapOpen, setMapOpen] = useState(false);
-  useEffect(() => {
-    function revealMap() {
-      if (location.hash === "#world") setMapOpen(true);
-    }
-    function onMenu(event: MouseEvent) {
-      if (!(event.target instanceof Element && event.target.closest('nav a[href="#world"]'))) return;
-      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
-      event.preventDefault();
-      setMapOpen(true);
-      window.history.replaceState(null, "", "#world");
-      requestAnimationFrame(() => document.getElementById("world")?.scrollIntoView({ behavior: "instant" }));
-    }
-    revealMap();
-    window.addEventListener("hashchange", revealMap);
-    document.addEventListener("click", onMenu);
-    return () => {
-      window.removeEventListener("hashchange", revealMap);
-      document.removeEventListener("click", onMenu);
-    };
-  }, []);
   const copy = festivalCopy[en ? "en" : "ko"];
   const params = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -182,22 +151,12 @@ export default function EventExplorer({ contactEmail, en, events, live, children
   const offset = useTabs ? ordered.findIndex(event => event.start_date.startsWith(selected)) : 0;
   const remaining = (useTabs ? monthCounts.get(selected)! : matches.length) - 6;
   const [expanded, setExpanded] = useState(false);
-  const pendingRow = useRef("");
   const year = String(new Date().getFullYear());
 
   function changeFilters(changes: Partial<Record<FilterKey, string>>) {
     setExpanded(false);
-    pendingRow.current = "";
     updateUrl(changes);
   }
-
-  useEffect(() => {
-    const id = pendingRow.current;
-    if (id && document.getElementById(id)?.offsetWidth) {
-      pendingRow.current = "";
-      highlight(id);
-    }
-  });
 
   useEffect(() => {
     const tab = document.querySelector<HTMLElement>(".month-tabs [aria-pressed=true]");
@@ -212,19 +171,6 @@ export default function EventExplorer({ contactEmail, en, events, live, children
     changeFilters(Object.fromEntries(filterKeys.map(key => [key, ""])));
   }
 
-  function showRow(event: PublicEvent) {
-    const clear = !matchedIds.has(event.id);
-    if (clear) setSearch("");
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      updateUrl({ ...(clear ? { continent: "", q: "" } : {}), m: event.start_date.slice(0, 7) });
-      setExpanded(true);
-      if (document.getElementById(event.id)?.offsetWidth) highlight(event.id);
-      else pendingRow.current = event.id;
-    } else {
-      if (clear) changeFilters({ continent: "", q: "" });
-      highlight(event.id);
-    }
-  }
 
   return (
     <>
@@ -339,14 +285,6 @@ export default function EventExplorer({ contactEmail, en, events, live, children
             {!expanded && remaining > 0 && <button className="tab mobile-more" onClick={() => setExpanded(true)}>
               {en ? "Show more (" + remaining + " left)" : "더 보기 (남은 " + remaining + "개)"}
             </button>}
-          </div>
-        </section>
-        <section id="world" className="map-section" data-map-open={mapOpen}>
-          <div className="w">
-            <h2>{copy.mapTitle}</h2>
-            <button className="mobile-map" aria-controls="world-pins" aria-expanded={mapOpen}
-              onClick={() => setMapOpen(open => !open)}>{mapOpen ? copy.hide : copy.show}</button>
-            <DotMap en={en} events={localized} matches={matches} onSelect={showRow} />
           </div>
         </section>
       </main>

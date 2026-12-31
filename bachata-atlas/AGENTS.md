@@ -10,7 +10,7 @@
 전 세계 바차타 파티·페스티벌 정보를 **한 곳에 모아 보여주는 웹 플랫폼**.
 
 - 인스타그램, 각국 홈페이지에 흩어진 행사 일정을 **대륙별**로 모은다.
-- 홈에 들어오면 도트 세계지도와 목록으로 "지금 어디서 열리는지"가 바로 보여야 한다.
+- 홈에서는 지금 어디서 행사가 열리는지 대륙 사진과 목록으로 보여 준다. 도트 지도는 2026-12-31에 뺐다.
 - 수익 모델: 메인 화면 **광고 슬롯 1~5순위**를 주최자에게 판매한다.
 - 대상: 해외 여행 중 파티를 찾는 댄서, 행사를 알리고 싶은 주최자.
 - 화면은 영어만 보여 준다. 한국어 문구는 보관하고 koreanEnabled로 다시 켤 수 있다. 개인정보 안내만 한국어도 제공한다. 이용자는 무료, 주최자는 유료다.
@@ -41,7 +41,7 @@
 ├─ scripts/seed-events.ts                # events.json → Supabase 업서트
 ├─ src/
 │  ├─ app/                               # 라우트 (page.tsx, layout.tsx, /events/[slug], /host, /admin)
-│  ├─ components/                        # NavBar, Hero, DotMap, StatsBar, EventList, ContinentGrid, AdStrip, HostCta, Footer
+│  ├─ components/                        # NavBar, Hero, StatsBar, EventList, ContinentGrid, AdStrip, HostCta, Footer
 │  ├─ lib/supabase/                      # server.ts, client.ts (분리)
 │  ├─ lib/events.ts                      # 조회 함수, 필터, 검색
 │  ├─ lib/continents.ts                  # 대륙 코드/한글명/국가 매핑
@@ -94,12 +94,12 @@ NEXT_PUBLIC_SITE_URL=
 ### 1단계 — PC 홈 (시안 그대로)
 시안 `design/reference-pc.html`의 구성을 **데이터만 DB로 바꿔서** 그대로 구현한다.
 
-1. 상단 고정 네비게이션 (행사 찾기 / 지도 / 대륙별 / 행사 등록 / KO·EN / "행사 올리기" 버튼)
-2. Hero: 좌측 카피 + CTA 2개, 우측 **도트 세계지도** (행사가 있는 도시에 핀, 진행 중은 핑 애니메이션)
+1. 상단 고정 네비게이션 (행사 찾기 / 대륙별 / 행사 등록 / KO·EN / "행사 올리기" 버튼)
+2. Hero: 좌측 카피 + CTA 2개
 3. 통계 바: 등록된 행사 / 나라 / 대륙 / 지금 진행 중 (DB에서 계산)
 4. 대륙별 카드 6개 (대륙명과 행사 수, 높이 80~100px)
 5. "곧 열리는 행사" 목록: 대륙 탭 + 검색(행사명·도시·나라) + 행 클릭 시 공식 사이트, "지도에서 보기" 버튼
-6. "우리 행사도 지도에 올리고 싶다면" CTA 배너
+6. "페스티벌 등록" CTA 배너
 7. 푸터
 
 ### 2단계 — 광고 슬롯 (기본안, 변경 가능)
@@ -135,26 +135,19 @@ NEXT_PUBLIC_SITE_URL=
 - 컨테이너: 최대 폭 1160px, 좌우 패딩 28px
 - 네비: sticky, 높이 64px, 배경 `rgba(23,8,31,.96)` + blur
 - Hero: 2열 `1fr 1.15fr`, 배경 `radial-gradient(90% 120% at 80% 30%, #3a1752, #17081f 70%)`, 제목 50px
-- 상태 색: 진행 중 `--pink`, 예정 `--gold`. 진행 중 핀만 ping 애니메이션 (`prefers-reduced-motion` 시 끔)
+- 상태 색: 진행 중 `--pink`, 예정 `--gold`.
 - 행사 행 그리드: `78px 44px 1fr 170px 96px 96px` (날짜 / 국기 / 이름·장소 / 종류 / 상태 배지 / 지도 버튼)
 - 대륙 카드: 6열, 다크 카드, 숫자는 `--gold` 34px
 - CTA 배너: `linear-gradient(120deg,#ff4d8d,#7a3dff)`, 라운드 24px
 - 반응형: 900px 이하에서 Hero 1열, 대륙 카드 2열, 행사 행은 날짜·이름·배지만 남김 (시안의 `@media` 참고). **별도 모바일 디자인은 아직 없으니 이 폴백만 구현한다.**
 
-### 도트 세계지도
-- SVG `viewBox="0 0 500 200"`, 육지는 도트(원) 그리드
-- 육지 그리드 데이터 `LAND` 배열은 시안 파일의 것을 **그대로 복사**해 `src/components/DotMap` 안에 상수로 둔다 (임의로 새로 만들지 않는다)
-- 좌표 변환: `x = (lng + 180) / 7.2 * 10`, `y = (80 - lat) / 7 * 10`
-- 같은 도시는 핀 1개로 합친다. 핀 클릭 → 목록에서 해당 행으로 스크롤 + 잠깐 하이라이트
-- 대륙 탭/검색 필터에 맞지 않는 핀은 `opacity .15`로 흐리게
-
 ### 접근성
-- 탭 버튼에 `aria-pressed`, 지도에 `role="img"` + `aria-label`, 포커스 링 `2px solid var(--pink)`
+- 탭 버튼에 `aria-pressed`, 포커스 링 `2px solid var(--pink)`
 
 ## 6. 코딩 규칙
 
 - TypeScript `strict`. `any` 금지. DB 타입은 `supabase gen types typescript`로 생성해 `src/types/db.ts`에 둔다.
-- 서버 컴포넌트 우선. 대륙 탭·검색·지도 인터랙션만 클라이언트 컴포넌트로 분리한다.
+- 서버 컴포넌트 우선. 대륙 탭·검색 인터랙션만 클라이언트 컴포넌트로 분리한다.
 - 데이터 조회는 `src/lib/events.ts`를 거친다. 컴포넌트에서 Supabase를 직접 호출하지 않는다.
 - 클라이언트에는 anon key만 쓴다. service role key는 `scripts/`와 서버 전용 코드에서만 사용한다.
 - 쓰기 권한은 **RLS가 최종 방어선**이다. 코드에서 우회하지 않는다.
@@ -171,7 +164,7 @@ NEXT_PUBLIC_SITE_URL=
 1. **프로젝트 초기화** — Next.js + TS + Tailwind 생성, 폰트·토큰 설정, `.env.example`, 빈 홈 화면
 2. **DB 적용** — `0001_init.sql`을 Supabase에 적용, `events`/`ad_slots` 확인, 타입 생성
 3. **시드** — `scripts/seed-events.ts` 작성: `data/events.json`을 읽어 `slug` 기준 upsert (`source = 'seed'`), 실행 후 총 131건·대륙별 건수 출력
-4. **데이터 레이어** — `lib/events.ts` (목록·대륙 필터·검색·통계·핀용 도시 집계)
+4. **데이터 레이어** — `lib/events.ts` (목록·대륙 필터·검색·통계)
 5. **홈 화면 1단계** — 5장 디자인 기준대로 시안과 나란히 비교하며 구현
 6. **Vercel 배포** — GitHub 연동, 환경 변수 등록, preview/production 확인
 7. (요청 시) 2단계 광고 슬롯 → 3단계 주최자/관리자
@@ -190,7 +183,7 @@ NEXT_PUBLIC_SITE_URL=
 - [ ] `npm run build` / `npm run lint` / `npx tsc --noEmit` 통과
 - [ ] Supabase `events` 131건, 6개 대륙, 43개 국가가 보인다
 - [ ] 홈 통계 바 숫자가 DB와 일치하고 "지금 진행 중"은 날짜로 계산된다
-- [ ] 대륙 탭·검색·"지도에서 보기"·핀 클릭이 시안과 같은 방식으로 동작한다
+- [ ] 대륙 탭과 검색이 시안과 같은 방식으로 동작하고, 상세 화면의 "지도에서 보기"가 장소를 연다
 - [ ] 종료된 행사는 기본 목록에서 숨겨진다
 - [ ] 900px 이하에서 레이아웃이 깨지지 않는다
 - [ ] 브라우저 번들에 service role key가 없다

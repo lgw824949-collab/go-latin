@@ -22,7 +22,6 @@ export default function SiteHeader({ lang, home = false, onLanguage }: Props) {
   const base = home ? "" : "/?lang=" + lang;
   const links = [
     ["#events", copy.find],
-    ["#world", copy.map],
     ["#continents", copy.regions],
     ["#host", copy.host],
   ] as const;
