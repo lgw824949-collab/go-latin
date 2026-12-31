@@ -101,7 +101,7 @@ function MonthHeading({ month, count, en, mobileHidden }: { mobileHidden: boolea
   return (
     <h3 className="poster-month" data-month={month} data-mobile-hidden={mobileHidden || undefined}>
       {eventDate(en, month, null, "heading")}
-      <span data-count={count}>{count}{en ? (count === 1 ? " event" : " events") : "개 행사"}</span>
+      <span data-count={count}>{en ? count + (count === 1 ? " event" : " events") : `페스티벌 ${count}개`}</span>
     </h3>
   );
 }
@@ -258,7 +258,7 @@ export default function EventExplorer({ contactEmail, en, events, live, children
               </span>
               <span className="ct-caption">
                 <span className="ct-name">{copy.regionsByCode[code]}</span>
-                <span className="ct-count">{count}{en ? (count === 1 ? " event" : " events") : "개 행사"}</span>
+                <span className="ct-count">{en ? count + (count === 1 ? " event" : " events") : `페스티벌 ${count}개`}</span>
               </span>
             </button>;
           })}</div>

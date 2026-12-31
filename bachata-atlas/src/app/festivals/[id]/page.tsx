@@ -328,7 +328,7 @@ export default async function FestivalPage({ params }: Props) {
         </article>
         <FestivalGuide slug={event.slug} lang={guideLang} />
         {related.length > 0 && <section className="festival-related">
-          <h2>{en ? copy.related + " " + region : "관련 행사 · " + region}</h2>
+          <h2>{en ? copy.related + " " + region : "관련 페스티벌 · " + region}</h2>
           <div className="rows">
             {related.map(item => {
               const image = festivalPhoto(item);
