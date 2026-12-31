@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { datesVerified } from "./EventSource";
 import type { PublicEvent, getEventStats } from "../lib/events";
-import { festivalCopy, metadataDescription } from "../lib/i18n";
+import { festivalCopy, koreanEnabled, metadataDescription } from "../lib/i18n";
 import EventExplorer from "./EventExplorer";
 import { SubscribeForm } from "./Subscription";
 import SiteHeader from "./SiteHeader";
@@ -16,6 +16,7 @@ import { siteOrigin } from "../lib/site";
 const storageKey = "bachata-atlas-language";
 
 function selectLanguage(lang: string) {
+  if (!koreanEnabled) return;
   const url = new URL(window.location.href);
   url.searchParams.set("lang", lang);
   window.history.replaceState(null, "", url);
@@ -34,7 +35,7 @@ export default function AtlasHome({ events, stats, contactEmail, listings, guide
   const router = useRouter();
   const params = useSearchParams();
   const lang = params.get("lang");
-  const en = lang !== "ko";
+  const en = !koreanEnabled || lang !== "ko";
   const language = en ? "en" : "ko";
   const copy = festivalCopy[en ? "en" : "ko"];
   const checked = events.filter(event => event.status !== "ended" && datesVerified(event)).length;
@@ -45,6 +46,7 @@ export default function AtlasHome({ events, stats, contactEmail, listings, guide
     document.querySelectorAll<HTMLMetaElement>(
       'meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]'
     ).forEach(tag => { tag.content = metadataDescription[language]; });
+    if (!koreanEnabled) return;
     try {
       if (lang === "en" || lang === "ko") {
         localStorage.setItem(storageKey, lang);

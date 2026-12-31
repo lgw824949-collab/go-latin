@@ -1,3 +1,6 @@
+// true로 바꾸면 한국어 화면과 KO/EN 버튼이 다시 켜진다.
+export const koreanEnabled: boolean = false;
+
 export const brand = "GO LATIN Festivals";
 export const languages = { ko: "KO", en: "EN" };
 export const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -13,7 +16,7 @@ export const festivalCopy = {
     list: "List your festival",
     menu: "Menu",
     loading: "Loading events",
-    hero: "Find Latin dance festivals anywhere in the world",
+    hero: "New city. Same music.",
     browse: "Browse events",
     listMine: "List your festival",
     regionTitle: "Where are you headed?",
@@ -108,7 +111,7 @@ export const festivalCopy = {
       latin_mix: "Latin Mix",
       afro_latin: "Afro-Latin",
     } as Record<string, string>,
-    summary: (n: number, c: number) => `${n} upcoming & live ${n === 1 ? "event" : "events"} · ${c} ${c === 1 ? "country" : "countries"}`,
+    summary: (n: number, c: number) => `${n} Latin dance ${n === 1 ? "festival" : "festivals"} · ${c} ${c === 1 ? "country" : "countries"}`,
     dates: (v: number) => `${v} ${v === 1 ? "date" : "dates"} verified`,
     happening: (live: number) => `${live} ${live === 1 ? "event" : "events"} happening now`,
     count: (place: string, count: number) => `${place}: ${count} ${count === 1 ? "event" : "events"}`,
@@ -227,7 +230,7 @@ export const festivalCopy = {
 };
 
 export const metadataDescription = {
-  en: brand + " — " + festivalCopy.en.hero + ".",
+  en: "GO LATIN Festivals — Find Latin dance festivals anywhere in the world.",
   ko: "GO LATIN Festivals — 전 세계 라틴 댄스 페스티벌을 한곳에서 찾아보세요.",
 };
 

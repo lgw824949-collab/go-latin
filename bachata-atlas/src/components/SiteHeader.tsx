@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { brand, festivalCopy, languages } from "../lib/i18n";
+import { brand, festivalCopy, koreanEnabled, languages } from "../lib/i18n";
 import "../app/home.css";
 
 type Lang = "en" | "ko";
@@ -56,11 +56,13 @@ export default function SiteHeader({ lang, home = false, onLanguage }: Props) {
         </div>
         {links.map(([hash, text]) => <a key={hash} href={base + hash}>{text}</a>)}
         <span className="sp" />
-        <div className="languages" role="group" aria-label={copy.language}>
-          {onLanguage
-            ? <button type="button" onClick={() => onLanguage(other)}>{label}</button>
-            : <a href={"?lang=" + other} hrefLang={other}>{label}</a>}
-        </div>
+        {koreanEnabled && (
+          <div className="languages" role="group" aria-label={copy.language}>
+            {onLanguage
+              ? <button type="button" onClick={() => onLanguage(other)}>{label}</button>
+              : <a href={"?lang=" + other} hrefLang={other}>{label}</a>}
+          </div>
+        )}
         <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open}
           aria-controls="site-menu" onClick={() => setOpen(value => !value)}>
           {copy.menu}

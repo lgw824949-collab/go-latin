@@ -241,7 +241,8 @@ html[lang=en] .hero h1 { overflow-wrap:anywhere }
   nav .sp, nav .service-links { display:none }
   nav .languages { margin-left:auto; margin-right:var(--mobile-gap) }
   nav .languages :is(a,button) { padding-inline:0 }
-  nav .menu-toggle { padding-inline:10px }
+  nav .menu-toggle { margin-left:auto; padding-inline:10px }
+  nav .languages + .menu-toggle { margin-left:0 }
   html { scroll-padding-top:60px }
   [data-listing="months"] { display:none }
   [data-listing="cities"] { padding-block:0; background:#120d18; color:white }

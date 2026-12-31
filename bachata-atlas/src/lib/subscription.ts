@@ -1,5 +1,5 @@
 import "server-only";
-import { mailCopy } from "./i18n";
+import { koreanEnabled, mailCopy } from "./i18n";
 
 type Action = "subscribe_request" | "subscribe_confirm" | "unsubscribe";
 
@@ -17,8 +17,8 @@ function normalizeEmail(value: unknown) {
 export async function subscription(request: Request, action: Action) {
   const input = await request.json().catch(() => null);
   const signup = action === "subscribe_request";
-  const lang = input?.lang === "ko" ? "ko" : "en";
-  const message = signup ? mailCopy[lang].accepted : mailCopy.ko.processed;
+  const lang = koreanEnabled && input?.lang === "ko" ? "ko" : "en";
+  const message = signup ? mailCopy[lang].accepted : mailCopy[koreanEnabled ? "ko" : "en"].processed;
   const reply = () => Response.json({ message });
   if (signup && input?.website) return reply();
   const email = normalizeEmail(input?.email);

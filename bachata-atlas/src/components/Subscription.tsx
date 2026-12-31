@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { brand, languages, mailCopy } from "../lib/i18n";
+import { brand, koreanEnabled, languages, mailCopy } from "../lib/i18n";
 
 type Lang = keyof typeof mailCopy;
 type State = "accepted" | "error" | "busy" | "invalid" | "missing" | "processed";
@@ -63,8 +63,10 @@ export function MailPage({ lang, page, contact }: {
 
   return <main className="info-page mx-auto max-w-2xl px-5 py-10 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap justify-between gap-3">
-      <a className="font-black" href={"/?lang=" + lang}>{brand}</a>
-      <a href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>
+      <a className="font-black" href={"/?lang=" + (koreanEnabled ? lang : "en")}>{brand}</a>
+      {(page === "privacy" || koreanEnabled) && (
+        <a href={lang === "en" ? "?lang=ko" : "?lang=en"}>{languages.ko} / {languages.en}</a>
+      )}
     </header>
     <article className="mt-10 grid gap-5 rounded-3xl border border-line bg-white p-6 sm:p-10">
       <h1 className="text-3xl">{copy[page]}</h1>
