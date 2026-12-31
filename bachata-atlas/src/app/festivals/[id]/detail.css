@@ -125,7 +125,6 @@
 .guide-accounts a { font-size:14px; min-height:44px }
 .festival-related { margin-top:48px; border-top:1px solid #403448; padding-top:32px }
 .festival-related h2 { font-size:clamp(23px,3vw,32px); font-weight:800; margin-bottom:18px }
-.festival-related .rows:has(.poster) { grid-template-columns:repeat(3,minmax(0,1fr)) }
 @media(min-width:768px) {
   .festival-split:has(.guide-schedule) { grid-template-rows:auto 1fr; align-items:start; row-gap:24px }
   .festival-split:has(.guide-schedule) .festival-info { grid-column:2; grid-row:1 / 3 }
@@ -192,10 +191,10 @@
   }
   .festival-related { min-width:0 }
   .festival-related .rows:has(.poster) {
-    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:156px;
-    gap:var(--mobile-gap); overflow-x:auto; scroll-snap-type:x mandatory;
+    grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:var(--card-related-width);
+    overflow-x:auto; scroll-snap-type:x mandatory;
   }
-  .festival-related .rows .poster { scroll-snap-align:start; min-height:0; aspect-ratio:5/8 }
+  .festival-related .rows .poster { scroll-snap-align:start; }
 }
 
 .ticket-bar { display:none }

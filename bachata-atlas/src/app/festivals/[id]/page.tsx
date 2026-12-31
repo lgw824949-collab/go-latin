@@ -15,6 +15,7 @@ import { canSaveCalendar } from "../../../lib/calendar";
 import { getPromos } from "../../../lib/promos";
 import CopyPromo from "../../../components/CopyPromo";
 import { getListings } from "../../../lib/listings";
+import { EventItem } from "../../../components/EventExplorer";
 import EventSource, { DateStatus, eventLink } from "../../../components/EventSource";
 import { eventDate } from "../../../lib/eventDates";
 import { getEvents } from "../../../lib/events";
@@ -205,7 +206,8 @@ export default async function FestivalPage({ params }: Props) {
     {ticketLabel}
   </a>;
   const remaining = event.status === "upcoming" && !event.needs_check && countdown(event.start_date);
-  const promo = (await getPromos(event.id)).get(event.id);
+  const promos = await getPromos();
+  const promo = promos.get(event.id);
   const poster = eventPosters.get(event.slug);
   const photo = festivalPhoto(event);
   const cityPhoto = photo?.startsWith("/cities/");
@@ -330,29 +332,10 @@ export default async function FestivalPage({ params }: Props) {
         {related.length > 0 && <section className="festival-related">
           <h2>{en ? copy.related + " " + region : "관련 페스티벌 · " + region}</h2>
           <div className="rows">
-            {related.map(item => {
-              const image = festivalPhoto(item);
-              const itemCity = en ? item.city_en || item.city : koreanPlace(item.city);
-              return <article key={item.id} className="r poster" data-genre={item.dance_types[0]} data-status={item.status}
-                data-instagram={eventLink(item, copy)?.label === copy.instagram || undefined}>
-                {image && <Image className="poster-photo" src={image} alt="" fill loading="lazy" unoptimized />}
-                <Link className="poster-detail" prefetch={false} title={item.name}
-                  href={`/festivals/${encodeURIComponent(item.slug)}?lang=${lang}`}>
-                  <div className="date-line">
-                    <div className="poster-date">{eventDate(en, item.start_date, item.end_date)}</div>
-                    <DateStatus event={item} en={en} />
-                  </div>
-                  <div className="poster-tags">
-                    {item.status !== "upcoming" && <strong>{copy[item.status]}</strong>}
-                    {item.is_verified && <span aria-label={copy.verified}>★</span>}
-                  </div>
-                  <b className="poster-name title-clamp">{item.name}</b>
-                  <span className="poster-city" title={itemCity}>{itemCity}</span>
-                  <span className="poster-genres">{item.dance_types.map(g => copy.genres[g] ?? g).join(" · ")}</span>
-                </Link>
-                <EventSource event={item} en={en} />
-              </article>;
-            })}
+            {related.map(item => (
+              <EventItem key={item.id} event={item} en={en} poster={eventPosters.get(item.slug)}
+                contactEmail={contactEmail} hasPromo={promos.has(item.id)} />
+            ))}
           </div>
         </section>}
       </main>

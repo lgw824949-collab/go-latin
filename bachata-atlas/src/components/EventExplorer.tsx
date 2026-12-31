@@ -58,50 +58,43 @@ type CardPoster = { src: string; width: number; height: number; credit: string; 
 export type CardPosters = ReadonlyMap<string, CardPoster>;
 
 export function EventItem({ poster, event, en, contactEmail, mobileHidden, hasPromo = false }: {
-  poster?: CardPoster; event: PublicEvent; en: boolean; contactEmail?: string; listing?: boolean; mobileHidden?: boolean; hasPromo?: boolean;
+  poster?: CardPoster; event: PublicEvent; en: boolean; contactEmail?: string; mobileHidden?: boolean; hasPromo?: boolean;
 }) {
   const copy = festivalCopy[en ? "en" : "ko"];
-  const city = en ? event.city : koreanPlace(event.city);
+  const city = en ? event.city_en || event.city : koreanPlace(event.city);
   const href = `/festivals/${encodeURIComponent(event.slug)}?lang=${en ? "en" : "ko"}`;
   const photo = poster ? null : festivalPhoto(event);
   const genres = event.dance_types.map(code => copy.genres[code] ?? code).join(" · ");
-  const genre = event.dance_types[0] || "other";
-  const details = <>
-    <div className="date-line">
-      <div className="poster-date">{eventDate(en, event.start_date, event.end_date)}</div>
-      <DateStatus event={event} en={en} />
-    </div>
-    <div className="poster-tags">
-      {event.status !== "upcoming" && <strong>{event.status === "live" ? "LIVE" : copy.ended}</strong>}
-      {hasPromo && <strong>CODE</strong>}
-      {event.is_verified && <span aria-label={copy.verified} title={copy.verified}>★</span>}
-    </div>
-    <b className="poster-name title-clamp">{event.name}</b>
-    <span className="poster-city" title={city}>{city}</span>
-    {genres && <span className="poster-genres" title={genres}>{genres}</span>}
-  </>;
+  const link = eventLink(event, copy);
   return (
-    <article data-official-poster={poster ? true : undefined} data-mobile-hidden={mobileHidden || undefined} className="r poster" id={event.id} data-genre={genre} data-status={event.status}
-      data-poster-shape={poster && (poster.height > poster.width ? "portrait" : "landscape")}
-      data-instagram={eventLink(event, copy)?.label === copy.instagram || undefined}>
-      {poster && <>
-        <Image className="poster-backdrop" src={poster.src} alt="" aria-hidden="true" fill unoptimized />
-        <Image className="poster-photo poster-art" src={poster.src} alt=""
-          width={poster.width} height={poster.height} unoptimized />
-      </>}
-      {photo && <Image className="poster-photo" src={photo} alt=""
-        fill loading="lazy" unoptimized />}
-      <a className="poster-detail" href={href} title={event.name}>
-        {poster ? <div className="poster-copy">{details}</div> : details}
-      </a>
-      {poster && <a className="poster-credit" href={poster.url} target="_blank"
-        rel="noopener noreferrer" aria-label={poster.credit}>
-        {en ? "Photo: " : "사진: "}
-        {poster.credit.match(/@[\w.]+/)?.[0].split(".").map((part, index) => (
-          <Fragment key={index}>{index > 0 && <>.<wbr /></>}{part}</Fragment>
-        ))}
-      </a>}
-      <EventSource event={event} en={en} contactEmail={contactEmail} />
+    <article className="poster" id={event.id} data-genre={event.dance_types[0] || "other"} data-status={event.status}
+      data-mobile-hidden={mobileHidden || undefined} data-instagram={link?.label === copy.instagram || undefined}>
+      <div className="poster-media">
+        {poster && <Image className="poster-backdrop" src={poster.src} alt="" fill unoptimized />}
+        {poster ? <Image className="poster-art" src={poster.src} alt="" fill unoptimized />
+          : photo && <Image src={photo} alt="" fill unoptimized />}
+      </div>
+      <div className="poster-copy">
+        <div className="poster-date">{eventDate(en, event.start_date, event.end_date)}</div>
+        <div className="poster-tags">
+          <DateStatus event={event} en={en} />
+          {event.status !== "upcoming" && <strong>{event.status === "live" ? "LIVE" : copy.ended}</strong>}
+          {hasPromo && <strong>CODE</strong>}
+          {event.is_verified && <span aria-label={copy.verified} title={copy.verified}>★</span>}
+        </div>
+        <a className="poster-detail" href={href} title={event.name}>
+          <span className="poster-name">{event.name}</span>
+        </a>
+        <span className="poster-city" title={city}>{city}</span>
+        <span className="poster-genres" title={genres}>{genres}</span>
+        {poster && <a className="poster-credit" href={poster.url} target="_blank"
+          rel="noopener noreferrer" aria-label={poster.credit}>
+          <span>Photo: </span>{poster.credit.match(/@[\w.]+/)?.[0] ?? poster.credit}
+        </a>}
+        {link || contactEmail
+          ? <EventSource event={event} en={en} contactEmail={link ? undefined : contactEmail} />
+          : <div className="event-source"><a href={href}>{event.name}</a></div>}
+      </div>
     </article>
   );
 }
@@ -296,12 +289,10 @@ export default function EventExplorer({ posters, contactEmail, en, events, live,
                 return (
                   <Fragment key={key}>
                     <MonthHeading mobileHidden={mobileHidden} month={key} count={events.length} en={en} />
-                    <div className="poster-group" data-mobile-hidden={mobileHidden || undefined}>
-                      {events.map((event, index) => (
-                        <EventItem key={event.id} poster={posters.get(event.slug)} mobileHidden={index >= limit}
-                          contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
-                      ))}
-                    </div>
+                    {events.map((event, index) => (
+                      <EventItem key={event.id} poster={posters.get(event.slug)} mobileHidden={mobileHidden || index >= limit}
+                        contactEmail={contactEmail} en={en} event={event} hasPromo={promos.has(event.id)} />
+                    ))}
                   </Fragment>
                 );
               })}

@@ -308,7 +308,6 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 }
 
 /* C-15f: 긴 제목 2줄, 모바일 장르, 필터 버튼 44px */
-.title-clamp { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden }
 .mobile-clear, .reset-filters { min-height:44px; display:inline-flex; align-items:center }
 #continents + #events {
   background:#120d18;
@@ -324,79 +323,59 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 #events .rows { border:0; background:transparent; overflow:visible }
 #events :focus-visible { outline:3px solid #ffc04d; outline-offset:2px }
 .rows:has(.poster) {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+
+  display:grid; grid-template-columns:repeat(var(--card-columns),minmax(0,1fr)); gap:var(--card-gap);
   border:0; border-radius:0; background:transparent;
 }
-.poster-group { display:contents }
 .poster-month {
   grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px; align-items:baseline;
   margin:18px 0 4px; font-size:32px; font-weight:900; line-height:1.2;
 }
 .poster-month span { color:#d3c8df; font-size:16px; font-weight:500 }
 .poster-month span { margin-left:auto; white-space:nowrap }
-.rows .poster {
-  --accent:#cbbfff;
-  position:relative; isolation:isolate; display:block; overflow:clip;
-  height:270px; padding:0; border:1px solid #372a44; border-radius:16px;
-  background:#1f1729; color:white;
+.poster {
+  position:relative; min-width:0; box-sizing:border-box; overflow:hidden;
+  background:var(--card-bg); color:white; border-radius:var(--card-radius);
 }
-.poster[data-genre^="bachata"] { --accent:#ff79aa }
-.poster[data-genre^="salsa"] { --accent:#ffa962 }
-.poster[data-genre^="kizomba"] { --accent:#b99bff }
-.poster[data-genre^="zouk"] { --accent:#55e0bf }
-.rows .poster:has(.poster-photo) { border:0 }
-.poster-photo { object-fit:cover; transition:transform .5s }
-.poster:hover .poster-photo:not(.poster-art) { transform:scale(1.05) }
-.poster-backdrop { object-fit:cover; filter:blur(18px); transform:scale(1.15) }
-.poster-art { position:absolute; inset:0 0 auto; width:100%; height:auto; transition:none }
-.poster[data-official-poster] { --poster-inset:12px }
-@media (min-width:768px) {
-  .poster[data-official-poster] { --poster-inset:18px }
-}
-.poster[data-official-poster]:has(.poster-photo)::after { content:none }
-.poster[data-official-poster] .poster-detail { padding:0; min-width:0 }
+.poster[data-status="ended"] { opacity:.65 }
+.poster[data-status="live"] { outline:2px solid white; outline-offset:-2px }
+.poster-media { position:relative; width:100%; aspect-ratio:var(--card-ratio); overflow:clip }
+.poster-media img { object-fit:cover; object-position:center }
+.poster-media .poster-art { object-fit:contain }
+.poster-backdrop { filter:blur(var(--card-blur)) brightness(var(--card-brightness)); transform:scale(var(--card-scale)) }
 .poster-copy {
-  display:flex; flex-direction:column; padding:36px var(--poster-inset) 44px;
-  background:linear-gradient(transparent,rgba(12,8,18,.94) 36px,rgba(12,8,18,.98));
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--card-rows);
+  height:var(--card-copy); padding:var(--card-padding); row-gap:var(--card-row-gap); line-height:1.2;
 }
-.poster-copy > * { flex:none; margin-top:0 }
-.poster-copy .poster-city:last-child { margin-bottom:0 }
-.poster-credit {
-  position:absolute; z-index:2; left:var(--poster-inset); bottom:0;
-  max-width:calc(100% - var(--poster-inset) - 62px);
-  font-size:12px; line-height:44px; color:#dedbe3;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.poster-credit:hover { text-decoration:underline }
-.poster-credit:focus-visible { outline:3px solid #ffc04d; outline-offset:-3px }
-.poster:has(.poster-photo)::after {
-  z-index:0;
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(transparent 28%,rgba(12,8,18,.78) 56%,rgba(12,8,18,.95) 100%);
-}
-.rows .poster[data-status="ended"] { opacity:.65 }
-.rows .poster[data-status="live"] { border:2px solid white }
-.poster-detail {
-  position:relative; z-index:1; display:flex; flex-direction:column;
-  justify-content:flex-end; height:100%; padding:12px; box-sizing:border-box; color:white;
-}
-.poster-detail > * { flex:none; margin-top:0 }
-.poster .poster-detail:focus-visible,#events .poster-detail:focus-visible { outline:3px solid #ffc04d; outline-offset:-4px }
-.poster-date,.poster-name { font-family:Anton,"Noto Sans KR Variable",sans-serif; font-weight:400; text-transform:uppercase }
-.poster-date { font-size:22px; line-height:1.1; color:white; margin:0; text-shadow:0 1px 8px rgba(0,0,0,.6) }
-.poster:not(:has(.poster-photo)) .poster-date { line-height:1.15; color:var(--accent) }
-.poster .poster-date { max-width:100%; overflow-wrap:anywhere; text-wrap:balance }
-.poster .poster-date:lang(ko) { font-size:clamp(16px,4.4vw,24px); line-height:1.25; font-weight:700; word-break:keep-all }
-.poster:not(:has(.poster-photo)) .poster-date { font-size:clamp(18px,4.8vw,28px) }
+.poster-date, .poster-name { font-family:Anton,"Noto Sans KR Variable",sans-serif; font-weight:400 }
+.poster-date, .poster-name { text-transform:uppercase }
+.poster-date { font-size:var(--card-date); line-height:1.15 }
 .poster-tags {
-  display:flex; gap:4px; align-items:center; margin-bottom:6px;
-  font-size:11px; line-height:15px; white-space:nowrap; font-weight:700;
+  font-family:var(--card-badge-font); font-weight:var(--card-badge-weight); text-transform:var(--card-badge-case);
+  display:flex; align-items:center; gap:var(--card-row-gap); white-space:nowrap; font-size:var(--card-badge) }
+.poster-tags .date-status, .poster-tags strong { font:inherit; text-transform:inherit; padding:0 var(--card-row-gap) }
+.poster-tags strong { background:white; color:var(--card-bg); border-radius:4px }
+.poster-detail { margin-block:calc(var(--card-name-gap) - var(--card-row-gap)) }
+.poster-detail::after { content:""; position:absolute; inset:0 }
+.poster-detail:focus-visible::after { outline:3px solid var(--gold); outline-offset:-3px }
+.poster-name {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--card-lines);
+  font-size:var(--card-name); line-height:1.18; overflow:hidden; overflow-wrap:anywhere;
 }
-.poster-tags strong { background:white; color:#120d18; padding:0 3px; border-radius:4px }
+.poster-date, .poster-city, .poster-genres, .poster-credit { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.poster-city, .poster-genres, .poster-credit { margin-right:calc(var(--card-button) + var(--card-offset) - var(--card-padding) + var(--card-button-gap)) }
+.poster-city { font-size:var(--card-city); font-weight:700 }
+@media (max-width:767px), (min-width:768px) and (max-width:1099px) {
+  .poster-city { margin-right:0 }
+}
+.poster[data-genre^="bachata"] { --card-genre-color:var(--card-bachata) }
+.poster[data-genre^="salsa"] { --card-genre-color:var(--card-salsa) }
+.poster[data-genre^="kizomba"] { --card-genre-color:var(--card-kizomba) }
+.poster[data-genre^="zouk"] { --card-genre-color:var(--card-zouk) }
+.poster-genres { font-size:var(--card-genre); color:var(--card-genre-color) }
+.poster-credit { position:relative; font-size:var(--card-credit); color:#d3c8df }
+.poster-credit:hover { text-decoration:underline }
 .date-line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px }
-.poster-detail .date-line { margin-bottom:6px }
-.poster:not(:has(.poster-photo)) .date-line { margin-bottom:auto }
-.poster-tags:empty { display:none }
 .date-status {
   font-size:12px; font-weight:600; line-height:1.4; color:#d1cdd6;
   background:rgba(18,13,24,.88); border-radius:5px; padding:2px 4px;
@@ -404,20 +383,11 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 }
 .date-status[data-verified="true"] { color:#70edac }
 .festival-date .date-status { font-size:14px }
-.poster-name { font-synthesis:none; font-size:19px; line-height:1.15; overflow-wrap:anywhere; margin-bottom:8px }
-.poster-name:lang(ko) { font-weight:700 }
-.poster-city,.poster-genres {
-  font-size:14px; line-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.poster-city { font-weight:700 }
-.poster-genres { color:var(--accent); font-weight:600 }
-.poster-city:last-child { margin-bottom:20px }
-.poster:has(.event-source a) :is(.poster-city,.poster-genres) { margin-right:50px }
-.poster .event-source { position:absolute; inset:0; margin:0; pointer-events:none; z-index:2 }
+.poster .event-source { position:absolute; right:var(--card-offset); bottom:var(--card-offset); margin:0 }
 .poster .event-source :is(.source-badges,time) { display:none }
 .poster .event-source a {
-  pointer-events:auto; position:absolute; right:10px; bottom:10px;
-  display:grid; place-items:center; width:44px; height:44px; padding:0;
+  width:var(--card-button); height:var(--card-button);
+  display:grid; place-items:center; margin:0; padding:0;
   background:white; color:#120d18; border-radius:50%; font-size:0; line-height:0;
 }
 .poster .event-source a::before { content:"↗"; font:700 25px/1 sans-serif }
@@ -427,7 +397,7 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
     radial-gradient(circle,transparent 3px,currentColor 3.5px 5px,transparent 5.5px);
 }
 .poster .event-source a:hover { background:#ffe9f2 }
-.poster .event-source a.organizer-contact { top:8px; margin:0 }
+.poster .event-source a.organizer-contact { text-decoration:none }
 .poster .event-source a.organizer-contact::before { content:"✉"; font-size:18px }
 @media (max-width:767px) {
   .w:not(.hero > .w) { padding-inline:var(--mobile-edge) }
@@ -441,13 +411,12 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
     font-weight:800;
   }
   .hero-summary, .filter-tools, .confirmation-note, #events .past, .ct-count,
-  .poster-tags, .dt small, .source-badges span, .event-source time, html[lang=en] .badge, .badge {
+  .dt small, .source-badges span, .event-source time, html[lang=en] .badge, .badge {
     font-size:var(--mobile-small);
   }
   .hero-summary span, .org .btn { white-space:normal; overflow-wrap:anywhere }
   .hero .cta .btn, .btn, nav a:not(.logo), .languages button, .menu-toggle,
-  .tab, .extra-filters .tab, .bar .filter-toggle, .reset-filters, .mobile-clear,
-  .r:not(.poster) .event-source a {
+  .tab, .extra-filters .tab, .bar .filter-toggle, .reset-filters, .mobile-clear {
     min-height:var(--mobile-button);
     font-size:var(--mobile-small);
     font-weight:700;
@@ -455,98 +424,25 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
     overflow-wrap:anywhere;
   }
   #events .q { font-size:var(--mobile-body); min-width:0 }
+  .poster-credit span { display:none }
+  .poster-genres {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--card-genre-lines);
+    white-space:normal; word-break:keep-all; overflow-wrap:normal; text-wrap:balance;
+  }
+  .poster-tags:has(strong, [aria-label]) {
+    width:calc(100% / var(--card-badge-scale)); transform:scaleX(var(--card-badge-scale)); transform-origin:left;
+  }
   .poster-month { margin-block:0 }
   .poster-month:not([data-mobile-hidden]) ~ .poster-month { margin-top:calc(var(--mobile-section) - var(--mobile-gap)) }
-  .rows:has(.poster) { grid-template-columns:var(--mobile-columns); gap:var(--mobile-gap) }
-  /* Keep the card ratio as a minimum so wrapped text can grow the row. */
-  .rows .poster {
-    display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:0;
-    width:100%; min-width:0; height:auto; min-height:var(--mobile-card-min);
-  }
-  .rows .poster::before { content:""; grid-area:1/1; width:100%; aspect-ratio:var(--mobile-card) }
-  .poster-detail { grid-area:1/1; height:auto; overflow-wrap:anywhere }
-  /* Keep dense placement inside each month or a heading-free listing. */
-  .rows:not(:has(.poster-month)):has([data-official-poster]),
-  .poster-group:has([data-official-poster]) { grid-auto-flow:dense }
-  .poster-group:has([data-official-poster]) {
-    display:grid; grid-column:1/-1; grid-template-columns:var(--mobile-columns); gap:var(--mobile-gap);
-  }
-  .rows .poster[data-official-poster] {
-    grid-column:1/-1; min-height:0; background:#17101f;
-  }
-  .rows .poster[data-official-poster]::before { content:none }
-  .poster[data-official-poster] .poster-backdrop { display:none }
-  .poster[data-official-poster] .poster-art { position:static; align-self:center; min-width:0 }
-  .poster[data-official-poster] .poster-detail {
-    position:static; grid-area:auto; justify-content:center;
-  }
-  .poster[data-official-poster] .poster-detail::after { content:""; position:absolute; inset:0 }
-  .poster[data-official-poster] .poster-copy { background:none; padding:12px 12px 0 }
-  .poster[data-official-poster]:has(.event-source a) :is(.poster-city,.poster-genres) { margin-right:0 }
-  .poster[data-official-poster] .poster-credit {
-    position:relative; inset:auto; align-self:start; justify-self:start;
-    margin:0 12px; max-width:calc(100% - 24px); min-width:0; min-height:44px;
-    padding-block:6px; line-height:16px; white-space:normal; overflow-wrap:anywhere;
-  }
-  .poster[data-official-poster]:has(.event-source a) .poster-credit {
-    margin-bottom:10px; max-width:calc(100% - var(--poster-inset) - 62px);
-  }
-  .rows .poster[data-poster-shape="portrait"] {
-    grid-template-columns:44% minmax(0,1fr); grid-template-rows:1fr auto;
-  }
-  .poster[data-poster-shape="portrait"] .poster-art { grid-area:1/1/3/2; align-self:start }
-  .poster[data-poster-shape="portrait"] .poster-detail { grid-area:1/2 }
-  .poster[data-poster-shape="portrait"] .poster-credit { grid-area:2/2 }
-  .poster .poster-date, .poster .poster-date:lang(ko), .poster:not(:has(.poster-photo)) .poster-date {
-    font-size:var(--mobile-intro); font-weight:700;
-  }
-  .poster-name { display:block; overflow:visible; font-size:var(--mobile-card-name); font-weight:700 }
-  .poster-city, .poster-genres { white-space:normal; overflow:visible; font-size:var(--mobile-small) }
   .date-status, .festival-date .date-status { font-size:var(--mobile-badge); overflow-wrap:anywhere }
-  .poster-tags { flex-wrap:wrap }
-  .ct, .rows .poster, .org { border-radius:var(--mobile-radius) }
+  .ct, .org { border-radius:var(--mobile-radius) }
   .org { margin-block:var(--mobile-section) }
 }
 @media(min-width:768px) {
   [data-listing="months"]:not([data-listing="cities"] + *) { padding-top:40px }
   [data-listing="months"] > h2 { margin-bottom:12px }
   #continents + #events { padding-inline:28px }
-  .rows:has(.poster) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
-  .rows .poster { height:400px }
-  .rows:not(:has(.poster-month)):has([data-poster-shape="landscape"]),
-  .poster-group:has([data-poster-shape="landscape"]) { grid-auto-flow:dense }
-  .poster-group:has([data-poster-shape="landscape"]) {
-    display:grid; grid-column:1/-1; grid-template-columns:inherit; gap:inherit;
-  }
-  .rows .poster[data-poster-shape="landscape"] {
-    grid-column:span 2; background:#0c0812;
-  }
-  .poster[data-poster-shape="landscape"] .poster-backdrop { display:none }
-  .poster[data-poster-shape="landscape"] .poster-copy {
-    flex-flow:row wrap; align-items:center; column-gap:8px;
-    padding:14px 62px 30px var(--poster-inset);
-    background:linear-gradient(transparent,rgba(12,8,18,.94) 14px,#0c0812);
-  }
-  .poster[data-poster-shape="landscape"] :is(.date-line,.poster-tags,.poster-name) { margin-bottom:2px }
-  .poster[data-poster-shape="landscape"] .poster-date,
-  .poster[data-poster-shape="landscape"] .poster-name { font-size:19px }
-  .poster[data-poster-shape="landscape"] .poster-name { flex:1 1 150px; min-width:0 }
-  /* Start the city and genres together on a new line. */
-  .poster[data-poster-shape="landscape"] .poster-copy::after { content:""; flex-basis:100% }
-  .poster[data-poster-shape="landscape"] .poster-copy :is(.poster-city,.poster-genres) {
-    order:1; flex-shrink:1; margin-right:0;
-  }
-  .poster[data-poster-shape="landscape"] .poster-credit { line-height:30px }
-  .poster:has(.poster-photo)::after { background:linear-gradient(transparent 48%,rgba(12,8,18,.66) 70%,rgba(12,8,18,.94) 100%) }
   .poster-month { font-size:44px; margin-top:24px }
-  .poster-detail { padding:18px }
-  .poster-date { font-size:30px }
-  .poster-name { font-size:26px }
-  .poster-city { font-size:16px }
-  .poster-tags { font-size:12px; line-height:17px }
-}
-@media(min-width:1200px) {
-  .rows:has(.poster) { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
 #events .past { gap:5px }
 @media (max-width:639px) {

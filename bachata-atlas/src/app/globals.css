@@ -10,6 +10,52 @@
   --pink: #ff4d8d;
   --gold: #ffc04d;
   --mint: #17b890;
+
+  --card-badge-font: var(--font-sans);
+  --card-badge-weight: 600;
+  --card-badge-case: none;
+  --card-genre-color: #cbbfff;
+  --card-bachata: #ff79aa;
+  --card-salsa: #ffa962;
+  --card-kizomba: #b99bff;
+  --card-zouk: #55e0bf;
+  --card-name-gap: 6px;
+  --card-button-gap: 2px;
+  --card-brightness: .8;
+  --card-columns: 3;
+  --card-gap: 20px;
+  --card-radius: 16px;
+  --card-padding: 16px;
+  --card-ratio: 4/5;
+  --card-bg: #1f1729;
+  --card-blur: 24px;
+  --card-scale: 1.4;
+  --card-date: 24px;
+  --card-badge: 12px;
+  --card-name: 21px;
+  --card-lines: 2;
+  --card-city: 15px;
+  --card-genre: 14px;
+  --card-credit: 12px;
+  --card-button: 44px;
+  --card-offset: 12px;
+  --card-related-width: 156px;
+  --card-copy: 198px;
+  --card-row-gap: 2px;
+  --card-rows: 28px 18px 58px 19px 18px 15px;
+}
+
+@media (min-width:768px) and (max-width:1099px) {
+  :root {
+    --card-name: 18px;
+    --card-lines: 3;
+    --card-copy: 217px;
+    --card-rows: 28px 18px 72px 19px 23px 15px;
+  }
+}
+
+@media (min-width:1100px) {
+  :root { --card-columns: 4 }
 }
 
 @theme inline {
@@ -42,14 +88,29 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width:767px) {
   :root {
+    --card-columns: 2;
+    --card-gap: 12px;
+    --card-padding: 10px;
+    --card-date: 18px;
+    --card-badge: 11px;
+    --card-badge-scale: .72;
+    --card-name: 16px;
+    --card-lines: 3;
+    --card-city: 14px;
+    --card-genre: 12px;
+    --card-genre-lines: 2;
+    --card-credit: 11px;
+    --card-offset: 8px;
+    --card-button-gap: 6px;
+    --card-copy: 200px;
+    --card-row-gap: 3px;
+    --card-rows: 22px 18px 63px 19px 29px 14px;
     --mobile-edge:16px;
     --mobile-inset:20px;
     --mobile-radius:16px;
     --mobile-gap:12px;
     --mobile-section:40px;
     --mobile-columns:repeat(2,minmax(0,1fr));
-    --mobile-card:5/8;
-    --mobile-card-min:260px;
     --mobile-continent:156px;
     --mobile-landscape:6/5;
     --mobile-city:3/4;
@@ -57,7 +118,6 @@ h1, h2, h3, h4, h5, h6 {
     --mobile-title:30px;
     --mobile-heading:22px;
     --mobile-emphasis:20px;
-    --mobile-card-name:19px;
     --mobile-intro:18px;
     --mobile-body:16px;
     --mobile-small:14px;

@@ -1,6 +1,7 @@
 import { eventPosters } from "../lib/eventPosters";
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { getPromos } from "../lib/promos";
 import { getEvents } from "../lib/events";
 import { brand, listingCopy } from "../lib/i18n";
 import { getListings } from "../lib/listings";
@@ -33,7 +34,7 @@ export async function listingMetadata(path: string) {
 }
 
 export async function ListingPage({ path }: { path: string }) {
-  const { group, lang, title, description } = await load(path);
+  const [{ group, lang, title, description }, promos] = await Promise.all([load(path), getPromos()]);
   const en = lang === "en";
   const schema = {
     "@context": "https://schema.org",
@@ -49,9 +50,9 @@ export async function ListingPage({ path }: { path: string }) {
       <h1 className="text-3xl font-black tracking-tight sm:text-5xl">{title}</h1>
       <p className="mt-3 mb-6 text-mut">{description}</p>
       <div className="rows">
-        {group.events.map(event => <EventItem poster={eventPosters.get(event.slug)} listing key={event.id} en={en}
+        {group.events.map(event => <EventItem poster={eventPosters.get(event.slug)} hasPromo={promos.has(event.id)} key={event.id} en={en}
           contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()}
-          event={en ? { ...event, city: event.city_en || event.city, country: event.country_en || event.country } : event} />)}
+          event={event} />)}
       </div>
     </main>
     <SiteFooter lang={en ? "en" : "ko"} contactEmail={process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />
