@@ -336,7 +336,7 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
 .poster-month span { margin-left:auto; white-space:nowrap }
 .rows .poster {
   --accent:#cbbfff;
-  position:relative; isolation:isolate; display:block; overflow:hidden;
+  position:relative; isolation:isolate; display:block; overflow:clip;
   height:270px; padding:0; border:1px solid #372a44; border-radius:16px;
   background:#1f1729; color:white;
 }
@@ -513,6 +513,30 @@ nav a.logo { display:inline-block; min-height:44px; line-height:44px }
   #continents + #events { padding-inline:28px }
   .rows:has(.poster) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
   .rows .poster { height:400px }
+  .rows:not(:has(.poster-month)):has([data-poster-shape="landscape"]),
+  .poster-group:has([data-poster-shape="landscape"]) { grid-auto-flow:dense }
+  .poster-group:has([data-poster-shape="landscape"]) {
+    display:grid; grid-column:1/-1; grid-template-columns:inherit; gap:inherit;
+  }
+  .rows .poster[data-poster-shape="landscape"] {
+    grid-column:span 2; background:#0c0812;
+  }
+  .poster[data-poster-shape="landscape"] .poster-backdrop { display:none }
+  .poster[data-poster-shape="landscape"] .poster-copy {
+    flex-flow:row wrap; align-items:center; column-gap:8px;
+    padding:14px 62px 30px var(--poster-inset);
+    background:linear-gradient(transparent,rgba(12,8,18,.94) 14px,#0c0812);
+  }
+  .poster[data-poster-shape="landscape"] :is(.date-line,.poster-tags,.poster-name) { margin-bottom:2px }
+  .poster[data-poster-shape="landscape"] .poster-date,
+  .poster[data-poster-shape="landscape"] .poster-name { font-size:19px }
+  .poster[data-poster-shape="landscape"] .poster-name { flex:1 1 150px; min-width:0 }
+  /* Start the city and genres together on a new line. */
+  .poster[data-poster-shape="landscape"] .poster-copy::after { content:""; flex-basis:100% }
+  .poster[data-poster-shape="landscape"] .poster-copy :is(.poster-city,.poster-genres) {
+    order:1; flex-shrink:1; margin-right:0;
+  }
+  .poster[data-poster-shape="landscape"] .poster-credit { line-height:30px }
   .poster:has(.poster-photo)::after { background:linear-gradient(transparent 48%,rgba(12,8,18,.66) 70%,rgba(12,8,18,.94) 100%) }
   .poster-month { font-size:44px; margin-top:24px }
   .poster-detail { padding:18px }
