@@ -104,7 +104,7 @@ function FestivalGuide({ slug, lang }: { slug: string; lang: "ko" | "en" }) {
                 <a className="guide-artist-link" href={`https://www.instagram.com/${accounts[0].handle}/`}
                   target="_blank" rel="noopener noreferrer" aria-label={instagramLabel(name)}>
                   {profile}
-                  <span className="guide-instagram">Instagram</span>
+                  <span className="guide-instagram">{en ? "Instagram" : "인스타그램"}</span>
                 </a>
               ) : <>
                 {profile}
@@ -197,8 +197,7 @@ export default async function FestivalPage({ params }: Props) {
   const pass = guide?.passes?.[0];
   const actionUrl = ticketUrl || (source && `/go/${event.id}?t=${source.type}&lang=${lang}`);
   const ticketLabel = en ? "Official tickets" : "공식 티켓";
-  const sourceLabel = source?.label === copy.instagram ? "Instagram"
-    : source?.label === copy.facebook ? "Facebook" : copy.official;
+  const sourceLabel = source?.label ?? copy.official;
   const ticketFirst = Boolean(guide && ticketUrl);
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   const ticket = ticketUrl && <a data-ticket-link className={ticketFirst ? "guide-ticket" : "festival-calendar"}
@@ -258,12 +257,9 @@ export default async function FestivalPage({ params }: Props) {
               <DateStatus event={event} en={en} detail />
             </p>
             <p className="festival-place">{place}, {en ? country : koreanPlace(country)}</p>
-            {(venue || address || (venue === undefined && !guide && actionUrl)) && (
+            {(venue || address) && (
               <p className="festival-venue mt-1 text-base text-[#d6cadf]">
-                {venue || address ? <>{venue}{venue && address && <br />}{address}</>
-                  : source?.type === "official"
-                    ? (en ? "Check the official website for the venue" : "장소는 공식 사이트에서 확인하세요")
-                    : (en ? "Check with the organizer for the venue" : "장소는 주최자에게 확인하세요")}
+                {venue}{venue && address && <br />}{address}
               </p>
             )}
             {mapVenue?.trim() && mapAddress?.trim() && <a className="festival-map"
@@ -278,12 +274,10 @@ export default async function FestivalPage({ params }: Props) {
                 <dd>{pass.price[guideLang]}</dd>
               </div>)}
             </dl>}
-            <div className="festival-actions">
+            {(actionUrl || canSaveCalendar(event)) && <div className="festival-actions">
               {ticketFirst && ticket}
-              {actionUrl ? (
+              {source && (
                 <EventSource event={event} en={en} detail contactEmail={ticketFirst ? undefined : contactEmail} />
-              ) : (
-                <p style={{ fontSize: 16, fontWeight: 800, color: "var(--gold)" }}>{copy.missing}</p>
               )}
               {!ticketFirst && ticket}
               {canSaveCalendar(event) && <a className="festival-calendar"
@@ -294,7 +288,7 @@ export default async function FestivalPage({ params }: Props) {
               </a>}
               {ticketFirst && contactEmail && <a className="organizer-contact"
                 href={contactLink(contactEmail, event, copy.body)}>{copy.organizer}</a>}
-            </div>
+            </div>}
             {promo && <section aria-labelledby="promo-title" className="festival-promo">
               <h2 id="promo-title">{copy.promo}</h2>
               {promo.promo_discount_text && <p>{promo.promo_discount_text}</p>}

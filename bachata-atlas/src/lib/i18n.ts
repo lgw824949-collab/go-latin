@@ -1,5 +1,5 @@
 // true로 바꾸면 한국어 화면과 KO/EN 버튼이 다시 켜진다.
-export const koreanEnabled: boolean = false;
+export const koreanEnabled: boolean = true;
 
 export const brand = "GO LATIN Festivals";
 export const languages = { ko: "KO", en: "EN" };
@@ -118,7 +118,7 @@ export const festivalCopy = {
     list: "페스티벌 등록",
     menu: "메뉴",
     loading: "페스티벌을 불러오는 중",
-    hero: "낯선 도시, 익숙한 음악",
+    hero: "New city. Same music.",
     browse: "페스티벌 둘러보기",
     listMine: "페스티벌 등록",
     regionTitle: "어디로 떠나세요?",
@@ -147,7 +147,7 @@ export const festivalCopy = {
     unchecked: "일정 미확인",
     related: "다른 페스티벌",
     needs: "확인 필요",
-    missing: "공식 링크 COMING SOON",
+    missing: "공식 링크 준비 중",
     verified: "주최자 확인",
     official: "공식 사이트",
     calendar: "캘린더에 추가",

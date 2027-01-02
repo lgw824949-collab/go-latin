@@ -22,7 +22,8 @@ import africa from "../../public/continents/africa.webp";
 
 const photos = { asia, europe, north_america, south_america, oceania, africa };
 const codes = Object.keys(continents) as Continent[];
-const filterKeys = ["continent", "month", "country", "confirmed", "linked", "past", "q", "m"] as const;
+const genreOptions = ["salsa", "bachata", "kizomba", "zouk", "latin_mix"] as const;
+const filterKeys = ["continent", "genre", "month", "country", "confirmed", "linked", "past", "q", "m"] as const;
 type FilterKey = typeof filterKeys[number];
 
 function updateUrl(changes: Partial<Record<FilterKey, string>>) {
@@ -78,8 +79,8 @@ export function EventItem({ poster, event, en, contactEmail, mobileHidden, hasPr
         <div className="poster-date">{eventDate(en, event.start_date, event.end_date)}</div>
         <div className="poster-tags">
           <DateStatus event={event} en={en} />
-          {event.status !== "upcoming" && <strong>{event.status === "live" ? "LIVE" : copy.ended}</strong>}
-          {hasPromo && <strong>CODE</strong>}
+          {event.status !== "upcoming" && <strong>{event.status === "live" ? (en ? "LIVE" : copy.live) : copy.ended}</strong>}
+          {hasPromo && <strong>{en ? "CODE" : "할인 코드"}</strong>}
           {event.is_verified && <span aria-label={copy.verified} title={copy.verified}>★</span>}
         </div>
         <a className="poster-detail" href={href} title={event.name}>
@@ -89,7 +90,7 @@ export function EventItem({ poster, event, en, contactEmail, mobileHidden, hasPr
         <span className="poster-genres" title={genres}>{genres}</span>
         {poster && <a className="poster-credit" href={poster.url} target="_blank"
           rel="noopener noreferrer" aria-label={poster.credit}>
-          <span>Photo: </span>{poster.credit.match(/@[\w.]+/)?.[0] ?? poster.credit}
+          <span>{en ? "Photo: " : "사진: "}</span>{poster.credit.match(/@[\w.]+/)?.[0] ?? poster.credit}
         </a>}
         {link || contactEmail
           ? <EventSource event={event} en={en} contactEmail={link ? undefined : contactEmail} />
@@ -122,10 +123,15 @@ export default function EventExplorer({ posters, contactEmail, en, events, live,
   const confirmed = params.get("confirmed") === "1";
   const country = params.get("country")?.toUpperCase() ?? "";
   const month = params.get("month") ?? "";
-  const filtered = Boolean(continent || search || past || linkedOnly || confirmed || country || month);
+  const requestedGenres = params.get("genre")?.split(",") ?? [];
+  const genres = genreOptions.filter(code => requestedGenres.includes(code));
+  const filtered = Boolean(genres.length || continent || search || past || linkedOnly || confirmed || country || month);
   const visible = events.filter(event => past || event.status !== "ended");
   const options = filterOptions(visible, en);
   const available = visible.filter(event =>
+    (!genres.length || event.dance_types?.some(type => genres.some(code =>
+      type === code || type.startsWith(code + "_")
+    ))) &&
     (!linkedOnly || eventLink(event, copy)) &&
     (!confirmed || datesVerified(event)) &&
     (!country || event.country_code.toUpperCase() === country) &&
@@ -133,7 +139,7 @@ export default function EventExplorer({ posters, contactEmail, en, events, live,
   );
   const cardOrder: Continent[] = ["europe", "oceania", "north_america", "south_america", "asia", "africa"];
   const cards = cardOrder.map(code => ({ code,
-    count: filterByContinent(available, code).filter(event => event.status !== "ended").length,
+    count: events.filter(event => event.status !== "ended" && event.continent === code).length,
   }));
   const localized = en ? available.map(event => ({
     ...event, city: event.city_en || event.city, country: event.country_en || event.country,
@@ -261,6 +267,17 @@ export default function EventExplorer({ posters, contactEmail, en, events, live,
                   <option value="">{copy.countryFilter}</option>
                   {options.countries.map(([code, label]) => <option key={code} value={code}>{en ? label : koreanPlace(label)}</option>)}
                 </select>
+                <div className="flex flex-wrap gap-x-3 col-span-full" role="group" aria-label={en ? "Genres" : "장르"}>
+                  {genreOptions.map(code => (
+                    <label key={code} className="past">
+                      <input type="checkbox" name="genre" value={code} checked={genres.includes(code)}
+                        onChange={e => changeFilters({
+                          genre: (e.target.checked ? [...genres, code] : genres.filter(g => g !== code)).join(","),
+                          m: "",
+                        })} /> {copy.genres[code]}
+                    </label>
+                  ))}
+                </div>
                 <label className="past"><input type="checkbox" name="confirmed" checked={confirmed}
                   onChange={e => changeFilters({ confirmed: e.target.checked ? "1" : "" })} /> {copy.confirmedOnly}</label>
               </div>

@@ -1,5 +1,5 @@
 import "server-only";
-import { hasConsent } from "./consent";
+
 
 // null = not officially announced. Omitted fields have no published status.
 type EventDetails = {
@@ -273,7 +273,7 @@ const details = new Map<string, EventDetails>([
   }],
   ["sensual-bachata-festival-bucharest-2027", {
     venue: "Terra Events Hall",
-    address: null,
+    address: "Bulevardul Lacul Tei 1 bis, Bucharest",
     ticketUrl: "https://bachatasensual.ro/product/sensual-bachata-festival-4th-edition-february-2027/",
     sourceUrl: "https://bachatasensual.ro/",
     checkedAt: "2026-12-29",
@@ -603,10 +603,18 @@ const details = new Map<string, EventDetails>([
   }],
 ]);
 
+// The only reviewed addition to the December 29 batch.
+export function hasPublishedFacts(slug: string): boolean {
+  return details.get(slug)?.checkedAt === "2026-12-29"
+    || slug === "latin-notion-dance-festival-thailand-2027";
+}
+
 export function eventDetails(slug: string): EventDetails {
-  if (!hasConsent(slug)) return {};
-  const info = details.get(slug);
-  if (!info) return {};
+  const record = details.get(slug);
+  if (!record || !hasPublishedFacts(slug)) return {};
+  const info = slug === "cosensual-bachata-congress-2027"
+    ? { ...record, venue: undefined, address: undefined, venueEn: undefined, addressEn: undefined }
+    : record;
   const url = info.ticketUrl;
   if (url && (!URL.canParse(url) || new URL(url).protocol !== "https:")) {
     return { ...info, ticketUrl: undefined };

@@ -43,6 +43,11 @@ export default function AtlasHome({ posters, events, stats, contactEmail, listin
   const copy = festivalCopy[en ? "en" : "ko"];
   const checked = events.filter(event => event.status !== "ended" && datesVerified(event)).length;
 
+  // The streamed home section may mount after the browser resolves the fragment.
+  useEffect(() => {
+    if (window.location.hash === "#host") document.getElementById("host")?.scrollIntoView();
+  }, []);
+
   useEffect(() => {
     const language = en ? "en" : "ko";
     document.documentElement.lang = language;

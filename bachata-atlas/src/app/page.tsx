@@ -1,5 +1,4 @@
 import { eventPosters } from "../lib/eventPosters";
-import { eventGuides } from "../lib/eventGuides";
 import { Suspense } from "react";
 import ListLoading from "./ListLoading";
 import { requestLanguage } from "../lib/requestLanguage";
@@ -23,7 +22,7 @@ async function HomeContent() {
   const publicSlugs = new Set(events.map(event => event.slug));
   const posters = new Map([...eventPosters].filter(([slug]) => publicSlugs.has(slug)));
   return <AtlasHome posters={posters} events={events} stats={stats}
-    guideSlugs={events.map(event => event.slug).filter(slug => eventGuides.has(slug))}
+    guideSlugs={events.map(event => event.slug).filter(slug => posters.has(slug))}
     promoIds={events.map(event => event.id).filter(id => promos.has(id))}
     listings={getListings(events).map(({ path, en, ko }) => ({ path, en, ko }))}
     contactEmail={NEXT_PUBLIC_CONTACT_EMAIL?.trim()} />;

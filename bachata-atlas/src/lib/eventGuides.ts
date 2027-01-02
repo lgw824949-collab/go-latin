@@ -1,4 +1,5 @@
 import "server-only";
+import { hasPublishedFacts } from "./eventDetails";
 import { hasConsent } from "./consent";
 
 type Text = { ko: string; en: string };
@@ -468,14 +469,6 @@ const allEventGuides = new Map<string, EventGuide>([
   }],
   ["big-salsa-and-bachata-festival-san-diego-2027", {
     intro: { ko: "낮에는 워크숍, 저녁에는 공연, 새벽까지 파티.", en: "Workshops by day, shows in the evening, parties into the early morning." },
-    passes: [
-      {
-        name: { ko: "풀 패스", en: "Full pass" },
-        price: { ko: "$275", en: "$275" },
-        includes: { ko: "금~일 워크숍, 공연, 파티 전체", en: "All workshops, shows and parties, Friday to Sunday" },
-      },
-    ],
-    priceNote: { ko: "12월 가격. 매달 오르고 현장은 $300이에요.", en: "December price. It rises every month; $300 at the door." },
     refund: { ko: "환불되지 않아요.", en: "No refunds." },
     refundUrl: "https://www.bigsalsafestival.com/san-diego",
     checkedAt: "2026-12-30",
@@ -651,7 +644,7 @@ const allEventGuides = new Map<string, EventGuide>([
         includes: { ko: "전야 파티, 워크숍, 공연, 소셜", en: "Pre-parties, workshops, shows and socials" },
       },
     ],
-    priceNote: { ko: "12월 가격이에요. 1월 1일부터 올라요. 수수료 별도.", en: "December prices; they go up on 1 January. Fees not included." },
+    priceNote: { ko: "12월 가격이에요. 1월 4일부터 올라요. 수수료 별도.", en: "December prices; they go up on 4 January. Fees not included." },
     program: [
       {
         period: { ko: "17일 (수)", en: "Wed 17" },
@@ -831,7 +824,7 @@ const allEventGuides = new Map<string, EventGuide>([
       },
       {
         name: { ko: "풀 패스", en: "Full pass" },
-        price: { ko: "€125", en: "€125" },
+        price: { ko: "€115", en: "€115" },
         includes: { ko: "워크숍과 파티 전체", en: "All workshops and parties" },
       },
     ],
@@ -1155,11 +1148,11 @@ const allEventGuides = new Map<string, EventGuide>([
     passes: [
       {
         name: { ko: "풀 패스", en: "Full pass" },
-        price: { ko: "$247.89", en: "$247.89" },
+        price: { ko: "$412.26", en: "$412.26" },
         includes: { ko: "워크숍, 파티, 대회 관람", en: "Workshops, parties and competitions as a spectator" },
       },
     ],
-    priceNote: { ko: "12월 얼리버드, 수수료 포함. 이후 오를 수 있어요.", en: "December early bird, fees included. It may rise afterwards." },
+    priceNote: { ko: "수수료 포함.", en: "Fees included." },
     program: [
       {
         period: { ko: "25일 (목)", en: "Thu 25" },
@@ -1218,7 +1211,7 @@ const allEventGuides = new Map<string, EventGuide>([
     passes: [
       {
         name: { ko: "풀 패스", en: "Full pass" },
-        price: { ko: "€125", en: "€125" },
+        price: { ko: "€130", en: "€130" },
         includes: { ko: "워크숍, 공연, 파티 전체", en: "All workshops, shows and party nights" },
       },
       {
@@ -1837,6 +1830,19 @@ const allEventGuides = new Map<string, EventGuide>([
   }],
 ]);
 
-export const eventGuides = new Map(
-  Array.from(allEventGuides).filter(([slug]) => hasConsent(slug)),
-);
+export const eventGuides = new Map<string, EventGuide>();
+for (const [slug, guide] of allEventGuides) {
+  if (!hasPublishedFacts(slug)) continue;
+  if (hasConsent(slug)) {
+    eventGuides.set(slug, guide);
+    continue;
+  }
+  const { passes, priceNote, artists } = guide;
+  if (passes?.length || artists?.length) {
+    eventGuides.set(slug, {
+      passes,
+      priceNote: passes?.length ? priceNote : undefined,
+      artists: artists?.map(({ ko, en, instagram }) => ({ ko, en, instagram })),
+    });
+  }
+}
